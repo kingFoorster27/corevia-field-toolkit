@@ -26,7 +26,7 @@ body{font-family:Segoe UI,Arial;color:#122033;margin:28px}header{border-bottom:4
 <h2>Validare finală</h2><table class="validation"><thead><tr><th>IP</th><th>Verificare</th><th>Stare</th><th>Detaliu</th></tr></thead><tbody>$validationRows</tbody></table>
 <div class="foot">Raport generat local de Corevia Camera Configurator v2. Parolele și secretele nu sunt incluse. Snapshot-urile de configurație sunt păstrate separat.</div></body></html>
 "@
-    [IO.File]::WriteAllText($htmlPath,$html,(New-Object Text.UTF8Encoding($true)))
+    if("Corevia.FieldLanguage" -as [type]){$html=[Corevia.FieldLanguage]::Html($html)};[IO.File]::WriteAllText($htmlPath,$html,(New-Object Text.UTF8Encoding($true)))
     [IO.File]::WriteAllText($jsonPath,([pscustomobject]@{Project=$Project;Inventory=$Inventory}|ConvertTo-Json -Depth 8),(New-Object Text.UTF8Encoding($true)))
     @($Inventory)|Export-Csv -LiteralPath $csvPath -NoTypeInformation -Encoding UTF8
     $edge=@("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe","$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe")|Where-Object{Test-Path $_}|Select-Object -First 1

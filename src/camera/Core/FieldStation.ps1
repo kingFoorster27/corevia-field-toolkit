@@ -234,7 +234,7 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
             if($cmd.Write -or $cmd.Id -in 'RecordNet','RecordPC','BackupUser'){
                 if($cmd.Source -and (!$state.source -or $state.source -notin ($cmd.Source -split '[|]') -or !$selected)){throw 'Citește mai întâi lista indicată și selectează un rând.'}
                 $detail=if($cmd.Source){($selected|Format-List|Out-String -Width 140)}else{''}
-                if([Windows.MessageBox]::Show($w,"$($cmd.Hint)`n$entry`n$detail`nContinui?",$cmd.Name,'YesNo','Warning','No') -ne 'Yes'){return}
+                if([Corevia.FieldLanguage]::Show($w,"$($cmd.Hint)`n$entry`n$detail`nContinui?",$cmd.Name,'YesNo','Warning','No') -ne 'Yes'){return}
             }
             $state.recent=@($cmd.Id)+@($state.recent|Where-Object {$_ -ne $cmd.Id}|Select-Object -First 7)
             $state.timeout=$false;$state.pending=$cmd.Id;& $save

@@ -45,7 +45,7 @@ body{font-family:Segoe UI,Arial;margin:28px;color:#172033;background:#f4f7fb}h1{
 <div class="cards"><div class="card"><b>$($Summary.CpuAverage)%</b>CPU mediu</div><div class="card"><b>$($Summary.CpuMaximum)%</b>CPU maxim</div><div class="card"><b>$($Summary.MemoryMaximum)%</b>RAM maxim</div><div class="card"><b>$($Summary.DiskQueueMaximum)</b>Queue disc maxim</div><div class="card"><b>$($Summary.DiskLatencyMaximumMs) ms</b>Latență disc maximă</div></div>
 <table><thead><tr><th>Data</th><th>CPU</th><th>RAM</th><th>Disc activ</th><th>Queue</th><th>Read latency</th><th>Write latency</th><th>Rețea</th><th>Procese principale</th></tr></thead><tbody>$($rows.ToString())</tbody></table></body></html>
 "@
-    [IO.File]::WriteAllText($Path, $html, (New-Object Text.UTF8Encoding($true)))
+    if("Corevia.FieldLanguage" -as [type]){$html=[Corevia.FieldLanguage]::Html($html)};[IO.File]::WriteAllText($Path, $html, (New-Object Text.UTF8Encoding($true)))
 }
 
 function Invoke-PCMPerformanceCapture {

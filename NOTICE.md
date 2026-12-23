@@ -18,7 +18,7 @@ including the PowerShell modules, launchers, build scripts, UI resources and
 documentation, are distributed under GPL-3.0-only. The ZIP is built from the
 corresponding release tag. The original source for this version is available at:
 
-https://github.com/kingFoorster27/corevia-field-toolkit/tree/v5.6.1-lite
+https://github.com/kingFoorster27/corevia-field-toolkit/tree/v5.6.2-lite
 
 These terms do not relicense previous release archives or the separately
 distributed FULL edition, Recovery environment or Technician Suite launcher.

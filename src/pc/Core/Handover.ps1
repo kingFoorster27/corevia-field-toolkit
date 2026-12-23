@@ -40,7 +40,7 @@ $(if($changes){"<h2>Evoluția alertelor</h2><ul>$($changes -join '')</ul><small>
 }
 function Show-CoreviaHandover([switch]$Check){
     if(!$Check -and (!$script:CurrentReport -or $script:Worker)){return}
-    $dialog=[Windows.Window]::new();$dialog.Title='COREVIA    /    PREDARE';$dialog.Width=844;$dialog.Height=620
+    $dialog=[Windows.Window]::new();Set-PCMDialogControls $dialog;$dialog.Title='COREVIA    /    PREDARE';$dialog.Width=844;$dialog.Height=620
     $dialog.Owner=$script:Window;$dialog.WindowStartupLocation='CenterOwner'
     $dialog.Background=Brush '#EBF3FA';$dialog.Foreground=Brush '#071D36'
     $form=[Windows.Controls.StackPanel]::new();$form.Margin='20,10'
@@ -80,7 +80,7 @@ function Show-CoreviaHandover([switch]$Check){
             $logo=if(Test-Path $logoPath){[Convert]::ToBase64String([IO.File]::ReadAllBytes($logoPath))}
             $html=New-CoreviaHandoverHtml $report $script:OperatorIdentity.CompanyName $names[0].Text $names[1].Text $notes.Text $left $right $logo
             $dest=[Microsoft.Win32.SaveFileDialog]::new();$dest.FileName="Predare-$($report.ComputerName)-$(Get-Date -Format yyyyMMdd-HHmmss).html";$dest.Filter='Predare HTML|*.html'
-            if($dest.ShowDialog($dialog)){[IO.File]::WriteAllText($dest.FileName,$html,[Text.Encoding]::UTF8);$dialog.Close()}
+            if($dest.ShowDialog($dialog)){if("Corevia.FieldLanguage" -as [type]){$html=[Corevia.FieldLanguage]::Html($html)};[IO.File]::WriteAllText($dest.FileName,$html,[Text.Encoding]::UTF8);$dialog.Close()}
         }catch{$hint.Text=$_.Exception.Message;$hint.Foreground=Brush '#981938'}
     })
     if(!$Check){$null=$dialog.ShowDialog();return}

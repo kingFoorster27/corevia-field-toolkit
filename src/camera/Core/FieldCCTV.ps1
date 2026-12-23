@@ -32,7 +32,7 @@ function Get-FieldFrame($Device,$User,$Password,[ValidateRange(1,256)][int]$Chan
 
 function Show-FieldMonitor([switch]$Check){
     $device=Get-SelectedDevice
-    if(!$Check -and !$device){[void][Windows.MessageBox]::Show('Selectează dispozitivul și completează datele de conectare în Configurare.');return}
+    if(!$Check -and !$device){[void][Corevia.FieldLanguage]::Show('Selectează dispozitivul și completează datele de conectare în Configurare.');return}
     $content=@'
 <TextBlock Name="Target" Style="{StaticResource Section}"/>
 <TextBlock Text="Cadre JPEG periodice, fără salvare. Dahua și Hikvision: canal selectabil. Alte modele: primul profil ONVIF."/>

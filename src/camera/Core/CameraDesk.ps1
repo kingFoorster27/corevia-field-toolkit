@@ -59,7 +59,7 @@ function Start-VideoWall($Devices,$Entry){
     if(!$urls.Count -or $urls.Count -gt 16){throw 'Selectează între 1 și 16 fluxuri.'}
     $user=$script:UserBox.Text;$secret=$script:PasswordBox.Password
     if(!$secret -or !$user -or ($secret+$user) -match '[\r\n\x00]'){throw 'Completează contul în Configurare.'}
-    if([Windows.MessageBox]::Show("Folosești același cont pe aceste fluxuri?`n$($urls -join [Environment]::NewLine)",'RTSP • Confirmă destinațiile','YesNo','Question','No') -ne 'Yes'){return}
+    if([Corevia.FieldLanguage]::Show("Folosești același cont pe aceste fluxuri?`n$($urls -join [Environment]::NewLine)",'RTSP • Confirmă destinațiile','YesNo','Question','No') -ne 'Yes'){return}
     $start=[Diagnostics.ProcessStartInfo]::new((Join-Path $script:Root 'Core\VideoWall.exe'))
     $start.UseShellExecute=$false;$start.RedirectStandardInput=$true
     $process=[Diagnostics.Process]::Start($start)
@@ -151,7 +151,7 @@ function Read-CameraDesk($mode,$entry,$ctx,$selected=$null){
 
 function Show-CameraDesk([switch]$Check){
     $device=Get-SelectedDevice
-    if(!$device -and !$Check){[void][Windows.MessageBox]::Show('Selectează dispozitivul în listă.');return}
+    if(!$device -and !$Check){[void][Corevia.FieldLanguage]::Show('Selectează dispozitivul în listă.');return}
     $list=@($script:DevicesGrid.SelectedItems)
     if(!$list.Count){$list=@($device)}
     $commands=@(
@@ -238,7 +238,7 @@ function Show-AliasDialog([switch]$Check){
             $block=[math]::Pow(2,32-$len)
             if($num%$block -in 0,($block-1)){throw 'Adresă de rețea sau broadcast.'}
             if(@(Get-NetIPAddress -AddressFamily IPv4|Where-Object IPAddress -eq $addr).Count -or (Test-AddressConflict $addr)){throw 'Adresă deja utilizată.'}
-            if([Windows.MessageBox]::Show("Adaugi $addr/$len pe $($nic.Name)? Confirmă că IP-ul este liber.",'IP temporar','YesNo','Warning','No') -ne 'Yes'){return}
+            if([Corevia.FieldLanguage]::Show("Adaugi $addr/$len pe $($nic.Name)? Confirmă că IP-ul este liber.",'IP temporar','YesNo','Warning','No') -ne 'Yes'){return}
             $null=New-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -IPAddress $addr -PrefixLength $len -PolicyStore ActiveStore -ErrorAction Stop
             $script:FieldAlias=@{Index=$idx;Address=$addr;Prefix=$len;Guid=$nic.InterfaceGuid}
             $w.FindName('Info').Text="Adăugat $addr. Revino aici pentru eliminare."

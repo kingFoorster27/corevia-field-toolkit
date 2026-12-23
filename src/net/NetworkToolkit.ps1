@@ -6,7 +6,7 @@ $ErrorActionPreference='Stop'
 $script:ToolRoot=$PSScriptRoot
 if($SafeMode -or [Windows.Input.Keyboard]::Modifiers -eq 'Shift'){$SafeMode=$true;$Edition='Lite';[Windows.Media.RenderOptions]::ProcessRenderMode='SoftwareOnly'}
 $script:Edition=$Edition
-$script:ToolVersion='6.5.1'
+$script:ToolVersion='6.6.2'
 $script:ReportsRoot=Join-Path $ToolRoot 'Reports\NET'
 $script:LogsRoot=Join-Path $ToolRoot 'Logs\NET'
 $script:CoreRoot=Join-Path $ToolRoot 'Core'
@@ -32,10 +32,9 @@ $script:Worker=$null
 $script:LogoImageSource=Get-PCMLogoImageSource
 $markup=@"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Corevia NET OPS 6.5" Width="1330" Height="860" MinWidth="580" MinHeight="395" WindowStartupLocation="CenterScreen" Background="#070E18" Foreground="#DBEEFC" FontFamily="Segoe UI" UseLayoutRounding="True">
+ Title="Corevia NET OPS 6.6" Width="1330" Height="860" MinWidth="580" MinHeight="395" WindowStartupLocation="CenterScreen" Background="#070E18" Foreground="#DBEEFC" FontFamily="Segoe UI" UseLayoutRounding="True">
  <Window.Resources>$script:ViewResources
  <Style TargetType="TabControl"><Setter Property="Background" Value="#071321"/><Setter Property="Foreground" Value="#DBEEFC"/><Setter Property="BorderBrush" Value="#27506D"/></Style>
- <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#DBEEFC"/></Style>
  </Window.Resources>
  <Grid Background="#071321"><Grid.RowDefinitions><RowDefinition Height="61"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="50"/></Grid.RowDefinitions>
  <Border x:Name="Header" Background="{StaticResource HeaderGradient}" Padding="16,0,9,0">
@@ -149,7 +148,7 @@ Set-PCMWindowBounds $script:Window
 Enable-CoreviaChrome $script:Window (C 'Header')
 [Windows.Shell.WindowChrome]::SetIsHitTestVisibleInChrome((C 'LocalOnly'),$true)
 (C 'Logo').Source=$script:LogoImageSource
-(C 'Title').Text="COREVIA   /   NET OPS 6.5   ·   $Edition"
+(C 'Title').Text="COREVIA   /   NET OPS 6.6   ·   $Edition"
 (C 'Operator').Text=$script:OperatorIdentity.DisplayName
 $script:OperationsUi=@{Chart=(C 'Chart')}
 $script:NetworkUi=New-PCMNetworkLabTab
@@ -464,7 +463,7 @@ if($SmokeTest){
  $topologyLink=New-PCMTopologyLink -DeLa 'local' -Către $topologyNode.Id -Tip 'Vecin L2' -Sursă 'QA' -Încredere 80 -Detalii 'fixture';$topologyFinding=[pscustomobject]@{Severitate='Avertizare';Categorie='Topologie';Constatare='Fixture dispozitiv';Detalii='Constatare asociată imprimantei QA.';Recomandare='Verifică dispozitivul.';NodeId=$topologyNode.Id};$script:LastTopology=[pscustomobject]@{TopologyNodes=@($topologyNode);TopologyLinks=@($topologyLink);TopologyFindings=@($topologyFinding);TopologySnapshot=$null};Draw-PCMTopologyMap @($topologyNode) @($topologyLink);$topologyModel=Show-PCMTopologyNodeDetails $topologyNode -NoShow;Set-PCMTopologyView 1.25 36 24;$mapMatrix=$script:OpsLabUi.TopologyCanvas.RenderTransform.Matrix
  $topologyDetailReady=($topologyIdentity.Tip -eq 'Imprimantă / multifuncțională' -and @($topologyModel.Inventory).Count -ge 10 -and @($topologyModel.Risks).Count -eq 1 -and $topologyModel.Text -match 'Porturi / servicii' -and $script:OpsLabUi.TopologyViewport -and $script:OpsLabUi.TopologyZoomIn -and [math]::Abs($mapMatrix.M11-1.25) -lt 0.01);Fit-PCMTopologyView
  Set-PCMTopologyResultsPanel Minimizat;$topologyPanelMinimized=($script:OpsLabUi.TopologyResultsTabs.Visibility -eq [Windows.Visibility]::Collapsed -and $script:OpsLabUi.TopologyResultsRow.Height.Value -eq 0);Set-PCMTopologyResultsPanel Extins;$topologyPanelExpanded=($script:OpsLabUi.TopologyResultsTabs.Visibility -eq [Windows.Visibility]::Visible -and $script:OpsLabUi.TopologyResultsRow.Height.GridUnitType -eq [Windows.GridUnitType]::Star);Set-PCMTopologyResultsPanel Normal;$topologyPanelReady=($topologyPanelMinimized -and $topologyPanelExpanded -and $script:OpsLabUi.TopologySplitter -and $script:OpsLabUi.TopologyAuthorized -and $script:OpsLabUi.TopologyResultsRow.Height.Value -ge 215)
- $topologyMainWasVisible=$script:Window.IsVisible;if(-not $topologyMainWasVisible){$script:Window.Show();$script:Window.UpdateLayout()};$script:TopologyDialogOpened=$false;$script:TopologyDialogTestTimer=New-Object Windows.Threading.DispatcherTimer;$script:TopologyDialogTestTimer.Interval=[TimeSpan]::FromMilliseconds(120);$script:TopologyDialogTestTimer.Add_Tick({$owned=@($script:Window.OwnedWindows|Where-Object{[string]$_.Title -match 'Detalii dispozitiv'});if($owned.Count){$script:TopologyDialogOpened=$true;$script:TopologyDialogTestTimer.Stop();$owned[0].Close()}});$script:TopologyDialogTestTimer.Start();$null=Show-PCMTopologyNodeDetails $topologyNode;$script:TopologyDialogTestTimer.Stop();$topologyDetailReady=($topologyDetailReady -and $script:TopologyDialogOpened);if(-not $topologyMainWasVisible){$script:Window.Hide()}
+ $topologyMainWasVisible=$script:Window.IsVisible;if(-not $topologyMainWasVisible){$script:Window.Show();$script:Window.UpdateLayout()};$script:TopologyDialogOpened=$false;$script:TopologyDialogTestTimer=New-Object Windows.Threading.DispatcherTimer;$script:TopologyDialogTestTimer.Interval=[TimeSpan]::FromMilliseconds(120);$script:ExistingTestWindows=@($script:Window.OwnedWindows);$script:TopologyDialogTestTimer.Add_Tick({$owned=@($script:Window.OwnedWindows|Where-Object{$_ -notin $script:ExistingTestWindows});if($owned.Count){$script:TopologyDialogOpened=$owned[0].Title -match 'Detalii dispozitiv|Device details';$script:TopologyDialogTestTimer.Stop();$owned[0].Close()}});$script:TopologyDialogTestTimer.Start();$null=Show-PCMTopologyNodeDetails $topologyNode;$script:TopologyDialogTestTimer.Stop();$topologyDetailReady=($topologyDetailReady -and $script:TopologyDialogOpened);if(-not $topologyMainWasVisible){$script:Window.Hide()}
         if(!$topologyPanelReady -or !$topologyDetailReady -or !$networkChartReady){throw 'Topologie sau grafice indisponibile.'}
         if($script:TriageUi.Profile.Items.Count -ne 12 -or $script:NetworkUi.Pages.Items.Count -ne 4 -or $script:OpsLabUi.Pages.Items.Count -ne 6 -or $script:SwitchUi.Vendor.Items.Count -ne 5 -or $script:NetworkGuideUi.Entries.Count -lt 53){throw 'Pagină incompletă.'}
         if($Edition -eq 'Lite' -and @($script:JobButtons|Where-Object {$_.Tag -in 'Network:Nmap','Network:Pktmon','NetworkFix:ResetTcpIp'}).Count){throw 'Ediție incorectă.'}

@@ -10,7 +10,7 @@
 
 </div>
 
-[![NET OPS in offline demo mode showing link speed, traffic and PoE for eight simulated MikroTik ports](docs/images/net-ops-en-5.6.0.png)](docs/images/net-ops-en-5.6.0.png)
+[![NET OPS in offline demo mode showing link speed, traffic and PoE for eight simulated MikroTik ports](docs/images/net-ops-en-5.6.2.png)](docs/images/net-ops-en-5.6.2.png)
 
 ## Choose a tool
 
@@ -22,14 +22,14 @@
 
 | PC Toolkit | Camera Configurator |
 | :---: | :---: |
-| [![Workstation overview with CPU, memory and disk charts](docs/images/pc-toolkit-en-5.6.0.png)](docs/images/pc-toolkit-en-5.6.0.png) | [![Camera inventory and network settings using documentation addresses](docs/images/camera-configurator-en-5.6.0.png)](docs/images/camera-configurator-en-5.6.0.png) |
+| [![Workstation overview with CPU, memory and disk charts](docs/images/pc-toolkit-en-5.6.2.png)](docs/images/pc-toolkit-en-5.6.2.png) | [![Camera inventory and network settings using documentation addresses](docs/images/camera-configurator-en-5.6.2.png)](docs/images/camera-configurator-en-5.6.2.png) |
 
 <details>
 <summary><strong>Field Mode: record an intermittent slowdown</strong></summary>
 
 In PC Toolkit, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> and choose **Black Box · PC**. Record a short session while reproducing the problem. Compare CPU, memory and disk activity around the time you noticed the slowdown.
 
-![Field Mode showing a sample CPU recording](docs/images/field-mode-en-5.6.0.png)
+![Field Mode showing a sample CPU recording](docs/images/field-mode-en-5.6.2.png)
 
 Recordings can include process names. Review them before sharing.
 
@@ -37,9 +37,9 @@ Recordings can include process names. Review them before sharing.
 
 ## LITE or FULL?
 
-**LITE** is open source starting with [v5.6.1-lite](https://github.com/kingFoorster27/corevia-field-toolkit/releases/tag/v5.6.1-lite). The [GitHub download](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest) contains three standalone applications, their PowerShell runtime scripts and dependencies. You can start them without elevation. LITE can still change device settings.
+**LITE** is open source. The [GitHub download](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest) contains three standalone applications, their PowerShell runtime scripts and dependencies. You can start them without elevation. LITE can still change device settings.
 
-**Need the FULL edition?** [Download Corevia Technician Suite from the official website](https://corevia.ro/en/tools/toolkit/). This separate, free proprietary edition includes the unified launcher, Recovery and FULL tools. Website releases are versioned separately and may have a different interface language.
+**Need the FULL edition?** [Download Corevia Technician Suite from the official website](https://corevia.ro/en/tools/toolkit/). This separate, free proprietary edition includes the unified launcher, Recovery and FULL tools. The website offers separate LITE and FULL launch options.
 
 ## Quick start
 
@@ -49,11 +49,11 @@ Recordings can include process names. Review them before sharing.
 
 | Folder | Application |
 | --- | --- |
-| `Corevia-PC-Toolkit-5.5.1` | `Corevia PC Toolkit LITE.exe` |
+| `Corevia-PC-Toolkit-5.6.2` | `Corevia PC Toolkit LITE.exe` |
 | `Corevia-Camera-Configurator` | `Corevia Camera Configurator LITE.exe` |
 | `Corevia-NET-OPS` | `Corevia NET OPS.exe` |
 
-The main dashboards start in **English**. Select **EN / ro** or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> to switch to Romanian. Your preference applies to other tools on their next launch. Some secondary dialogs, diagnostic messages and reports remain in Romanian.
+The main dashboards start in **English**. Select **EN / ro** or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> to switch to Romanian. Your preference applies to other tools on their next launch. The same setting controls prompts, tooltips and HTML reports. Device messages and raw data retain their original format.
 
 ### Compatibility
 

@@ -21,6 +21,7 @@ namespace Corevia {
     static Dictionary<string,string> words = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     static List<KeyValuePair<string,string>> phrases = new List<KeyValuePair<string,string>>();
     static Window root;
+    static ConditionalWeakTable<DependencyObject,State> tips=new ConditionalWeakTable<DependencyObject,State>();
     static bool english;
     static DispatcherTimer timer;
     static bool dirty;
@@ -31,6 +32,7 @@ namespace Corevia {
             if (p<=0) continue;
             string key=line.Substring(0,p), val=line.Substring(p+1).TrimEnd('\r');
             if(key.StartsWith("~")) phrases.Add(new KeyValuePair<string,string>(key.Substring(1),val));
+            else if(key.Contains("{}")) AddTemplate(key,val);
             else words[key]=val;
         }
         root=owner;
@@ -41,14 +43,92 @@ namespace Corevia {
         owner.Closed+=delegate { timer.Stop(); root=null; };
         timer.Start();
     }
-    public static string Translate(string value) {
-        if(!english || String.IsNullOrWhiteSpace(value) || value.Length>2048) return value;
-        string key=value.Trim(), result;
-        if(!words.TryGetValue(key,out result)) {
-            result=key;
-            foreach(var pair in phrases) result=result.Replace(pair.Key,pair.Value);
+    // Templates contain literal sections separated by {}. Insert captured values
+    // unchanged and in order; no format expressions or user text are evaluated.
+    sealed class Template {
+        public string[] Keys, Values;
+        public string Anchor;
+        public string Match(string input) {
+            if(!input.StartsWith(Keys[0],StringComparison.Ordinal) ||
+               !input.EndsWith(Keys[Keys.Length-1],StringComparison.Ordinal)) return null;
+            int pos=Keys[0].Length;
+            string result=Values[0];
+            for(int i=1;i<Keys.Length;i++){
+                int next=i==Keys.Length-1 ? input.Length-Keys[i].Length :
+                    input.IndexOf(Keys[i],pos,StringComparison.Ordinal);
+                if(next<pos) return null;
+                result+=input.Substring(pos,next-pos)+Values[i];
+                pos=next+Keys[i].Length;
+            }
+            return result;
         }
-        return result==key?value:value.Replace(key,result);
+    }
+    static Dictionary<char,List<Template>> templates=new Dictionary<char,List<Template>>();
+    static void AddTemplate(string key,string val) {
+        var separator=new string[]{"{}"};
+        var t=new Template{Keys=key.Split(separator,StringSplitOptions.None),Values=val.Split(separator,StringSplitOptions.None),Anchor=""};
+        if(t.Keys.Length!=t.Values.Length)return;
+        foreach(string s in t.Keys) if(s.Length>t.Anchor.Length)t.Anchor=s;
+        if(t.Anchor.Length<4)return;
+        char first=t.Keys[0].Length>0?key[0]:'\0';
+        List<Template> list;
+        if(!templates.TryGetValue(first,out list)) templates[first]=list=new List<Template>();
+        list.Insert(0,t);
+    }
+    static string Lookup(string key,char first) {
+        List<Template> list;
+        if(templates.TryGetValue(first,out list))foreach(var t in list){
+            if(key.IndexOf(t.Anchor,StringComparison.Ordinal)<0)continue;
+            string result=t.Match(key);
+            if(result!=null)return result;
+        }
+        return null;
+    }
+    static string Line(string input) {
+        string key=input.Trim(),result;
+        if(key.Length<2 || key.Length>4096)return input;
+        if(!words.TryGetValue(key,out result)) {
+            result=Lookup(key,key[0])??Lookup(key,'\0');
+            if(result==null) {
+                result=key;
+                foreach(var pair in phrases) result=result.Replace(pair.Key,pair.Value);
+            }
+        }
+        return key==result?input:input.Replace(key,result);
+    }
+    public static string Translate(string value) {
+        if(!english || String.IsNullOrWhiteSpace(value))return value;
+        if(value.IndexOf('\n')<0)return Line(value);
+        var lines=value.Split('\n');
+        for(int i=0;i<lines.Length;i++)lines[i]=Line(lines[i]);
+        return String.Join("\n",lines);
+    }
+    public static MessageBoxResult Show(string message){return MessageBox.Show(Translate(message));}
+    public static MessageBoxResult Show(string message,string title,MessageBoxButton buttons=MessageBoxButton.OK,MessageBoxImage icon=MessageBoxImage.None,MessageBoxResult selected=MessageBoxResult.None){
+        return MessageBox.Show(Translate(message),Translate(title),buttons,icon,selected);
+    }
+    public static MessageBoxResult Show(Window owner,string message,string title,MessageBoxButton buttons=MessageBoxButton.OK,MessageBoxImage icon=MessageBoxImage.None,MessageBoxResult selected=MessageBoxResult.None){
+        return MessageBox.Show(owner,Translate(message),Translate(title),buttons,icon,selected);
+    }
+    public static string Html(string html) {
+        if(!english)return html;
+        var output=new System.Text.StringBuilder();
+        bool skip=false;
+        for(int i=0;i<html.Length;){
+            int end=html.IndexOf('<',i);
+            if(end<0){output.Append(html.Substring(i));break;}
+            string text=html.Substring(i,end-i);
+            string label=skip?text:Translate(text);
+            output.Append(label==text?text:label.Replace("&","&amp;").Replace("<","&lt;").Replace(">","&gt;"));
+            int close=html.IndexOf('>',end);
+            if(close<0){output.Append(html.Substring(end));break;}
+            string tag=html.Substring(end,close-end+1);
+            if(tag.StartsWith("<script")||tag.StartsWith("<style"))skip=true;
+            if(tag=="</style>"||tag=="</script>")skip=false;
+            output.Append(tag.Replace("lang=\"ro\"","lang=\"en\"").Replace("lang='ro'","lang='en'"));
+            i=close+1;
+        }
+        return output.ToString();
     }
     static void Localize(DependencyObject target,DependencyProperty prop,string text,bool reset) {
         State v=cache.GetOrCreateValue(target);
@@ -61,6 +141,25 @@ namespace Corevia {
         if((string)target.GetValue(prop)!=v.Shown) target.SetCurrentValue(prop,v.Shown);
     }
     static void Walk(DependencyObject o,bool reset) {
+        var el=o as FrameworkElement;
+        if(el!=null && el.ToolTip is string) {
+            var tip=tips.GetOrCreateValue(el);
+            string value=(string)el.ToolTip;
+            if(value!=tip.Shown)tip.Source=value;
+            if(reset || value!=tip.Shown){
+                tip.Shown=Translate(tip.Source);
+                if(value!=tip.Shown)el.SetCurrentValue(FrameworkElement.ToolTipProperty,tip.Shown);
+            }
+        }
+        var wnd=o as Window;
+        if(wnd!=null)Localize(wnd,Window.TitleProperty,wnd.Title,reset);
+        var combo=o as ComboBox;
+        if(combo!=null && combo.IsDropDownOpen){
+            for(int j=0;j<combo.Items.Count;j++){
+                var item=combo.ItemContainerGenerator.ContainerFromIndex(j);
+                if(item!=null)Walk(item,reset);
+            }
+        }
         TextBlock t=o as TextBlock;
         if(t!=null) {
             if(t.Inlines.Count>1) {
@@ -105,6 +204,7 @@ DEMONSTRAȚIE|DEMO
 Exemplu offline|Offline demo
 Audit rapid|Quick audit
 Detectare rapidă|Quick discovery
+~Neinițializat|Not checked
 ~Integritate:|Integrity:
 ~Diferențe detectate|Changes detected
 ~Exemplu offline|Offline demo
@@ -563,8 +663,207 @@ Valoare nouă|New value
 Deschide configurarea nativă pentru IR, WDR, expunere, rezoluție și codec.|Open native settings for IR, WDR, exposure, resolution and codec.
 Calculează necesarul sistemului.|Estimate system requirements.
 IP secundar pe adaptor static. Nu dezactivează DHCP.|Add a secondary IP to a static adapter. Does not disable DHCP.
+Da|Yes
+Nu|No
+Înapoi|Back
+Continuă|Continue
+Continui?|Continue?
+Acceptă|Accept
+Anulează|Cancel
+Revino|Back
+Revenire|Rollback
+Aplică|Apply
+Selectează|Select
+Înainte|Before
+Înainte:|Before:
+După|After
+Șterge|Delete
+Adaugă|Add
+Elimină|Remove
+Pornire|Startup
+Pornire:|Starting:
+Oprit|Stopped
+Oprită|Stopped
+Indisponibil|Unavailable
+Indisponibil:|Unavailable:
+Indisponibilă|Unavailable
+Disponibil|Available
+Disponibilă|Available
+Inaccesibil|Unreachable
+Accesibil|Reachable
+Reușit|Successful
+Reușită|Successful
+Eșuat|Failed
+Eșuată|Failed
+Eroare|Error
+Eroare:|Error:
+Eroare: {}|Error: {}
+Eroare la detectare: {}|Discovery failed: {}
+Atenție|Caution
+Avertisment|Warning
+Avertizări|Warnings
+Blocată|Blocked
+Conectat|Connected
+Conectat la {}|Connected to {}
+Conectare…|Connecting…
+Fără date|No data
+Fără rezultate|No results
+Niciuna|None
+Niciunul|None
+Nedetectat|Not detected
+Nesemnat|Unsigned
+Semnat|Signed
+Necunoscut|Unknown
+Necunoscută|Unknown
+Acces refuzat|Access denied
+Niciun dispozitiv selectat|No device selected
+Selectează un dispozitiv.|Select a device.
+Selectează mai întâi un dispozitiv.|Select a device first.
+Selectează mai întâi o cameră.|Select a camera first.
+Introdu parola camerei.|Enter the camera password.
+Introdu parola dispozitivului.|Enter the device password.
+Introdu parola recorderului.|Enter the recorder password.
+Adresa de email nu este validă.|Enter a valid email address.
+Confirmă profilul|Confirm profile
+Confirmare IP|Confirm IP change
+Rezultat profil|Profile result
+Date invalide|Invalid settings
+Configurare eșuată|Configuration failed
+Confirmare modificare rețea|Confirm network changes
+Modifici rețeaua dispozitivului {} la:|Change network settings for {} to:
+Se va crea automat un snapshot de configurare și conexiunea se poate întrerupe imediat.|A configuration snapshot will be saved automatically. The connection may drop immediately.
+Aplici planul pe {} dispozitive? Conexiunile se vor întrerupe. {}|Apply this plan to {} devices? Connections will be interrupted. {}
+IP-ul {} răspunde deja în rețea. Alege altă adresă.|IP address {} is already responding. Choose another address.
+Nu pot elimina adresa temporară: {} Închizi oricum?|Could not remove the temporary address: {} Close anyway?
+Aplici {} pe {}? Nume: {}. NTP: {}. Dezactivare UPnP: {}, P2P: {}, unde sunt acceptate. Regiunea și emailul se configurează în firmware. IP-ul se confirmă separat.|Apply {} to {}? Name: {}. NTP: {}. Disable UPnP: {}, P2P: {}, where supported. Set the region and email in the firmware. Confirm IP changes separately.
+Adaugi {}/{} pe {}? Confirmă că IP-ul este liber.|Add {}/{} to {}? Confirm that this address is unused.
+Audit implicit|Default audit
+Audit nesalvat|Unsaved audit
+Audit extins|Extended audit
+Audit PC rapid|Quick PC audit
+Audit complet|Full audit
+Cont|Account
+Domeniu|Domain
+Date|Data
+Calculator|Computer
+Model|Model
+Nume|Name
+Nume:|Name:
+Versiune|Version
+Serviciu|Service
+Tip|Type
+Severitate|Severity
+Semnal|Signal
+Date și oră|Date and time
+Stocare|Storage
+Înapoi la meniu|Back to menu
+Risc|Risk
+Activ|Active
+Inactiv|Inactive
+Activat|Enabled
+Dezactivat|Disabled
+Aplicații|Applications
+Proces|Process
+Viteză|Speed
+Driver|Driver
+Descriere|Description
+Concluzie|Conclusion
+Cauză|Cause
+Ultima citire|Last reading
+Locație|Location
+Nume utilizator|Username
+Versiune firmware|Firmware version
+Stare: {}|Status: {}
+Selectează dispozitivul în listă.|Select the device in the list.
+Folosești același cont pe aceste fluxuri?|Use the same account for these streams?
+Selectează dispozitivul și completează datele de conectare în Configurare.|Select the device and enter its credentials under Setup.
+Închide|Close
+Restaurează|Restore
+Maximizează|Maximize
+Minimizează|Minimize
+Comenzi rapide|Quick commands
+Căutare|Search
+Ultima actualizare|Last update
+Stare SSD|SSD health
+Stație|Workstation
+Raport final|Final report
+Operator nesetat|No operator selected
+~Pornire:|Starting:
+~Eroare:|Error:
+~Eroare la|Error during
+~Sunt necesare drepturi de administrator.|Administrator privileges are required.
+GRAFICE LIVE|LIVE CHARTS
+INDICATORI AUDIT|AUDIT METRICS
+Memorie RAM|Memory
+Disc de sistem|System drive
+Instrumente CCTV|CCTV tools
+Resurse router|Router resources
+Timp de funcționare|Uptime
+Interfețe active|Active interfaces
+Acces rapid|Quick access
+Cameră|Camera
+Cameră / recorder|Camera / recorder
+Camere   •   Kbps per cameră   •   zile|Cameras   •   Kbps per camera   •   days
+Corevia // Detalii dispozitiv|Corevia // Device details
+Corevia Camera Configurator|Corevia Camera Configurator
+Corevia Camera Configurator.exe|Corevia Camera Configurator.exe
+/  Camera Configurator|/  Camera Configurator
+Exemplu demonstrativ  /  CPU|Sample recording  /  CPU
+Raportat|Reported
+AVERTIZĂRI|WARNINGS
+STAȚIE|WORKSTATION
+Oprește|Stop
+Opriți|Stop
+~GRAFICE LIVE|LIVE CHARTS
+~INDICATORI AUDIT|AUDIT METRICS
+~Raportat •|Reported •
+Deschide interfața web|Open web console
+Corevia 3.6 · Instalare|Corevia 3.6 · Setup
+{}  /  {}    Se pregătește consola…|{}  /  {}    Preparing the console…
+Corevia Camera Configurator 3.6|Corevia Camera Configurator 3.6
+~  ·  Adresă implicită|  ·  Default address
+Adresă implicită|Default address
+Centru CCTV · Ctrl+K|CCTV desk · Ctrl+K
+Selectează un port|Select a port
+TIMP DE FUNCȚIONARE|UPTIME
+INTERFEȚE ACTIVE|ACTIVE INTERFACES
+Inițializare dispozitiv|Device setup
+Acces SMART incorect.|Unable to read SMART data.
+Adaptor restartat|Adapter restarted
+Inițializare|Initialization
+Nu se aplică|Not applicable
+Temperatură|Temperature
+Temperaturi|Temperatures
+Repornește|Restart
+Imprimante|Printers
+Stare sistem|System status
+Verificare rapidă|Quick check
+Fișier|File
+Verifică din nou|Check again
+Alege fișierul|Choose file
+Sunt necesare drepturi de administrator.|Administrator privileges are required.
+Număr de serie|Serial number
+Secțiune|Section
+Titlu|Title
+Soluție|Solution
+Conectare în curs…|Connecting…
+Verificare în curs…|Checking…
+Alege profilul|Choose profile
+~Raport de intervenție -|Service report -
+~Raport de intervenție|Service report
+~Raport instalare|Installation report
+~Rezumat audit|Audit overview
+Personalizează dashboardul|Customize dashboard
+Personalizează tabloul de bord|Customize dashboard
+Rețea și acces|Network and access
+Salvarea a eșuat.|Save failed.
+Dispozitivul a reapărut la {} pe portul {}.|Device reconnected at {} on port {}.
+Șterge istoricul|Clear history
+Sursa actualizărilor|Update source
+Mod sigur: modificările se aplică numai în sesiunea curentă.|Safe mode: changes only apply to this session.
 '@
-    [Corevia.FieldLanguage]::Start($Owner,$catalog,$english)
+    . (Join-Path $PSScriptRoot 'English.ps1')
+    [Corevia.FieldLanguage]::Start($Owner,($coreviaEnglish+[System.Environment]::NewLine+$catalog),$english)
     $btn=[Windows.Controls.Button]::new()
     $edit=$Owner.FindName('EditBoard')
     $btn.Style=$edit.Style

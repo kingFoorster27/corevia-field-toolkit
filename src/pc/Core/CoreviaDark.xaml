@@ -44,7 +44,8 @@
     </Setter.Value>
   </Setter>
 </Style>
-<Style TargetType="TextBox"><Setter Property="Foreground" Value="White"/><Setter Property="CaretBrush" Value="#37E6C1"/><Setter Property="Background" Value="#091A2A"/><Setter Property="BorderBrush" Value="#356287"/><Setter Property="Padding" Value="8,6"/><Setter Property="Margin" Value="0,2,10,5"/></Style>
+<!--CONTROLS-->
+<Style TargetType="TextBox"><Setter Property="Template" Value="{StaticResource CoreviaInput}"/><Setter Property="Foreground" Value="White"/><Setter Property="CaretBrush" Value="#37E6C1"/><Setter Property="Background" Value="#091A2A"/><Setter Property="BorderBrush" Value="#356287"/><Setter Property="Padding" Value="8,6"/><Setter Property="Margin" Value="0,2,10,5"/></Style>
 <Style TargetType="DataGrid"><Setter Property="IsReadOnly" Value="True"/><Setter Property="CanUserAddRows" Value="False"/><Setter Property="HeadersVisibility" Value="Column"/><Setter Property="MinColumnWidth" Value="90"/><Setter Property="RowBackground" Value="#122E44"/><Setter Property="AlternatingRowBackground" Value="#15344D"/><Setter Property="Background" Value="#091A2A"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderThickness" Value="0"/><Setter Property="GridLinesVisibility" Value="None"/></Style>
 <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#23506B"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="6,7"/></Style>
 </ResourceDictionary>

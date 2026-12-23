@@ -1,9 +1,11 @@
 ﻿function New-CoreviaDarkWindow($Parent,$Folder,[string]$Title,[string]$Content,[int]$Width=920,[int]$Height=720){
     $theme=[IO.File]::ReadAllText((Join-Path $Folder 'Core\CoreviaDark.xaml'))
+    $controls=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Controls.xaml')) -replace '(?s)^.*?<ResourceDictionary[^>]*>|</ResourceDictionary>\s*$',''
+    $theme=$theme.Replace('<!--CONTROLS-->',$controls)
     $layout=@"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="" WindowStartupLocation="CenterOwner" Background="#070E18" Foreground="#DBEEFC" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
  <Window.Resources>$theme</Window.Resources>
- <DockPanel><Border DockPanel.Dock="Top" Background="#101E2E" Padding="16,0,0,0" Height="46"><DockPanel>
+ <DockPanel Background="#070E18"><Border DockPanel.Dock="Top" Background="#101E2E" Padding="16,0,0,0" Height="46"><DockPanel>
  <Button Name="Done" DockPanel.Dock="Right" Content="✕" ToolTip="Închide" IsCancel="True" Padding="12,3"/>
  <TextBlock Name="CoreviaCaption" FontFamily="Bahnschrift" Foreground="#37E6C1" VerticalAlignment="Center" FontSize="16" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
  </DockPanel></Border>

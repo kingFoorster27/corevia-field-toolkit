@@ -376,7 +376,9 @@ function Save-PCMAuditReport {
     $null = $sb.AppendLine("<div class=""footer"">Generat local de <b>$(Convert-PCMHtmlText $operatorIdentity.DisplayName)</b> cu Corevia PC Toolkit $(Convert-PCMHtmlText $editionText) v$(Convert-PCMHtmlText $Report.ToolVersion). Raportul sesiunii este construit în memorie, iar acest fișier a fost salvat explicit de operator. Nu înlocuiește backup-ul și procedurile organizației.</div>")
     $null = $sb.AppendLine('</main></body></html>')
 
-    [System.IO.File]::WriteAllText($htmlPath, $sb.ToString(), $utf8)
+    $reportHtml=$sb.ToString()
+    if("Corevia.FieldLanguage" -as [type]){$reportHtml=[Corevia.FieldLanguage]::Html($reportHtml)}
+    [System.IO.File]::WriteAllText($htmlPath, $reportHtml, $utf8)
     return [pscustomobject]@{ HtmlPath = $htmlPath; JsonPath = $jsonPath; Folder = $computerFolder }
 }
 

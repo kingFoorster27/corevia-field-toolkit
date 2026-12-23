@@ -41,6 +41,8 @@ $script:Reservations=@{}
 
 $template=[IO.File]::ReadAllText((Join-Path $script:Root 'Views\Main.xaml'))
 $theme=[IO.File]::ReadAllText((Join-Path $script:Root 'Views\Theme.xaml'))
+$controls=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Core\Controls.xaml')) -replace '(?s)^.*?<ResourceDictionary[^>]*>|</ResourceDictionary>\s*$',''
+$theme=$theme.Replace('<!--CONTROLS-->',$controls)
 [xml]$xaml=$template.Replace('<!--THEME-->',$theme)
 $reader = New-Object System.Xml.XmlNodeReader $xaml
 $window = [Windows.Markup.XamlReader]::Load($reader)
@@ -458,7 +460,7 @@ function Show-ProjectDialog {
         if($dialog.ShowDialog()){$script:CurrentProject=Open-CoreviaProject -Path $dialog.FileName;$client.Text=$script:CurrentProject.Client;$site.Text=$script:CurrentProject.Site;$tech.Text=$script:CurrentProject.Technician;$notes.Text=$script:CurrentProject.Notes;Set-Status "Proiect deschis: $($dialog.FileName)"}
     })
     $w.FindName('SaveButton').Add_Click({
-        if([string]::IsNullOrWhiteSpace($client.Text)-or[string]::IsNullOrWhiteSpace($site.Text)){[Windows.MessageBox]::Show('Completează clientul și locația.','Corevia','OK','Warning')|Out-Null;return}
+        if([string]::IsNullOrWhiteSpace($client.Text)-or[string]::IsNullOrWhiteSpace($site.Text)){[Corevia.FieldLanguage]::Show('Completează clientul și locația.','Corevia','OK','Warning')|Out-Null;return}
         $script:CurrentProject.Client=$client.Text.Trim();$script:CurrentProject.Site=$site.Text.Trim();$script:CurrentProject.Technician=$tech.Text.Trim();$script:CurrentProject.Notes=$notes.Text.Trim()
         $path=Save-CoreviaProject -Project $script:CurrentProject -Root $script:Root;Set-Status "Proiect salvat: $path";$w.DialogResult=$true;$w.Close()
     });[void]$w.ShowDialog()
@@ -478,7 +480,7 @@ function Show-InitializationWizard {
     param([object]$Device,[switch]$CheckOnly)
     $profiles=@(Get-CoreviaProfiles -Root $script:Root)
     [xml]$wizardXaml=@'
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="Corevia 3.5 · Instalare" Width="760" Height="700" WindowStartupLocation="CenterOwner" Background="#09111D" Foreground="White" FontFamily="Segoe UI">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="Corevia 3.6 · Instalare" Width="760" Height="700" WindowStartupLocation="CenterOwner" Background="#09111D" Foreground="White" FontFamily="Segoe UI">
  <Grid Margin="22"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <StackPanel><TextBlock Text="COREVIA / INIȚIALIZARE DISPOZITIV" Foreground="#1FD2B3" FontWeight="Bold" FontSize="18"/><TextBlock Name="DeviceText" Foreground="#91A7BC" Margin="0,5,0,5"/><TextBlock Text="Activare în firmware  →  Profil și oră  →  Video  →  IP și reconectare" Foreground="#5CDA9D" Margin="0,0,0,18"/></StackPanel>
   <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -498,7 +500,7 @@ function Show-InitializationWizard {
     $w.FindName('CloseButton').Add_Click({$w.Close()})
     $launchStep={
         param($sender,$eventArgs)
-        if(!$wizardPassword.Password){[void][Windows.MessageBox]::Show('Completează parola după activare.');return}
+        if(!$wizardPassword.Password){[void][Corevia.FieldLanguage]::Show('Completează parola după activare.');return}
         $script:PasswordBox.Password=$wizardPassword.Password;$script:UserBox.Text=$wizardUser.Text
         if($sender.Name -eq 'VideoStep'){$w.Close();Show-CameraDesk;return}
         $script:IpBox.Text=$ip.Text;$script:MaskBox.Text=$w.FindName('MaskBox').Text;$script:GatewayBox.Text=$w.FindName('GatewayBox').Text
@@ -519,7 +521,7 @@ function Show-InitializationWizard {
             $results=@($run.Worker.EndInvoke($run.Handle))
             if(!$results.Count){throw 'Niciun rezultat. Recitește starea dispozitivului.'}
             $w.FindName('DeviceText').Text="Profil procesat • $($Device.IP) • verifică fiecare rezultat."
-            [void][Windows.MessageBox]::Show($w,(($results|ForEach-Object {"$($_.Setare): $($_.Stare)"}) -join [environment]::NewLine),'Rezultat profil')
+            [void][Corevia.FieldLanguage]::Show($w,(($results|ForEach-Object {"$($_.Setare): $($_.Stare)"}) -join [environment]::NewLine),'Rezultat profil')
         }catch{$w.FindName('DeviceText').Text='Rezultat incert. Verifică dispozitivul înainte de a repeta.'}
         finally{
             $run.Worker.Dispose();$run.Secret.Dispose();$run.Worker=$null
@@ -527,16 +529,16 @@ function Show-InitializationWizard {
         }
     })
     $w.FindName('ApplyProfileButton').Add_Click({
-        if(!$wizardPassword.Password -or !$wizardUser.Text.Trim()){[void][Windows.MessageBox]::Show('Introdu utilizatorul și parola după activare.');return}
+        if(!$wizardPassword.Password -or !$wizardUser.Text.Trim()){[void][Corevia.FieldLanguage]::Show('Introdu utilizatorul și parola după activare.');return}
         $p=$profileBox.SelectedItem
         if(!$p){return}
         $ntp=$w.FindName('NtpBox').Text.Trim()
-        if([uri]::CheckHostName($ntp) -notin 'Dns','IPv4'){[void][Windows.MessageBox]::Show('Server NTP invalid.');return}
+        if([uri]::CheckHostName($ntp) -notin 'Dns','IPv4'){[void][Corevia.FieldLanguage]::Show('Server NTP invalid.');return}
         $profile=$p|ConvertTo-Json -Depth 6|ConvertFrom-Json
         $profile.ntpServer=$ntp
         $name="CAM-$($Device.IP.Split('.')[-1])"
         $notice="Aplici $($p.name) pe $($Device.IP)? Nume: $name. NTP: $ntp. Dezactivare UPnP: $($p.disableUPnP), P2P: $($p.disableP2P), unde sunt acceptate. Regiunea și emailul se configurează în firmware. IP-ul se confirmă separat."
-        if([Windows.MessageBox]::Show($w,$notice,'Confirmă profilul','YesNo','Warning','No') -ne 'Yes'){return}
+        if([Corevia.FieldLanguage]::Show($w,$notice,'Confirmă profilul','YesNo','Warning','No') -ne 'Yes'){return}
         $script:UserBox.Text=$wizardUser.Text.Trim();$script:PasswordBox.Password=$wizardPassword.Password
         try{
             $run.Secret=$wizardPassword.SecurePassword
@@ -557,10 +559,10 @@ function Show-InitializationWizard {
         }
     })
     $w.FindName('OpenButton').Add_Click({
-        $mail=$w.FindName('EmailBox').Text.Trim();if($mail -and $mail -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$'){[Windows.MessageBox]::Show('Adresa de email nu este validă.','Corevia','OK','Warning')|Out-Null;return}
+        $mail=$w.FindName('EmailBox').Text.Trim();if($mail -and $mail -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$'){[Corevia.FieldLanguage]::Show('Adresa de email nu este validă.','Corevia','OK','Warning')|Out-Null;return}
         $script:IpBox.Text=$w.FindName('IpBox').Text;$script:MaskBox.Text=$w.FindName('MaskBox').Text;$script:GatewayBox.Text=$w.FindName('GatewayBox').Text;if($wizardUser.Text){$script:UserBox.Text=$wizardUser.Text};if($wizardPassword.Password){$script:PasswordBox.Password=$wizardPassword.Password}
         $check="În firmware configurează:`n• email: $(if($mail){$mail}else{'necompletat'})`n• regiune: $($w.FindName('RegionBox').Text)`n• standard: $($w.FindName('VideoBox').Text)`n• fus orar: $($w.FindName('ZoneBox').Text)`n• NTP: $($w.FindName('NtpBox').Text)"
-        [Windows.MessageBox]::Show($check,'Checklist inițializare','OK','Information')|Out-Null
+        [Corevia.FieldLanguage]::Show($check,'Checklist inițializare','OK','Information')|Out-Null
         $w.Close();Open-IntegratedWebConsole -Device $Device
     })
     if($CheckOnly){$w.Width=610;$w.Height=395;$w.Show();$w.UpdateLayout();$w.Close();return}
@@ -570,7 +572,7 @@ function Show-InitializationWizard {
 function Show-BatchDialog([switch]$Check) {
     if($script:DiscoveryState -or $script:ReconnectState -or $script:DetailState){Set-Status 'Așteaptă terminarea operației înainte să deschizi planul.';return}
     $devices=@($script:DevicesGrid.SelectedItems)
-    if(!$devices.Count){[void][Windows.MessageBox]::Show('Selectează dispozitive pentru planul IP.');return}
+    if(!$devices.Count){[void][Corevia.FieldLanguage]::Show('Selectează dispozitive pentru planul IP.');return}
     $markup=@'
 <TextBlock Style="{StaticResource Section}" Name="CountText"/>
 <WrapPanel>
@@ -646,7 +648,7 @@ function Show-BatchDialog([switch]$Check) {
         $pending=@($batchState.Plan|Where-Object Status -ne 'Trimis')
         if(!$pending.Count){return}
         $summary=($pending|ForEach-Object {"$($_.CurrentIP) → $($_.NewIP)"}) -join ', '
-        if([Windows.MessageBox]::Show("Aplici planul pe $($pending.Count) dispozitive? Conexiunile se vor întrerupe. $summary",'Confirmare IP','YesNo','Warning','No') -ne 'Yes'){return}
+        if([Corevia.FieldLanguage]::Show("Aplici planul pe $($pending.Count) dispozitive? Conexiunile se vor întrerupe. $summary",'Confirmare IP','YesNo','Warning','No') -ne 'Yes'){return}
         $batchState.Pending=$pending;$batchState.Index=0;$batchState.Busy=$true;$batchState.Stop=$false
         foreach($key in $fields+@('PlanButton','ApplyButton')){$w.FindName($key).IsEnabled=$false}
         $w.FindName('Stop').IsEnabled=$true;$w.FindName('Meter').Maximum=$pending.Count;$w.FindName('Meter').Value=0
@@ -720,8 +722,8 @@ function Start-DeviceReconnectMonitor {
                 $script:InventoryCache=@{}
                 $script:SearchBox.Clear();Update-DeviceList;Update-SelectedDeviceState;Set-Status "Reconectat la $($state.TargetIP) pe portul $($result.Port)."
                 Write-CoreviaAuditLog -Root $script:Root -Action 'Reconectare după configurare' -Device $state.TargetIP -Details "Port=$($result.Port); Timp=$($result.ElapsedSeconds)s"|Out-Null
-                [Windows.MessageBox]::Show("Dispozitivul a reapărut la $($state.TargetIP) pe portul $($result.Port).",'Reconectare reușită','OK','Information')|Out-Null
-            }else{Set-Status "Setările au fost trimise, dar $($state.TargetIP) nu a reapărut în 45 de secunde.";[Windows.MessageBox]::Show('Setările au fost trimise, însă dispozitivul nu a reapărut în intervalul de verificare. Verifică alimentarea, VLAN-ul și rulează Detectare rapidă.','Reconectare neconfirmată','OK','Warning')|Out-Null}
+                [Corevia.FieldLanguage]::Show("Dispozitivul a reapărut la $($state.TargetIP) pe portul $($result.Port).",'Reconectare reușită','OK','Information')|Out-Null
+            }else{Set-Status "Setările au fost trimise, dar $($state.TargetIP) nu a reapărut în 45 de secunde.";[Corevia.FieldLanguage]::Show('Setările au fost trimise, însă dispozitivul nu a reapărut în intervalul de verificare. Verifică alimentarea, VLAN-ul și rulează Detectare rapidă.','Reconectare neconfirmată','OK','Warning')|Out-Null}
         }catch{Set-Status "Monitorizarea reconectării a eșuat: $($_.Exception.Message)"}finally{$state.Worker.Dispose();$script:ReconnectState=$null;$script:ScanProgress.Visibility='Collapsed';$script:ApplyNetworkButton.IsEnabled=$true}
     });$timer.Start()
 }
@@ -741,7 +743,7 @@ $script:DhcpCheck.Add_Unchecked({ $script:IpBox.IsEnabled=$true; $script:MaskBox
 
 $script:OpenWebButton.Add_Click({
     $d = Get-SelectedDevice
-    if (-not $d) { [Windows.MessageBox]::Show('Selectează mai întâi un dispozitiv.','Corevia') | Out-Null; return }
+    if (-not $d) { [Corevia.FieldLanguage]::Show('Selectează mai întâi un dispozitiv.','Corevia') | Out-Null; return }
     Open-IntegratedWebConsole -Device $d
 })
 $script:NewDeviceWebButton.Add_Click({$d=Get-SelectedDevice;if($d){Open-IntegratedWebConsole -Device $d}})
@@ -806,31 +808,31 @@ $script:WebSessionBox.Add_SelectionChanged({if(-not$script:WebState.SwitchingSes
 $script:WebCloseSessionButton.Add_Click({try{Close-CurrentWebSession}catch{Set-Status "Sesiunea nu a putut fi închisă: $($_.Exception.Message)"}})
 $script:InitializeButton.Add_Click({
     $d = Get-SelectedDevice
-    if (-not $d) { [Windows.MessageBox]::Show('Selectează mai întâi o cameră.','Corevia') | Out-Null; return }
+    if (-not $d) { [Corevia.FieldLanguage]::Show('Selectează mai întâi o cameră.','Corevia') | Out-Null; return }
     Show-InitializationWizard -Device $d
 })
 $script:ApplyNetworkButton.Add_Click({
     if($script:DetailState -or $script:DiscoveryState -or $script:ReconnectState){Set-Status 'Așteaptă finalizarea operației curente.';return}
     $d = Get-SelectedDevice
-    if (-not $d) { [Windows.MessageBox]::Show('Selectează mai întâi o cameră.','Corevia') | Out-Null; return }
-    if ([string]::IsNullOrWhiteSpace($script:PasswordBox.Password)) { [Windows.MessageBox]::Show('Introdu parola camerei.','Corevia') | Out-Null; return }
+    if (-not $d) { [Corevia.FieldLanguage]::Show('Selectează mai întâi o cameră.','Corevia') | Out-Null; return }
+    if ([string]::IsNullOrWhiteSpace($script:PasswordBox.Password)) { [Corevia.FieldLanguage]::Show('Introdu parola camerei.','Corevia') | Out-Null; return }
     $newIp=$script:IpBox.Text.Trim(); $mask=$script:MaskBox.Text.Trim(); $gateway=$script:GatewayBox.Text.Trim(); $dhcp=[bool]$script:DhcpCheck.IsChecked
-    try { if(-not $dhcp){Assert-NetworkSettings -Address $newIp -Mask $mask -Gateway $gateway;[void](ConvertTo-SubnetPrefixLength $mask)} } catch { [Windows.MessageBox]::Show($_.Exception.Message,'Date invalide','OK','Warning') | Out-Null; return }
-    if(-not $dhcp -and $newIp -ne $d.IP -and (Test-AddressConflict $newIp)){[Windows.MessageBox]::Show("IP-ul $newIp răspunde deja în rețea. Alege altă adresă.",'Conflict IP','OK','Error')|Out-Null;return}
+    try { if(-not $dhcp){Assert-NetworkSettings -Address $newIp -Mask $mask -Gateway $gateway;[void](ConvertTo-SubnetPrefixLength $mask)} } catch { [Corevia.FieldLanguage]::Show($_.Exception.Message,'Date invalide','OK','Warning') | Out-Null; return }
+    if(-not $dhcp -and $newIp -ne $d.IP -and (Test-AddressConflict $newIp)){[Corevia.FieldLanguage]::Show("IP-ul $newIp răspunde deja în rețea. Alege altă adresă.",'Conflict IP','OK','Error')|Out-Null;return}
     $mode = if ($dhcp) { 'DHCP' } else { "$newIp / $mask, gateway $gateway" }
-    $confirm = [Windows.MessageBox]::Show("Modifici rețeaua dispozitivului $($d.IP) la:`n$mode`n`nSe va crea automat un snapshot de configurare și conexiunea se poate întrerupe imediat.", 'Confirmare modificare rețea', 'YesNo', 'Warning')
+    $confirm = [Corevia.FieldLanguage]::Show("Modifici rețeaua dispozitivului $($d.IP) la:`n$mode`n`nSe va crea automat un snapshot de configurare și conexiunea se poate întrerupe imediat.", 'Confirmare modificare rețea', 'YesNo', 'Warning')
     if ($confirm -ne 'Yes') { return }
     try {
         Set-Status "Creez snapshot și aplic setările pe $($d.IP)…";$before=New-DeviceConfigurationSnapshot -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password;$backupPath=Save-DeviceConfigurationSnapshot -Snapshot $before -Root $script:Root;$script:ConfigurationSnapshots[(Get-WebSessionKey $d)]=$before;$script:CurrentProject.ConfigurationSnapshots+=@($backupPath)
         $oldIP=$d.IP;$result=Invoke-DeviceNetworkChange -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password -NewIP $newIp -Mask $mask -Gateway $gateway -Dhcp $dhcp
         Write-CoreviaAuditLog -Root $script:Root -Action 'Configurare rețea v2' -Device $oldIP -Details "$mode; Protocol=$($result.Protocol); Backup=$backupPath"|Out-Null
-        if($dhcp){Set-Status 'Rețeaua DHCP a fost trimisă. Rulează Detectare rapidă pentru noua adresă atribuită.';[Windows.MessageBox]::Show("Configurarea DHCP a fost trimisă.`nSnapshot: $backupPath`nRulează Detectare rapidă după 10–30 secunde.",'Configurare trimisă','OK','Information')|Out-Null}else{Start-DeviceReconnectMonitor -Device $d -OldIP $oldIP -TargetIP $newIp}
-    } catch { Write-CoreviaAuditLog -Root $script:Root -Action 'Configurare rețea' -Device $d.IP -Outcome 'Eșuat' -Details $_.Exception.Message|Out-Null;Set-Status "Configurare eșuată: $($_.Exception.Message)"; [Windows.MessageBox]::Show($_.Exception.Message,'Configurare eșuată','OK','Error') | Out-Null }
+        if($dhcp){Set-Status 'Rețeaua DHCP a fost trimisă. Rulează Detectare rapidă pentru noua adresă atribuită.';[Corevia.FieldLanguage]::Show("Configurarea DHCP a fost trimisă.`nSnapshot: $backupPath`nRulează Detectare rapidă după 10–30 secunde.",'Configurare trimisă','OK','Information')|Out-Null}else{Start-DeviceReconnectMonitor -Device $d -OldIP $oldIP -TargetIP $newIp}
+    } catch { Write-CoreviaAuditLog -Root $script:Root -Action 'Configurare rețea' -Device $d.IP -Outcome 'Eșuat' -Details $_.Exception.Message|Out-Null;Set-Status "Configurare eșuată: $($_.Exception.Message)"; [Corevia.FieldLanguage]::Show($_.Exception.Message,'Configurare eșuată','OK','Error') | Out-Null }
 })
 
 $script:ApplyProfileV2Button.Add_Click({
-    $d=Get-SelectedDevice;if(-not$d){return};if([string]::IsNullOrWhiteSpace($script:PasswordBox.Password)){[Windows.MessageBox]::Show('Introdu parola dispozitivului.','Corevia')|Out-Null;return}
-    try{$profile=Get-CoreviaProfiles -Root $script:Root | Select-Object -First 1;if(-not$profile){throw 'Nu există profil Corevia.'};$name="$(if($d.PSObject.Properties['TipDetectat']-and$d.TipDetectat-eq'Recorder'){'REC'}else{'CAM'})-$($d.IP.Split('.')[-1])";if([Windows.MessageBox]::Show("Aplici profilul $($profile.name) pe $($d.IP)? Nume propus: $name.","Confirmare profil","YesNo","Warning") -ne "Yes"){return};Set-Status 'Aplic profilul Corevia…';$rows=@(Invoke-DeviceOperationalProfile -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password -Profile $profile -DeviceName $name);Write-CoreviaAuditLog -Root $script:Root -Action 'Profil operațional v2' -Device $d.IP -Details (($rows|ForEach-Object{"$($_.Setare):$($_.Stare)"})-join'; ')|Out-Null;Show-TacticalListWindow -Title "COREVIA / PROFIL APLICAT · $($d.IP)" -Subtitle 'Rezultatele sunt raportate separat; setările neuniforme continuă în consola web.' -Items $rows;Set-Status 'Aplicarea profilului s-a încheiat.'}catch{[Windows.MessageBox]::Show($_.Exception.Message,'Profil eșuat','OK','Error')|Out-Null}
+    $d=Get-SelectedDevice;if(-not$d){return};if([string]::IsNullOrWhiteSpace($script:PasswordBox.Password)){[Corevia.FieldLanguage]::Show('Introdu parola dispozitivului.','Corevia')|Out-Null;return}
+    try{$profile=Get-CoreviaProfiles -Root $script:Root | Select-Object -First 1;if(-not$profile){throw 'Nu există profil Corevia.'};$name="$(if($d.PSObject.Properties['TipDetectat']-and$d.TipDetectat-eq'Recorder'){'REC'}else{'CAM'})-$($d.IP.Split('.')[-1])";if([Corevia.FieldLanguage]::Show("Aplici profilul $($profile.name) pe $($d.IP)? Nume propus: $name.","Confirmare profil","YesNo","Warning") -ne "Yes"){return};Set-Status 'Aplic profilul Corevia…';$rows=@(Invoke-DeviceOperationalProfile -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password -Profile $profile -DeviceName $name);Write-CoreviaAuditLog -Root $script:Root -Action 'Profil operațional v2' -Device $d.IP -Details (($rows|ForEach-Object{"$($_.Setare):$($_.Stare)"})-join'; ')|Out-Null;Show-TacticalListWindow -Title "COREVIA / PROFIL APLICAT · $($d.IP)" -Subtitle 'Rezultatele sunt raportate separat; setările neuniforme continuă în consola web.' -Items $rows;Set-Status 'Aplicarea profilului s-a încheiat.'}catch{[Corevia.FieldLanguage]::Show($_.Exception.Message,'Profil eșuat','OK','Error')|Out-Null}
 })
 
 $script:ProjectButton.Add_Click({Show-ProjectDialog})
@@ -848,55 +850,55 @@ $script:ProfileButton.Add_Click({
     Show-TacticalListWindow -Title 'COREVIA / PROFILURI DE INSTALARE' -Subtitle 'Profilurile nu conțin parole sau date de autentificare.' -Items $rows
 })
 $script:InventoryButton.Add_Click({
-    if(-not @($script:DevicesGrid.ItemsSource).Count){[Windows.MessageBox]::Show('Rulează mai întâi detectarea.','Corevia')|Out-Null;return}
+    if(-not @($script:DevicesGrid.ItemsSource).Count){[Corevia.FieldLanguage]::Show('Rulează mai întâi detectarea.','Corevia')|Out-Null;return}
     Set-Status 'Colectez inventarul dispozitivelor…';$items=@(Get-CurrentInventory);Set-Status "Inventar actualizat: $($items.Count) dispozitive."
     Show-TacticalListWindow -Title 'COREVIA / INVENTAR CCTV' -Subtitle 'Modelul, seria și firmware-ul necesită autentificare.' -Items $items
 })
 $script:CapabilityButton.Add_Click({
-    $d=Get-SelectedDevice;if(-not$d){[Windows.MessageBox]::Show('Selectează un dispozitiv.','Corevia')|Out-Null;return}
-    try{Set-Status "Testez capabilitățile $($d.IP)…";$script:ScanProgress.Visibility='Visible';$c=Get-DeviceCapabilityMatrix -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password;$script:CapabilitiesText.Text="Capabilități: nativ=$(if($c.InventarNativ){'da'}else{'nu'}) · ONVIF=$(if($c.ONVIF){'autentificat'}else{'indisponibil/neautentificat'}) · web modern + legacy";Show-TacticalListWindow -Title "COREVIA / MATRICE CAPABILITĂȚI · $($d.IP)" -Subtitle 'V2 selectează automat adaptorul nativ, apoi ONVIF, apoi consola web.' -Items @($c);Set-Status 'Testul de capabilități s-a încheiat.'}catch{[Windows.MessageBox]::Show($_.Exception.Message,'Test capabilități eșuat','OK','Error')|Out-Null}finally{$script:ScanProgress.Visibility='Collapsed'}
+    $d=Get-SelectedDevice;if(-not$d){[Corevia.FieldLanguage]::Show('Selectează un dispozitiv.','Corevia')|Out-Null;return}
+    try{Set-Status "Testez capabilitățile $($d.IP)…";$script:ScanProgress.Visibility='Visible';$c=Get-DeviceCapabilityMatrix -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password;$script:CapabilitiesText.Text="Capabilități: nativ=$(if($c.InventarNativ){'da'}else{'nu'}) · ONVIF=$(if($c.ONVIF){'autentificat'}else{'indisponibil/neautentificat'}) · web modern + legacy";Show-TacticalListWindow -Title "COREVIA / MATRICE CAPABILITĂȚI · $($d.IP)" -Subtitle 'V2 selectează automat adaptorul nativ, apoi ONVIF, apoi consola web.' -Items @($c);Set-Status 'Testul de capabilități s-a încheiat.'}catch{[Corevia.FieldLanguage]::Show($_.Exception.Message,'Test capabilități eșuat','OK','Error')|Out-Null}finally{$script:ScanProgress.Visibility='Collapsed'}
 })
 $script:BackupButton.Add_Click({
-    $d=Get-SelectedDevice;if(-not$d){[Windows.MessageBox]::Show('Selectează un dispozitiv.','Corevia')|Out-Null;return}
-    try{Set-Status "Creez snapshot de configurare pentru $($d.IP)…";$script:ScanProgress.Visibility='Visible';$snapshot=New-DeviceConfigurationSnapshot -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password;$path=Save-DeviceConfigurationSnapshot -Snapshot $snapshot -Root $script:Root;$script:ConfigurationSnapshots[(Get-WebSessionKey $d)]=$snapshot;$script:CurrentProject.ConfigurationSnapshots+=@($path);Write-CoreviaAuditLog -Root $script:Root -Action 'Backup configurație v2' -Device $d.IP -Details $path|Out-Null;Set-Status "Snapshot salvat: $path";[Windows.MessageBox]::Show("Snapshot-ul de configurație a fost salvat.`n`n$path`n`nParola nu este inclusă.",'Backup configurație','OK','Information')|Out-Null}catch{[Windows.MessageBox]::Show($_.Exception.Message,'Backup eșuat','OK','Error')|Out-Null}finally{$script:ScanProgress.Visibility='Collapsed'}
+    $d=Get-SelectedDevice;if(-not$d){[Corevia.FieldLanguage]::Show('Selectează un dispozitiv.','Corevia')|Out-Null;return}
+    try{Set-Status "Creez snapshot de configurare pentru $($d.IP)…";$script:ScanProgress.Visibility='Visible';$snapshot=New-DeviceConfigurationSnapshot -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password;$path=Save-DeviceConfigurationSnapshot -Snapshot $snapshot -Root $script:Root;$script:ConfigurationSnapshots[(Get-WebSessionKey $d)]=$snapshot;$script:CurrentProject.ConfigurationSnapshots+=@($path);Write-CoreviaAuditLog -Root $script:Root -Action 'Backup configurație v2' -Device $d.IP -Details $path|Out-Null;Set-Status "Snapshot salvat: $path";[Corevia.FieldLanguage]::Show("Snapshot-ul de configurație a fost salvat.`n`n$path`n`nParola nu este inclusă.",'Backup configurație','OK','Information')|Out-Null}catch{[Corevia.FieldLanguage]::Show($_.Exception.Message,'Backup eșuat','OK','Error')|Out-Null}finally{$script:ScanProgress.Visibility='Collapsed'}
 })
 $script:CompareButton.Add_Click({
-    $d=Get-SelectedDevice;if(-not$d){[Windows.MessageBox]::Show('Selectează un dispozitiv.','Corevia')|Out-Null;return}
+    $d=Get-SelectedDevice;if(-not$d){[Corevia.FieldLanguage]::Show('Selectează un dispozitiv.','Corevia')|Out-Null;return}
     try{
         $key=Get-WebSessionKey $d;$before=$script:ConfigurationSnapshots[$key]
         if(-not$before){$dialog=New-Object Microsoft.Win32.OpenFileDialog;$dialog.Title='Alege snapshot-ul de bază';$dialog.Filter='Snapshot configurație (*.json)|*.json';$folder=Join-Path $script:Root 'Backups\ConfigurationSnapshots';if(Test-Path $folder){$dialog.InitialDirectory=$folder};if(-not$dialog.ShowDialog()){return};$before=Get-Content -Raw -LiteralPath $dialog.FileName -Encoding UTF8|ConvertFrom-Json}
         Set-Status 'Citesc starea curentă pentru comparație…';$script:ScanProgress.Visibility='Visible';$after=New-DeviceConfigurationSnapshot -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password;$changes=@(Compare-DeviceConfigurationSnapshot -Before $before -After $after);Show-TacticalListWindow -Title "COREVIA / DIFERENȚE CONFIGURAȚIE · $($d.IP)" -Subtitle 'Comparație read-only între snapshot-ul de bază și starea curentă.' -Items $changes;Set-Status "$($changes.Count) rezultat(e) în comparația configurației."
-    }catch{[Windows.MessageBox]::Show($_.Exception.Message,'Comparație eșuată','OK','Error')|Out-Null}finally{$script:ScanProgress.Visibility='Collapsed'}
+    }catch{[Corevia.FieldLanguage]::Show($_.Exception.Message,'Comparație eșuată','OK','Error')|Out-Null}finally{$script:ScanProgress.Visibility='Collapsed'}
 })
 $script:ValidateButton.Add_Click({
-    $d=Get-SelectedDevice;if(-not$d){[Windows.MessageBox]::Show('Selectează un dispozitiv.','Corevia')|Out-Null;return}
-    try{Set-Status "Validez instalarea $($d.IP)…";$script:ScanProgress.Visibility='Visible';$inventory=Get-CameraInventory -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password;$rows=@(Test-DeviceDeployment -Device $d -Inventory $inventory -Mask $script:MaskBox.Text.Trim() -Gateway $script:GatewayBox.Text.Trim());$script:CurrentProject.Validations+=@([pscustomobject]@{Timestamp=(Get-Date).ToString('o');IP=$d.IP;Results=$rows});Show-TacticalListWindow -Title "COREVIA / VALIDARE FINALĂ · $($d.IP)" -Subtitle 'Verificări read-only înainte de predarea instalației.' -Items $rows;Write-CoreviaAuditLog -Root $script:Root -Action 'Validare finală v2' -Device $d.IP -Details (($rows|ForEach-Object{"$($_.Verificare):$($_.Stare)"})-join'; ')|Out-Null;Set-Status 'Validarea finală s-a încheiat.'}catch{[Windows.MessageBox]::Show($_.Exception.Message,'Validare eșuată','OK','Error')|Out-Null}finally{$script:ScanProgress.Visibility='Collapsed'}
+    $d=Get-SelectedDevice;if(-not$d){[Corevia.FieldLanguage]::Show('Selectează un dispozitiv.','Corevia')|Out-Null;return}
+    try{Set-Status "Validez instalarea $($d.IP)…";$script:ScanProgress.Visibility='Visible';$inventory=Get-CameraInventory -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password;$rows=@(Test-DeviceDeployment -Device $d -Inventory $inventory -Mask $script:MaskBox.Text.Trim() -Gateway $script:GatewayBox.Text.Trim());$script:CurrentProject.Validations+=@([pscustomobject]@{Timestamp=(Get-Date).ToString('o');IP=$d.IP;Results=$rows});Show-TacticalListWindow -Title "COREVIA / VALIDARE FINALĂ · $($d.IP)" -Subtitle 'Verificări read-only înainte de predarea instalației.' -Items $rows;Write-CoreviaAuditLog -Root $script:Root -Action 'Validare finală v2' -Device $d.IP -Details (($rows|ForEach-Object{"$($_.Verificare):$($_.Stare)"})-join'; ')|Out-Null;Set-Status 'Validarea finală s-a încheiat.'}catch{[Corevia.FieldLanguage]::Show($_.Exception.Message,'Validare eșuată','OK','Error')|Out-Null}finally{$script:ScanProgress.Visibility='Collapsed'}
 })
 $script:BatchButton.Add_Click({if($Edition -eq 'Full'){Show-BatchDialog}})
 $script:SnapshotButton.Add_Click({
-    $d=Get-SelectedDevice;if(-not$d){[Windows.MessageBox]::Show('Selectează un dispozitiv.','Corevia')|Out-Null;return}
-    if([string]::IsNullOrWhiteSpace($script:PasswordBox.Password)){[Windows.MessageBox]::Show('Introdu parola pentru snapshot.','Corevia')|Out-Null;return}
+    $d=Get-SelectedDevice;if(-not$d){[Corevia.FieldLanguage]::Show('Selectează un dispozitiv.','Corevia')|Out-Null;return}
+    if([string]::IsNullOrWhiteSpace($script:PasswordBox.Password)){[Corevia.FieldLanguage]::Show('Introdu parola pentru snapshot.','Corevia')|Out-Null;return}
     try{
         $folder=Join-Path $script:Root 'Reports\Snapshots';if(-not(Test-Path $folder)){[void](New-Item -ItemType Directory -Path $folder)}
         $path=Join-Path $folder ("Snapshot-$($d.IP.Replace('.','-'))-$(Get-Date -Format 'yyyyMMdd-HHmmss').jpg")
         Save-CameraSnapshot -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password -OutputPath $path|Out-Null
         $view=New-Object Windows.Window;Set-CoreviaWindowIcon $view;$view.Title="Corevia Snapshot · $($d.IP)";$view.Width=1000;$view.Height=680;$view.Background='#09111D';$view.Owner=$window
         $grid=New-Object Windows.Controls.Grid;$image=New-Object Windows.Controls.Image;$bitmap=New-Object Windows.Media.Imaging.BitmapImage;$bitmap.BeginInit();$bitmap.CacheOption='OnLoad';$bitmap.UriSource=New-Object Uri($path);$bitmap.EndInit();$image.Source=$bitmap;$image.Stretch='Uniform';$image.Margin=12;$grid.Children.Add($image)|Out-Null;$view.Content=$grid;Enable-CoreviaMotion $view;[void]$view.ShowDialog();Set-Status "Snapshot salvat: $path"
-    }catch{[Windows.MessageBox]::Show($_.Exception.Message,'Snapshot eșuat','OK','Error')|Out-Null}
+    }catch{[Corevia.FieldLanguage]::Show($_.Exception.Message,'Snapshot eșuat','OK','Error')|Out-Null}
 })
 $script:RecorderButton.Add_Click({
-    $d=Get-SelectedDevice;if(-not$d){[Windows.MessageBox]::Show('Selectează un DVR/XVR/NVR.','Corevia')|Out-Null;return}
-    if([string]::IsNullOrWhiteSpace($script:PasswordBox.Password)){[Windows.MessageBox]::Show('Introdu parola recorderului.','Corevia')|Out-Null;return}
-    try{$channels=@(Get-RecorderChannels -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password);if(-not$channels.Count){[Windows.MessageBox]::Show('Nu au fost găsite canale sau dispozitivul este o cameră.','Corevia')|Out-Null;return};Show-TacticalListWindow -Title "COREVIA / TOPOLOGIE CANALE · $($d.IP)" -Subtitle 'Recorder → canal → cameră / protocol' -Items $channels}catch{[Windows.MessageBox]::Show($_.Exception.Message,'Citire canale eșuată','OK','Error')|Out-Null}
+    $d=Get-SelectedDevice;if(-not$d){[Corevia.FieldLanguage]::Show('Selectează un DVR/XVR/NVR.','Corevia')|Out-Null;return}
+    if([string]::IsNullOrWhiteSpace($script:PasswordBox.Password)){[Corevia.FieldLanguage]::Show('Introdu parola recorderului.','Corevia')|Out-Null;return}
+    try{$channels=@(Get-RecorderChannels -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password);if(-not$channels.Count){[Corevia.FieldLanguage]::Show('Nu au fost găsite canale sau dispozitivul este o cameră.','Corevia')|Out-Null;return};Show-TacticalListWindow -Title "COREVIA / TOPOLOGIE CANALE · $($d.IP)" -Subtitle 'Recorder → canal → cameră / protocol' -Items $channels}catch{[Corevia.FieldLanguage]::Show($_.Exception.Message,'Citire canale eșuată','OK','Error')|Out-Null}
 })
 $script:AuditButton.Add_Click({
-    if(-not @($script:DevicesGrid.ItemsSource).Count){[Windows.MessageBox]::Show('Rulează mai întâi detectarea.','Corevia')|Out-Null;return}
+    if(-not @($script:DevicesGrid.ItemsSource).Count){[Corevia.FieldLanguage]::Show('Rulează mai întâi detectarea.','Corevia')|Out-Null;return}
     $inventory=@(Get-CurrentInventory);$rows=@();foreach($item in $inventory){foreach($finding in @(Get-DeviceSecurityAudit $item)){$rows+=[pscustomobject]@{IP=$item.IP;Producător=$item.Producător;Constatare=$finding}}};Show-TacticalListWindow -Title 'COREVIA / AUDIT SECURITATE CCTV' -Subtitle 'Audit read-only: transport, adresare implicită, inventar autentificat și expunere RTSP.' -Items $rows
 })
 $script:ReportButton.Add_Click({
     if([string]::IsNullOrWhiteSpace($script:CurrentProject.Client)){Show-ProjectDialog;if([string]::IsNullOrWhiteSpace($script:CurrentProject.Client)){return}}
-    if(-not @($script:DevicesGrid.ItemsSource).Count){[Windows.MessageBox]::Show('Nu există dispozitive în inventar.','Corevia')|Out-Null;return}
-    try{Set-Status 'Generez raportul de predare…';$inventory=@(Get-CurrentInventory);$projectPath=Save-CoreviaProject -Project $script:CurrentProject -Root $script:Root;$result=Export-CoreviaInstallationReport -Project $script:CurrentProject -Inventory $inventory -Root $script:Root;Write-CoreviaAuditLog -Root $script:Root -Action 'Raport predare' -Device "$($inventory.Count) dispozitive" -Details $result.Html|Out-Null;$message="Raport generat local, fără deschiderea browserului extern:`nHTML: $($result.Html)`nCSV: $($result.Csv)`nJSON: $($result.Json)`nPDF: $(if($result.Pdf){$result.Pdf}else{'indisponibil; folosește Print din raportul HTML'})`nProiect: $projectPath";Set-Status 'Raportul de predare a fost generat.';[Windows.MessageBox]::Show($message,'Corevia · Raport predare','OK','Information')|Out-Null}catch{[Windows.MessageBox]::Show($_.Exception.Message,'Raport eșuat','OK','Error')|Out-Null}
+    if(-not @($script:DevicesGrid.ItemsSource).Count){[Corevia.FieldLanguage]::Show('Nu există dispozitive în inventar.','Corevia')|Out-Null;return}
+    try{Set-Status 'Generez raportul de predare…';$inventory=@(Get-CurrentInventory);$projectPath=Save-CoreviaProject -Project $script:CurrentProject -Root $script:Root;$result=Export-CoreviaInstallationReport -Project $script:CurrentProject -Inventory $inventory -Root $script:Root;Write-CoreviaAuditLog -Root $script:Root -Action 'Raport predare' -Device "$($inventory.Count) dispozitive" -Details $result.Html|Out-Null;$message="Raport generat local, fără deschiderea browserului extern:`nHTML: $($result.Html)`nCSV: $($result.Csv)`nJSON: $($result.Json)`nPDF: $(if($result.Pdf){$result.Pdf}else{'indisponibil; folosește Print din raportul HTML'})`nProiect: $projectPath";Set-Status 'Raportul de predare a fost generat.';[Corevia.FieldLanguage]::Show($message,'Corevia · Raport predare','OK','Information')|Out-Null}catch{[Corevia.FieldLanguage]::Show($_.Exception.Message,'Raport eșuat','OK','Error')|Out-Null}
 })
 
 . (Join-Path $script:Root 'Core\Board.ps1')
@@ -975,6 +977,13 @@ if($LayoutSmokeTest){
             $script:MaskBox.Clear()
             $script:UserBox.Clear()
             $script:PasswordBox.Clear()
+            if($env:COREVIA_DEMO_NEW -eq '1'){
+                $script:DevicesGrid.SelectedIndex=0
+                $script:UserBox.Clear();$script:PasswordBox.Clear()
+                $script:GatewayBox.Clear();$script:MaskBox.Clear()
+                $script:NewDevicePanel.Visibility='Visible'
+                $script:ConfiguredDevicePanel.Visibility='Collapsed'
+            }
             $script:AdapterText.Text='Ethernet  /  Wi-Fi'
             $script:StatusText.Text='Demonstrație  /  inventar simulat'
             $null=$window.Dispatcher.Invoke([action]{},[Windows.Threading.DispatcherPriority]::ApplicationIdle)
@@ -1025,7 +1034,7 @@ if($DiscoverySmokeTest){
 $window.Add_Closing({
     param($source,$evt)
     try{Remove-FieldAlias}catch{
-        if([Windows.MessageBox]::Show("Nu pot elimina adresa temporară: $($_.Exception.Message) Închizi oricum?",'Verifică adaptorul','YesNo','Warning','No') -ne 'Yes'){$evt.Cancel=$true;return}
+        if([Corevia.FieldLanguage]::Show("Nu pot elimina adresa temporară: $($_.Exception.Message) Închizi oricum?",'Verifică adaptorul','YesNo','Warning','No') -ne 'Yes'){$evt.Cancel=$true;return}
     }
     foreach($edge in $script:Parked.Values){try{$edge.Dispose()}catch{}}
     $script:Parked.Clear()

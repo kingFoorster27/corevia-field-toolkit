@@ -9,8 +9,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Corevia Tech Solutions")]
 [assembly: AssemblyProduct("Corevia NET OPS")]
 [assembly: AssemblyTitle("Corevia NET OPS")]
-[assembly: AssemblyVersion("6.5.1.0")]
-[assembly: AssemblyFileVersion("6.5.1.0")]
+[assembly: AssemblyVersion("6.6.2.0")]
+[assembly: AssemblyFileVersion("6.6.2.0")]
 internal class NetOps {
     [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode,ExactSpelling=true)]
     static extern int GetPackagesByPackageFamily(string family,ref uint count,IntPtr names,ref uint size,IntPtr buffer);

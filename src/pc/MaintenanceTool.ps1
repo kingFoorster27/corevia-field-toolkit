@@ -22,7 +22,7 @@ Add-Type -AssemblyName PresentationCore
 if($SafeMode -or [Windows.Input.Keyboard]::Modifiers -eq 'Shift'){$SafeMode=$true;$Edition='Lite';[Windows.Media.RenderOptions]::ProcessRenderMode='SoftwareOnly'}
 $script:StartupStopwatch=[Diagnostics.Stopwatch]::StartNew()
 $script:Edition=$Edition
-$script:ToolVersion='5.5.1'
+$script:ToolVersion='5.6.2'
 
 $script:RequestedStartupModule='PC'
 $env:COREVIA_COMPANY='Corevia Tech Solutions';$env:COREVIA_OPERATOR='';$env:COREVIA_EXECUTION_IDENTITY='Corevia Tech Solutions'
@@ -96,7 +96,7 @@ try{
 
 $xaml=@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Corevia PC Toolkit" Width="1360" Height="880" MinWidth="600" MinHeight="380" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" ShowActivated="True" Background="#EAF1F7" Foreground="#07162D" FontFamily="Bahnschrift, Segoe UI">
+ Title="Corevia PC Toolkit" Width="1360" Height="880" MinWidth="600" MinHeight="380" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" ShowActivated="True" Background="#EAF1F7" Foreground="#07162D" FontFamily="Segoe UI">
  <Window.Resources>
 @@RESOURCES@@
  </Window.Resources>
@@ -419,7 +419,7 @@ function Show-PCMStartupAuditDialog {
     param([ValidateSet('','PC','Network')][string]$InitialModule='')
     $dark=[bool]$script:DarkTheme;$surface=if($dark){'#07111F'}else{'#EAF1F7'};$card=if($dark){'#0B1728'}else{'#F8FBFE'};$text=if($dark){'#EAF8FF'}else{'#07162D'};$muted=if($dark){'#91B8CE'}else{'#52708B'};$line=if($dark){'#1F4E70'}else{'#AFC9DB'}
     $allDefinitions=@(Get-PCMStartupAuditDefinitions);$startupModule='PC';$definitions=@($allDefinitions|Where-Object Module -eq $startupModule);$startupState=[pscustomobject]@{Module=$startupModule;Definitions=$definitions}
-    $dialog=New-Object Windows.Window;$dialog.Title='Corevia PC Toolkit • Selectare audit';$dialog.Owner=$script:Window;$dialog.Width=940;$dialog.Height=650;$dialog.MinWidth=520;$dialog.MinHeight=350;$dialog.WindowStartupLocation='CenterOwner';$dialog.ResizeMode='CanResize';$dialog.ShowInTaskbar=$false;$dialog.Background=Brush $surface;$dialog.Foreground=Brush $text;$dialog.Tag=$null
+    $dialog=New-Object Windows.Window;Set-PCMDialogControls $dialog;$dialog.Title='Corevia PC Toolkit • Selectare audit';$dialog.Owner=$script:Window;$dialog.Width=940;$dialog.Height=650;$dialog.MinWidth=520;$dialog.MinHeight=350;$dialog.WindowStartupLocation='CenterOwner';$dialog.ResizeMode='CanResize';$dialog.ShowInTaskbar=$false;$dialog.Background=Brush $surface;$dialog.Foreground=Brush $text;$dialog.Tag=$null
     $root=New-Object Windows.Controls.Grid;$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='68'}));$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='*'}));$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='Auto'}))
     $header=New-Object Windows.Controls.Border;$header.Background=$script:Window.FindResource('HeaderGradient');$header.BorderBrush=Brush '#13B9F1';$header.BorderThickness='0,0,0,2';$header.Padding='24,0';$headStack=New-Object Windows.Controls.StackPanel;$headStack.VerticalAlignment='Center';$title=New-Object Windows.Controls.TextBlock;$title.Text='Ce vrei să verifici?';$title.Foreground=Brush '#FFFFFF';$title.FontFamily='Bahnschrift, Segoe UI';$title.FontSize=23;$title.FontWeight='Bold';$subtitle=New-Object Windows.Controls.TextBlock;$subtitle.Text='Poți deschide aplicația și fără să rulezi un audit.';$subtitle.Foreground=Brush '#A9E7FF';$subtitle.FontFamily='Cascadia Mono, Consolas';$subtitle.FontSize=11;$subtitle.Margin='0,5,0,0';$headStack.Children.Add($title)|Out-Null;$headStack.Children.Add($subtitle)|Out-Null;$header.Child=$headStack;$root.Children.Add($header)|Out-Null
     $body=New-Object Windows.Controls.Grid;$body.Margin=12;$body.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{Width='2*'}));$body.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{Width='16'}));$body.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{Width='3*'}));[Windows.Controls.Grid]::SetRow($body,1)
@@ -466,7 +466,7 @@ function Invoke-PCMNextAction {
 
 function Show-PCMSettingsDialog {
     $dark=[bool]$script:DarkTheme;$surface=if($dark){'#07111F'}else{'#EAF1F7'};$card=if($dark){'#0B1728'}else{'#FFFFFF'};$text=if($dark){'#EAF8FF'}else{'#07162D'};$muted=if($dark){'#91B8CE'}else{'#52708B'}
-    $dialog=New-Object Windows.Window;$dialog.Title='Corevia PC Toolkit • Configurare operator';$dialog.Owner=$script:Window;$dialog.Width=720;$dialog.Height=620;$dialog.WindowStartupLocation='CenterOwner';$dialog.ResizeMode='NoResize';$dialog.Background=Brush $surface;$dialog.Foreground=Brush $text
+    $dialog=New-Object Windows.Window;Set-PCMDialogControls $dialog;$dialog.Title='Corevia PC Toolkit • Configurare operator';$dialog.Owner=$script:Window;$dialog.Width=720;$dialog.Height=620;$dialog.WindowStartupLocation='CenterOwner';$dialog.ResizeMode='NoResize';$dialog.Background=Brush $surface;$dialog.Foreground=Brush $text
     $root=New-Object Windows.Controls.Grid;$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='84'}));$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='*'}));$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='74'}))
     $header=New-Object Windows.Controls.Border;$header.Background=$script:Window.FindResource('HeaderGradient');$header.Padding='22,0';$head=New-Object Windows.Controls.StackPanel;$head.VerticalAlignment='Center';$title=New-Object Windows.Controls.TextBlock;$title.Text='CONFIGURARE OPERATOR // V2';$title.Foreground=Brush '#FFFFFF';$title.FontSize=22;$title.FontWeight='Bold';$sub=New-Object Windows.Controls.TextBlock;$sub.Text='Preferințele sunt păstrate pe SSD. Rapoartele nu sunt salvate automat.';$sub.Foreground=Brush '#A9E7FF';$sub.Margin='0,4,0,0';$head.Children.Add($title)|Out-Null;$head.Children.Add($sub)|Out-Null;$header.Child=$head;$root.Children.Add($header)|Out-Null
     $body=New-Object Windows.Controls.Border;$body.Background=Brush $card;$body.Margin=18;$body.Padding=20;$body.CornerRadius=4;[Windows.Controls.Grid]::SetRow($body,1);$form=New-Object Windows.Controls.StackPanel
@@ -544,7 +544,7 @@ function Show-PCMCommandPalette {
     $entries=@(Get-PCMCommandEntries);$dark=[bool]$script:DarkTheme;$surface=if($dark){'#07111F'}else{'#EAF1F7'};$card=if($dark){'#0B1728'}else{'#FFFFFF'};$text=if($dark){'#EAF8FF'}else{'#07162D'};$muted=if($dark){'#91B8CE'}else{'#52708B'}
     $prefs=$script:Settings
     foreach($entry in $entries){$entry|Add-Member -NotePropertyName Shortcut -NotePropertyValue (Get-PCMShortcutKey $entry)}
-    $dialog=New-Object Windows.Window;$dialog.Title='Corevia PC Toolkit • Comenzi rapide';$dialog.Owner=$script:Window;$dialog.Width=880;$dialog.Height=650;$dialog.WindowStartupLocation='CenterOwner';$dialog.Background=Brush $surface;$dialog.Foreground=Brush $text
+    $dialog=New-Object Windows.Window;Set-PCMDialogControls $dialog;$dialog.Title='Corevia PC Toolkit • Comenzi rapide';$dialog.Owner=$script:Window;$dialog.Width=880;$dialog.Height=650;$dialog.WindowStartupLocation='CenterOwner';$dialog.Background=Brush $surface;$dialog.Foreground=Brush $text
     $grid=New-Object Windows.Controls.Grid;$grid.Margin=18;$grid.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='Auto'}));$grid.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='*'}));$grid.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='Auto'}));$search=New-Object Windows.Controls.TextBox;$search.FontSize=18;$search.Padding=12;$search.ToolTip='Scrie: audit, stocare, aplicații, setări...';$grid.Children.Add($search)|Out-Null;$list=New-Object Windows.Controls.ListBox;$list.Margin='0,12,0,12';$list.Background=Brush $card;$list.Foreground=Brush $text;[Windows.Controls.Grid]::SetRow($list,1);$grid.Children.Add($list)|Out-Null;$hint=New-Object Windows.Controls.TextBlock;$hint.Text="ENTER / dublu-click pentru executare • ESC pentru închidere • $($entries.Count) comenzi";$hint.Foreground=Brush $muted;[Windows.Controls.Grid]::SetRow($hint,2);$hint.Text='Enter: execută    •    Ctrl+D: fixează / elimină    •    Esc: închide'
     $hint.VerticalAlignment='Center'
     $pin=[Windows.Controls.Button]::new();$pin.Content='★  Favorite';$pin.HorizontalAlignment='Right';$pin.Padding='15,8'
@@ -1096,6 +1096,14 @@ function New-PCMDarkAppUpdateRowStyle {
     return $style
 }
 
+function Set-PCMDialogControls($Dialog) {
+    $Dialog.FontFamily='Segoe UI'
+    foreach($kind in [Windows.Controls.CheckBox],[Windows.Controls.ComboBox],[Windows.Controls.ComboBoxItem],[Windows.Controls.TextBox],[Windows.Controls.PasswordBox],[Windows.Controls.ListBoxItem],[Windows.Controls.Button],[Windows.Controls.Primitives.ScrollBar]){
+        $style=$script:Window.TryFindResource($kind)
+        if($style){$Dialog.Resources[$kind]=$style}
+    }
+}
+
 function Initialize-PCMTechVisualSystem {
     param([object[]]$Controls=@())
     if(-not $Controls.Count){$Controls=@(Get-PCMLogicalChildren $script:Window)}
@@ -1169,8 +1177,6 @@ function Set-PCMTheme {
         }
         elseif($control -is [Windows.Controls.TextBox]){$control.Background=Brush '#07111F';$control.Foreground=Brush '#EAF8FF';$control.BorderBrush=Brush '#1F5F83';$control.CaretBrush=Brush '#13B9F1'}
         elseif($control -is [Windows.Controls.PasswordBox]){$control.Background=Brush '#07111F';$control.Foreground=Brush '#EAF8FF';$control.BorderBrush=Brush '#1F5F83';$control.CaretBrush=Brush '#13B9F1'}
-        elseif($control -is [Windows.Controls.ComboBox]){$control.Background=Brush '#F1F7FB';$control.Foreground=Brush '#07162D';$control.BorderBrush=Brush '#1689BC'}
-        elseif($control -is [Windows.Controls.ComboBoxItem]){$control.Background=Brush '#F1F7FB';$control.Foreground=Brush '#07162D'}
         elseif($control -is [Windows.Controls.DataGrid]){
             $control.Background=Brush '#07111F';$control.Foreground=Brush '#EAF8FF';$control.RowBackground=Brush '#07111F';$control.AlternatingRowBackground=Brush '#102239';$control.HorizontalGridLinesBrush=Brush '#214261';$control.VerticalGridLinesBrush=Brush '#214261';$control.BorderBrush=Brush '#1F4E70';$control.ColumnHeaderStyle=New-PCMDarkDataGridHeaderStyle
             switch([string]$control.Tag){
@@ -1268,7 +1274,7 @@ function Show-PCMReportPreview {
     param($Report=$null,[string]$TitleSuffix='')
     if(-not $Report){$Report=$script:CurrentReport};if(-not $Report){Show-PCMOperationNotice 'Raport sesiune' 'Nu există încă un audit în memorie.' 'Warning';return}
     $report=$Report;$dark=[bool]$script:DarkTheme;$background=if($dark){'#0F172A'}else{'#F3F6FB'};$surface=if($dark){'#172033'}else{'#FFFFFF'};$foreground=if($dark){'#F8FAFC'}else{'#172033'};$line=if($dark){'#475569'}else{'#DCE4F0'}
-    $dialog=New-Object Windows.Window;$dialog.Title="$($script:OperatorIdentity.DisplayName) • Raport de intervenție$TitleSuffix";$dialog.Owner=$script:Window;$dialog.Width=1160;$dialog.Height=780;$dialog.MinWidth=900;$dialog.MinHeight=620;$dialog.WindowStartupLocation='CenterOwner';$dialog.Background=Brush $background;$dialog.Foreground=Brush $foreground
+    $dialog=New-Object Windows.Window;Set-PCMDialogControls $dialog;$dialog.Title="$($script:OperatorIdentity.DisplayName) • Raport de intervenție$TitleSuffix";$dialog.Owner=$script:Window;$dialog.Width=1160;$dialog.Height=780;$dialog.MinWidth=900;$dialog.MinHeight=620;$dialog.WindowStartupLocation='CenterOwner';$dialog.Background=Brush $background;$dialog.Foreground=Brush $foreground
     $root=New-Object Windows.Controls.Grid;$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='82'}));$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='*'}));$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='66'}))
     $header=New-Object Windows.Controls.Border;$header.Background=Brush '#1E3A8A';$header.Padding='20,0';$headerStack=New-Object Windows.Controls.StackPanel;$headerStack.VerticalAlignment='Center';$title=New-Object Windows.Controls.TextBlock;$title.Text="Probleme, dovezi și acțiuni • $($report.ComputerName)";$title.Foreground=Brush '#FFFFFF';$title.FontSize=22;$title.FontWeight='Bold';$subtitle=New-Object Windows.Controls.TextBlock;$subtitle.Text="$($script:OperatorIdentity.DisplayName) • $($report.OverallStatus) • $($report.ToolEdition) v$($report.ToolVersion)";$subtitle.Foreground=Brush '#DBEAFE';$subtitle.Margin='0,5,0,0';$headerStack.Children.Add($title)|Out-Null;$headerStack.Children.Add($subtitle)|Out-Null;$header.Child=$headerStack;$root.Children.Add($header)|Out-Null
     $tabs=New-Object Windows.Controls.TabControl;$tabs.Margin=18;[Windows.Controls.Grid]::SetRow($tabs,1)
@@ -1594,7 +1600,7 @@ function Show-PCMWorkflowPreview {
 function Show-PCMWorkflowConfigurationDialog {
     param([ValidateSet('Rapid','Complet','Stabilitate','Stocare','Securitate','Performanta')][string]$InitialProfile='Complet')
     $dark=[bool]$script:DarkTheme;$surface=if($dark){'#07111F'}else{'#EAF1F7'};$card=if($dark){'#0B1728'}else{'#FFFFFF'};$text=if($dark){'#EAF8FF'}else{'#07162D'};$muted=if($dark){'#91B8CE'}else{'#52708B'};$line=if($dark){'#1F4E70'}else{'#AFC9DB'}
-    $dialog=New-Object Windows.Window;$dialog.Title='Corevia PC Toolkit • Configurare mentenanță';$dialog.Owner=$script:Window;$dialog.Width=940;$dialog.Height=760;$dialog.MinWidth=820;$dialog.MinHeight=640;$dialog.WindowStartupLocation='CenterOwner';$dialog.Background=Brush $surface;$dialog.Foreground=Brush $text;$dialog.ShowInTaskbar=$false;$dialog.Tag=$null
+    $dialog=New-Object Windows.Window;Set-PCMDialogControls $dialog;$dialog.Title='Corevia PC Toolkit • Configurare mentenanță';$dialog.Owner=$script:Window;$dialog.Width=940;$dialog.Height=760;$dialog.MinWidth=820;$dialog.MinHeight=640;$dialog.WindowStartupLocation='CenterOwner';$dialog.Background=Brush $surface;$dialog.Foreground=Brush $text;$dialog.ShowInTaskbar=$false;$dialog.Tag=$null
     $root=New-Object Windows.Controls.Grid;$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='92'}));$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='Auto'}));$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='*'}));$root.RowDefinitions.Add((New-Object Windows.Controls.RowDefinition -Property @{Height='76'}))
     $header=New-Object Windows.Controls.Border;$header.Background=$script:Window.FindResource('HeaderGradient');$header.Padding='24,0';$head=New-Object Windows.Controls.StackPanel;$head.VerticalAlignment='Center';$title=New-Object Windows.Controls.TextBlock;$title.Text='CONFIGUREAZĂ MISIUNEA DE MENTENANȚĂ';$title.Foreground=Brush '#FFFFFF';$title.FontSize=22;$title.FontWeight='Bold';$sub=New-Object Windows.Controls.TextBlock;$sub.Text='Fiecare pas este vizibil înainte de pornire. Debifează orice verificare sau operație pe care nu o dorești.';$sub.Foreground=Brush '#A9E7FF';$sub.Margin='0,5,0,0';$head.Children.Add($title)|Out-Null;$head.Children.Add($sub)|Out-Null;$header.Child=$head;$root.Children.Add($header)|Out-Null
     $profileBar=New-Object Windows.Controls.Border;$profileBar.Background=Brush $card;$profileBar.BorderBrush=Brush $line;$profileBar.BorderThickness='0,0,0,1';$profileBar.Padding='20,12';[Windows.Controls.Grid]::SetRow($profileBar,1);$profileWrap=New-Object Windows.Controls.WrapPanel;$profileLabel=New-Object Windows.Controls.TextBlock;$profileLabel.Text='TIP FLUX:';$profileLabel.FontFamily='Cascadia Mono, Consolas';$profileLabel.FontWeight='Bold';$profileLabel.Foreground=Brush $muted;$profileLabel.VerticalAlignment='Center';$profileLabel.Margin='0,0,8,8';$profileBox=New-Object Windows.Controls.ComboBox;$profileBox.Width=245;$profileBox.DisplayMemberPath='Nume';foreach($profile in @(Get-PCMWorkflowProfiles)){$profileBox.Items.Add($profile)|Out-Null};for($i=0;$i -lt $profileBox.Items.Count;$i++){if([string]$profileBox.Items[$i].Id -eq $InitialProfile){$profileBox.SelectedIndex=$i;break}};$estimateText=New-Object Windows.Controls.TextBlock;$estimateText.VerticalAlignment='Center';$estimateText.Foreground=Brush '#087FCA';$estimateText.FontWeight='Bold';$estimateText.Margin='14,0,0,8';foreach($control in @($profileLabel,$profileBox,$estimateText)){$profileWrap.Children.Add($control)|Out-Null};$profileBar.Child=$profileWrap;$root.Children.Add($profileBar)|Out-Null
@@ -2313,7 +2319,7 @@ if($LayoutSmokeTest){
         $deadline=[datetime]::UtcNow.AddSeconds(3)
         while(!$script:Worker.Streams.Progress.Count -and [datetime]::UtcNow -lt $deadline){Start-Sleep -Milliseconds 25}
         Update-PCMOperationProgress
-        if($script:OperationsUi.Status.Text -notmatch 'Raportat • 37%'){throw 'Lipsește progresul.'}
+        if($script:OperationsUi.Status.Text -notmatch '(Raportat|Reported) • 37%'){throw 'Lipsește progresul.'}
         $script:Worker.Streams.Progress.Clear()
         Update-PCMOperationProgress
         if($script:OperationsUi.Status.Text -notmatch 'Estimat'){throw 'Lipsește estimarea.'}
@@ -2329,7 +2335,7 @@ if($LayoutSmokeTest){
         $script:layoutTicker.Start()
         try{[Windows.Threading.Dispatcher]::PushFrame($script:layoutFrame)}finally{$script:layoutTicker.Stop()}
         if($script:Worker -or $script:Timer.IsEnabled -or -not (C 'BtnGuidedQuick').IsEnabled -or $script:RecoveredUiErrorCount){throw "Oprire eșuată: $($script:RecoveredUiErrorCount)"}
-        if($script:OperationsUi.Status.Text -ne 'Oprită' -or $script:OperationsUi.Progress.Value -ne 0){throw 'Progres după anulare.'}
+        if($script:OperationsUi.Status.Text -notin @('Oprită',[Corevia.FieldLanguage]::Translate('Oprită')) -or $script:OperationsUi.Progress.Value -ne 0){throw 'Progres după anulare.'}
         $script:Settings.KeepCrashLogs=$false
         $script:WorkflowActive=$true;$script:WorkflowIndex=0
         $script:WorkflowQueue=@([pscustomobject]@{Pas='Simulare';Stare='';Rezultat=''},[pscustomobject]@{Pas='NU EXECUTA';Stare='';Rezultat=''})
@@ -2340,7 +2346,7 @@ if($LayoutSmokeTest){
         $script:layoutFrame=[Windows.Threading.DispatcherFrame]::new()
         $script:layoutWatch.Restart();$script:layoutTicker.Start()
         try{[Windows.Threading.Dispatcher]::PushFrame($script:layoutFrame)}finally{$script:layoutTicker.Stop()}
-        if($script:Worker -or $script:WorkflowActive -or $script:WorkflowAdvancePending -or $script:WorkflowQueue[1].Stare -ne 'Omis' -or $script:OperationsUi.Status.Text -ne 'Eșuată' -or $script:RecoveredUiErrorCount){throw "Flux nesigur: $($script:OperationsUi.Status.Text)"}
+        if($script:Worker -or $script:WorkflowActive -or $script:WorkflowAdvancePending -or $script:WorkflowQueue[1].Stare -ne 'Omis' -or $script:OperationsUi.Status.Text -notin @('Eșuată',[Corevia.FieldLanguage]::Translate('Eșuată')) -or $script:RecoveredUiErrorCount){throw "Flux nesigur: $($script:OperationsUi.Status.Text)"}
         Invoke-FieldEndurance $script:Window "PC-$Edition" {
             param($seq)
             Update-PCMSamples ([pscustomobject]@{Cpu=($seq%91);Ram=(30+$seq%47);Disk=63})
@@ -2388,7 +2394,7 @@ $fieldReady=($script:FieldUi.Pages.Items.Count -eq 4 -and @($script:TaggedButton
  Set-PCMTheme $true
  $mainWasVisible=$script:Window.IsVisible;if(-not $mainWasVisible){$script:Window.Show();$script:Window.UpdateLayout()};$script:FindingDialogOpened=$false;$script:FindingDialogTestTimer=New-Object Windows.Threading.DispatcherTimer;$script:FindingDialogTestTimer.Interval=[TimeSpan]::FromMilliseconds(120);$script:FindingDialogTestTimer.Add_Tick({$owned=@($script:Window.OwnedWindows);if($owned.Count){$script:FindingDialogOpened=$true;$script:FindingDialogTestTimer.Stop();$owned[0].Close()}});$script:FindingDialogTestTimer.Start();Show-PCMFindingDetails $findingSample;$script:FindingDialogTestTimer.Stop();$findingDetailsReady=($findingDetailsReady -and $script:FindingDialogOpened);if(-not $mainWasVisible){$script:Window.Hide()}
 
- $dashboardTitle=@(Get-PCMLogicalChildren $script:Window|Where-Object{$_ -is [Windows.Controls.TextBlock] -and $_.Text -eq 'Constatări prioritare'}|Select-Object -First 1)
+ $dashboardTitle=@(Get-PCMLogicalChildren $script:Window|Where-Object{$_ -is [Windows.Controls.TextBlock] -and $_.Text -in @('Constatări prioritare',[Corevia.FieldLanguage]::Translate('Constatări prioritare'))}|Select-Object -First 1)
   $darkThemeReadable=([string](C 'DgDashboard').Foreground -in @('#FFF8FAFC','#FFEAF8FF') -and (C 'DgDashboard').ColumnHeaderStyle -and $dashboardTitle -and [string]$dashboardTitle[0].Foreground -ne '#FF000000')
   $cellStyle=$script:Window.FindResource([Windows.Controls.DataGridCell]);$transparentCell=@($cellStyle.Setters|Where-Object Property -eq ([Windows.Controls.Control]::BackgroundProperty)|Where-Object{[string]$_.Value -eq '#00FFFFFF'}).Count -gt 0
   $rowColorsReady=($transparentCell -and [string](C 'DgDashboard').Tag -eq 'FindingGrid' -and (C 'DgDashboard').RowStyle.Triggers.Count -ge 4 -and [string]$script:DgAppUpdates.Tag -eq 'AppUpdateGrid' -and $script:DgAppUpdates.RowStyle.Triggers.Count -ge 4)

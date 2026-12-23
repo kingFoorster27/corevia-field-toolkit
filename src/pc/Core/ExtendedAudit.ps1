@@ -448,7 +448,7 @@ function Invoke-PCMExtendedAudit {
 
     if ($null -eq $Metadata) { $Metadata = [pscustomobject]@{} }
     $profileInfo = Get-PCMDetectedProfile -Report $Report -RequestedProfile $Profile
-    $Report.ToolVersion = '5.5.1'
+    $Report.ToolVersion = '5.6.2'
     $Report | Add-Member -NotePropertyName Profile -NotePropertyValue $profileInfo.Effective -Force
     $Report | Add-Member -NotePropertyName DetectedRoles -NotePropertyValue @($profileInfo.DetectedRoles) -Force
     $Report | Add-Member -NotePropertyName Intervention -NotePropertyValue $Metadata -Force
