@@ -1,0 +1,151 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Corevia Camera Configurator 3.5" Width="1340" Height="870" MinWidth="610" MinHeight="395" WindowStartupLocation="CenterScreen"
+ Background="#070E18" Foreground="#EAF5FF" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
+ <Window.Resources><!--THEME--></Window.Resources>
+ <Grid Background="#08111B"><Grid Margin="18,0,18,8">
+  <Grid.RowDefinitions><RowDefinition Name="BrandRow" Height="68"/><RowDefinition/><RowDefinition Name="StatusRow" Height="34"/></Grid.RowDefinitions>
+  <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <Grid Width="38" Height="40" Margin="0,0,13,0">
+     <Path Stroke="#47E4C0" StrokeThickness="2" Data="M 19,2 L 35,11 35,29 19,38 3,29 3,11 Z"/>
+     <Ellipse Width="18" Height="18" Stroke="#47E4C0" StrokeThickness="2"/><Ellipse Width="8" Height="8" Fill="#47E4C0"/>
+    </Grid>
+    <TextBlock Text="COREVIA" FontFamily="Bahnschrift" FontSize="23" FontWeight="Bold" VerticalAlignment="Center"/>
+    <TextBlock Text=" /  Camera Configurator" FontSize="16" Foreground="#C3D7E8" VerticalAlignment="Center"/>
+    <TextBlock Text="3.5" Margin="9,0,0,0" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+   </StackPanel>
+   <TextBlock Grid.Column="1" Name="AdapterText" Style="{StaticResource Caption}" Margin="20,0,0,0" TextAlignment="Right" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Ethernet  /  Wi-Fi"/>
+  </Grid>
+  <DockPanel Name="MainWorkspace" Grid.Row="1">
+   <UniformGrid Name="PaneSwitch" Columns="3" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,0,0,8">
+    <Button Name="ListTab" Content="Dispozitive" Margin="0,0,6,0"/>
+    <Button Name="ConfigTab" Content="Configurare" Margin="6,0"/>
+    <Button Name="ToolsTab" Content="Instrumente" Margin="6,0,0,0"/>
+   </UniformGrid>
+   <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Name="SideColumn" Width="398"/></Grid.ColumnDefinitions>
+   <Grid Name="InventoryPanel">
+    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Name="DeviceListCard" Style="{StaticResource Surface}">
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <WrapPanel Margin="0,0,0,4">
+       <TextBlock Style="{StaticResource Heading}" Text="Dispozitive" Margin="0,0,10,10"/>
+       <TextBlock Name="DeviceCount" Text="0" Foreground="{StaticResource Accent}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,24,10"/>
+       <Button Name="QuickScanButton" Content="Detectare rapidă" Tag="&#xE72C;" Style="{StaticResource Primary}" Margin="0,0,14,10"/>
+       <Button Name="FullScanButton" Content="Scanează /24" Tag="&#xE774;" Margin="0,0,0,10"/>
+      </WrapPanel>
+      <Grid Grid.Row="1" Margin="0,0,0,14">
+       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <TextBox Name="SearchBox" ToolTip="Ctrl+F pentru căutare, Esc pentru golire. Caută în listă sau scrie un IP cu port opțional și apasă Enter pentru consola web."/>
+       <TextBlock Name="SearchHint" Text="Caută IP, MAC, model sau producător" Foreground="#87A1B8" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
+       <Button Grid.Column="1" Name="ManualWebButton" Content="Deschide IP" Tag="&#xE8A7;" Margin="12,0,0,0" ToolTip="Scrie o adresă IPv4 sau IP:port în câmpul din stânga."/>
+      </Grid>
+      <DataGrid Grid.Row="2" Name="DevicesGrid" ScrollViewer.VerticalScrollBarVisibility="Hidden" Background="#0C1724" Foreground="#E5F0FC" BorderBrush="#2C4256" BorderThickness="1" RowHeight="42"
+       GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#203448" HeadersVisibility="Column" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionMode="Extended" SelectionUnit="FullRow" RowBackground="#0C1724" AlternatingRowBackground="#102032">
+       <DataGrid.Resources>
+        <Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#1B3043"/><Setter Property="Foreground" Value="#B4CADB"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="10,10"/><Setter Property="BorderThickness" Value="0"/></Style>
+        <Style TargetType="DataGridCell"><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#144841"/><Setter Property="Foreground" Value="#85FFE3"/></Trigger></Style.Triggers></Style>
+        <Style x:Key="Cell" TargetType="TextBlock"><Setter Property="Margin" Value="10,0"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/></Style>
+       </DataGrid.Resources>
+       <DataGrid.Columns>
+        <DataGridTextColumn Header="Adresă IP" Binding="{Binding IP}" ElementStyle="{StaticResource Cell}" Width="1.1*" MinWidth="128"/>
+        <DataGridTextColumn Header="Producător" Binding="{Binding Producator}" ElementStyle="{StaticResource Cell}" Width="*" MinWidth="105"/>
+        <DataGridTextColumn Header="Stare" Binding="{Binding Stare}" ElementStyle="{StaticResource Cell}" Width="1.3*" MinWidth="112"/>
+        <DataGridTextColumn Header="Adaptor" Binding="{Binding Adaptor}" ElementStyle="{StaticResource Cell}" Width="*"/>
+       </DataGrid.Columns>
+      </DataGrid>
+      <TextBlock Grid.Row="2" Name="GridHint" Style="{StaticResource Caption}" TextAlignment="Center" TextWrapping="Wrap" Margin="12,35,12,0" Text="Pornește detectarea sau introdu un IP." IsHitTestVisible="False"/>
+     </Grid>
+    </Border>
+    <Border Name="ToolsCard" Grid.Row="1" Style="{StaticResource Surface}" Margin="0,10,0,0" Padding="10"><ScrollViewer Name="ToolsScroll" VerticalScrollBarVisibility="Hidden">
+     <Expander Name="ToolsExpander" Header="Instrumente    /    Ctrl + clic pentru selecție multiplă" Foreground="#A9C6D9" IsExpanded="True">
+      <StackPanel><UniformGrid Columns="2" Margin="0,3,0,2"><Button Name="EditBoard" Style="{StaticResource Tool}" Content="▦  Personalizează"/><Button Name="FieldDesk" Style="{StaticResource Tool}" Content="Centru CCTV · Ctrl+K"/></UniformGrid><UniformGrid Name="QuickBoard" Columns="3"><Button Name="InstallButton" Style="{StaticResource Tool}" Content="Asistent instalare"/><Button Name="LiveButton" Style="{StaticResource Tool}" Content="Live și arhivă"/><Button Name="UpsButton" Style="{StaticResource Tool}" Content="Autonomie UPS"/></UniformGrid>
+       <Button Name="CapacityButton" Style="{StaticResource Tool}" Content="Dimensionare NVR   /   stocare, trafic și PoE"/>
+      <UniformGrid Name="ToolsGrid" Columns="4">
+       <Button Name="ProjectButton" Content="Proiect" Style="{StaticResource Tool}"/>
+       <Button Name="InventoryButton" Content="Inventar" Style="{StaticResource Tool}"/>
+       <Button Name="ProfileButton" Content="Profiluri" Style="{StaticResource Tool}"/>
+       <Button Name="BatchButton" Content="IP în lot" Style="{StaticResource Tool}"/>
+       <Button Name="SnapshotButton" Content="Captură" Style="{StaticResource Tool}"/>
+       <Button Name="RecorderButton" Content="Canale NVR" Style="{StaticResource Tool}"/>
+       <Button Name="CapabilityButton" Content="Capabilități" Style="{StaticResource Tool}"/>
+       <Button Name="BackupButton" Content="Backup" Style="{StaticResource Tool}"/>
+       <Button Name="CompareButton" Content="Comparație" Style="{StaticResource Tool}"/>
+       <Button Name="ValidateButton" Content="Validare" Style="{StaticResource Tool}"/>
+       <Button Name="AuditButton" Content="Audit" Style="{StaticResource Tool}"/>
+       <Button Name="ReportButton" Content="Raport" Style="{StaticResource Tool}"/>
+      </UniformGrid></StackPanel>
+     </Expander></ScrollViewer>
+    </Border>
+   </Grid>
+   <Border Grid.Column="1" Name="DeviceCard" Style="{StaticResource Surface}" Margin="14,0,0,0" Padding="17">
+    <DockPanel>
+     <StackPanel DockPanel.Dock="Top">
+      <TextBlock Text="CONFIGURARE" Foreground="{StaticResource Accent}" FontWeight="SemiBold" FontSize="11"/>
+      <TextBlock Name="SelectedText" Text="Selectează un dispozitiv" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,6,0,13"/>
+     </StackPanel>
+     <ScrollViewer Name="ConfigScroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly">
+      <StackPanel Name="ConfigPanel">
+       <StackPanel Name="EmptyStatePanel">
+        <TextBlock Text="Alege o cameră sau un recorder din listă pentru a-i vedea detaliile." Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,18"/>
+        <TextBlock Text="Ai deja adresa IP?" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <TextBlock Text="Scrie adresa în câmpul de căutare și apasă Enter. Poți specifica și portul, de exemplu 192.168.1.20:8080." Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+       </StackPanel>
+       <StackPanel Name="NewDevicePanel" Visibility="Collapsed">
+        <Button Name="InitializeButton" Style="{StaticResource Primary}" Content="Inițializare cameră nouă" Tag="&#xE710;"/>
+        <TextBlock Text="Adresa este cea implicită. Dacă dispozitivul are deja o parolă, continuă cu setările existente." TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,12"/>
+        <Button Name="NewDeviceWebButton" Content="Deschide interfața web" Tag="&#xE774;" Margin="0,0,0,11"/>
+        <Button Name="ContinueConfiguredButton" Content="Este deja configurat"/>
+       </StackPanel>
+       <StackPanel Name="ConfiguredDevicePanel" Visibility="Collapsed">
+        <Button Name="OpenWebButton" Content="Deschide interfața web" Tag="&#xE774;" Style="{StaticResource Primary}"/>
+        <TextBlock Name="DetailsText" TextWrapping="Wrap" Margin="0,12" LineHeight="19" Foreground="#C3D7E8"/>
+        <Grid>
+         <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+         <StackPanel Margin="0,0,12,0"><TextBlock Style="{StaticResource Caption}" Text="Utilizator" Margin="0,0,0,5"/><TextBox Name="UserBox" Text="admin"/></StackPanel>
+         <StackPanel Grid.Column="1"><TextBlock Style="{StaticResource Caption}" Text="Parolă" Margin="0,0,0,5"/><PasswordBox Name="PasswordBox"/></StackPanel>
+        </Grid>
+        <Button Name="ReadDetailsButton" Content="Citește datele" Tag="&#xE946;" Margin="0,12"/>
+        <TextBlock Name="CapabilitiesText" TextWrapping="Wrap" Foreground="{StaticResource Muted}" FontSize="12"/>
+        <Border Background="{StaticResource Line}" Height="1" Margin="0,16"/>
+        <Grid><TextBlock Text="Rețea" Style="{StaticResource Heading}"/><CheckBox Name="DhcpCheck" Content="DHCP" Foreground="White" HorizontalAlignment="Right" VerticalAlignment="Center"/></Grid>
+        <TextBlock Style="{StaticResource Caption}" Text="Adresă IP nouă" Margin="0,11,0,5"/><TextBox Name="IpBox"/>
+        <UniformGrid Columns="2" Margin="0,10,0,12">
+         <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource Caption}" Text="Mască" Margin="0,0,0,5"/><TextBox Name="MaskBox" Text="255.255.255.0"/></StackPanel>
+         <StackPanel Margin="6,0,0,0"><TextBlock Style="{StaticResource Caption}" Text="Gateway" Margin="0,0,0,5"/><TextBox Name="GatewayBox"/></StackPanel>
+        </UniformGrid>
+        <Button Name="ApplyNetworkButton" Content="Aplică setările de rețea" Style="{StaticResource Primary}" Tag="&#xE73E;"/>
+        <Button Name="ApplyProfileV2Button" Content="Aplică profilul Corevia" Margin="0,12,0,2"/>
+       </StackPanel>
+      </StackPanel>
+     </ScrollViewer>
+    </DockPanel>
+   </Border>
+   </Grid>
+  </DockPanel>
+  <Grid Name="WebConsolePanel" Grid.Row="1" Visibility="Collapsed">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="4"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <WrapPanel Margin="0,0,0,9">
+    <Button Name="WebCloseButton" Content="Dispozitive" Tag="&#xE72B;" Margin="0,0,12,0"/>
+    <WrapPanel Name="WebTabs"/><ComboBox Name="WebSessionBox" Width="222" DisplayMemberPath="Label" Margin="0,0,10,0"/>
+    <Button Name="ReconnectTab" Content="Reconectare"/><Button Name="WebCloseSessionButton" Content="Închide sesiunea"/>
+    <TextBlock Name="WebDeviceBadge" Margin="14,0,0,0" Style="{StaticResource Caption}"/>
+   </WrapPanel>
+   <DockPanel Grid.Row="1" Margin="0,0,0,10">
+    <ComboBox DockPanel.Dock="Right" Name="WebEngineBox" SelectedIndex="0" Width="167" Margin="10,0,0,0"><ComboBoxItem Content="Edge / WebView2"/><ComboBoxItem Content="Legacy IE / ActiveX"/></ComboBox>
+    <Button Name="WebBackButton" Content="←" ToolTip="Înapoi" Margin="0,0,8,0"/>
+    <Button Name="WebForwardButton" Content="→" ToolTip="Înainte" Margin="0,0,8,0"/>
+    <Button Name="WebReloadButton" Content="↻" ToolTip="Reîncarcă" Margin="0,0,8,0"/>
+    <TextBox Name="WebAddressBox"/>
+   </DockPanel>
+   <ProgressBar Grid.Row="2" Name="WebProgress" Visibility="Collapsed" Foreground="#47E4C0" IsIndeterminate="True"/>
+   <Grid Name="IntegratedBrowserHost" Grid.Row="3" Background="#101E2D"/>
+   <TextBlock Name="WebStatusText" Grid.Row="4" Style="{StaticResource Caption}" TextWrapping="Wrap"/>
+  </Grid>
+  <DockPanel Grid.Row="2" Margin="0,6,0,0">
+   <ProgressBar Name="ScanProgress" DockPanel.Dock="Right" Height="4" Width="110" Visibility="Collapsed" Foreground="#47E4C0" IsIndeterminate="True"/>
+   <TextBlock Name="StatusText" Style="{StaticResource Caption}" Text="Pregătit" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+  </DockPanel>
+ </Grid></Grid>
+</Window>

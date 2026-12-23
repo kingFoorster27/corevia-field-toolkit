@@ -1,0 +1,15 @@
+﻿{
+  "schemaVersion": 2,
+  "culture": "ro-RO",
+  "theme": "Corevia Tactical Dark",
+  "defaultProfile": "Corevia România - CCTV izolat",
+  "discoveryTimeoutMs": 900,
+  "reportsFolder": "Reports",
+  "projectsFolder": "Projects",
+  "webViewPreferredEngine": "Edge",
+  "keepWebSessions": true,
+  "reconnectTimeoutSeconds": 45,
+  "configurationSnapshotsFolder": "Backups/ConfigurationSnapshots",
+  "onvifEnabled": true,
+  "neverPersistPasswords": true
+}

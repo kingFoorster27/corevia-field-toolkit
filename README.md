@@ -1,12 +1,12 @@
 <div align="center">
 
-# Corevia Field Toolkit
+# Corevia Field Toolkit LITE
 
-**Windows diagnostics, CCTV setup and network monitoring for field technicians**
+**Open-source Windows diagnostics, CCTV setup and network monitoring for field technicians**
 
 [**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [Illustrated guide](docs/Corevia-Field-Toolkit-LITE-Guide.pdf)
 
-Free for personal and professional use &nbsp; / &nbsp; English and Romanian &nbsp; / &nbsp; No Corevia account required
+[GPL-3.0-only](LICENSE) &nbsp; / &nbsp; [Build from source](#build-from-source) &nbsp; / &nbsp; [Contribute](CONTRIBUTING.md) &nbsp; / &nbsp; [Report an issue](https://github.com/kingFoorster27/corevia-field-toolkit/issues/new)
 
 </div>
 
@@ -37,9 +37,9 @@ Recordings can include process names. Review them before sharing.
 
 ## LITE or FULL?
 
-**LITE** is the [GitHub download](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest). It contains three standalone applications, their PowerShell runtime scripts and dependencies. You can start them without elevation. LITE can still change device settings.
+**LITE** is open source starting with [v5.6.1-lite](https://github.com/kingFoorster27/corevia-field-toolkit/releases/tag/v5.6.1-lite). The [GitHub download](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest) contains three standalone applications, their PowerShell runtime scripts and dependencies. You can start them without elevation. LITE can still change device settings.
 
-**Need the FULL edition?** [Download Corevia Technician Suite from the official website](https://corevia.ro/en/tools/toolkit/). Choose the suite for the unified launcher, Recovery and FULL tools. Website releases are versioned separately and may have a different interface language.
+**Need the FULL edition?** [Download Corevia Technician Suite from the official website](https://corevia.ro/en/tools/toolkit/). This separate, free proprietary edition includes the unified launcher, Recovery and FULL tools. Website releases are versioned separately and may have a different interface language.
 
 ## Quick start
 
@@ -64,9 +64,27 @@ The main dashboards start in **English**. Select **EN / ro** or press <kbd>Ctrl<
 > [!IMPORTANT]
 > Corevia executables and scripts are unsigned. If blocked by policy, contact your administrator. Do not disable security controls. A checksum detects differences but does not authenticate the publisher.
 
+## Build from source
+
+Use a Windows x64 desktop with PowerShell 7 x64 and the .NET Framework 4.x C# compiler. From the repository root in PowerShell:
+
+```powershell
+.\Build.ps1 -Test
+```
+
+The build verifies a pinned WebView2 SDK package from NuGet, compiles three LITE launchers and produces a Windows ZIP and checksums under `artifacts/`. The optional tests run the launchers from a separate extracted copy. See [building and testing](CONTRIBUTING.md#build-and-test) for offline builds.
+
+| Source | Entry point | What it covers |
+| --- | --- | --- |
+| [PC Toolkit](src/pc) | [MaintenanceTool.ps1](src/pc/MaintenanceTool.ps1) | PC diagnostics, health and performance |
+| [Camera Configurator](src/camera) | [CameraConfigurator.ps1](src/camera/CameraConfigurator.ps1) | Device inventory, configuration and embedded console |
+| [NET OPS](src/net) | [NetworkToolkit.ps1](src/net/NetworkToolkit.ps1) | RouterOS, port monitoring and network checks |
+
 ## License and support
 
-The [freeware license](LICENSE.txt) permits commercial service work. You can charge for your time, not for the software. Resale and republication are not permitted. This is not an open-source license.
+Corevia Field Toolkit LITE is licensed under the [GNU General Public License, version 3 only](LICENSE). You may use, modify, redistribute and sell copies under its terms. When redistributing binaries, meet the license's corresponding source requirements. The software comes without warranty.
+
+The licenses of older release archives and the separate FULL edition have not changed. See [notices and third-party components](NOTICE.md).
 
 Use only on systems you have permission to manage. Back up settings before changes. All screenshots here use simulated data.
 

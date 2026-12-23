@@ -1,0 +1,13 @@
+﻿{
+  "appTitle": "Corevia Camera Configurator v2",
+  "ready": "Pregătit",
+  "quickDiscovery": "Detectare rapidă",
+  "fullScan": "Scanează /24",
+  "noDevice": "Selectează mai întâi un dispozitiv.",
+  "invalidCredentials": "Introdu utilizatorul și parola dispozitivului.",
+  "passwordPolicy": "Parolele nu sunt salvate în proiecte, profiluri, loguri sau rapoarte.",
+  "legacyWarning": "Motorul Legacy rulează integrat în hostul 32-bit pentru compatibilitate ActiveX.",
+  "onvifFallback": "Adaptorul nativ nu este disponibil; se încearcă ONVIF Device Management.",
+  "reconnectWaiting": "Setările au fost trimise; se așteaptă reapariția dispozitivului.",
+  "configurationBackup": "Snapshot-ul de configurație nu conține parole sau secrete."
+}

@@ -1,0 +1,50 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<SolidColorBrush x:Key="Night" Color="#070E18"/><SolidColorBrush x:Key="Panel" Color="#101E2E"/><SolidColorBrush x:Key="Mint" Color="#37E6C1"/>
+<Style TargetType="TextBlock"><Setter Property="Foreground" Value="#DBEEFC"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,3,6,6"/></Style>
+<Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{StaticResource Mint}"/><Setter Property="FontSize" Value="16"/><Setter Property="Margin" Value="0,10,0,6"/></Style>
+<Style TargetType="Border" x:Key="Block"><Setter Property="CornerRadius" Value="7"/><Setter Property="Background" Value="{StaticResource Panel}"/><Setter Property="Padding" Value="15,9"/><Setter Property="Margin" Value="0,0,0,10"/></Style>
+<Style TargetType="Button">
+  <Setter Property="Margin" Value="0,5,10,6"/>
+  <Setter Property="Padding" Value="15,9"/>
+  <Setter Property="Background" Value="#174565"/>
+  <Setter Property="BorderBrush" Value="#3E7796"/>
+  <Setter Property="BorderThickness" Value="1"/>
+  <Setter Property="Foreground" Value="White"/>
+  <Setter Property="FontWeight" Value="SemiBold"/>
+  <Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Template">
+    <Setter.Value>
+      <ControlTemplate TargetType="Button">
+        <Grid SnapsToDevicePixels="True">
+          <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="6" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+          </Border>
+          <Border x:Name="Tint" Background="#16FFFFFF" CornerRadius="6" Opacity="0" IsHitTestVisible="False"/>
+          <Border x:Name="Ring" BorderThickness="1" BorderBrush="#F9C552" Margin="3" CornerRadius="4" Opacity="0" IsHitTestVisible="False"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter TargetName="Surface" Property="BorderBrush" Value="#55EBCB"/>
+            <Setter TargetName="Tint" Property="Opacity" Value="1"/>
+          </Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True">
+            <Setter TargetName="Ring" Property="Opacity" Value="1"/>
+            <Setter TargetName="Surface" Property="BorderBrush" Value="#F9C552"/>
+          </Trigger>
+          <Trigger Property="IsPressed" Value="True">
+            <Setter TargetName="Tint" Property="Opacity" Value="1"/>
+            <Setter TargetName="Tint" Property="Background" Value="#24001225"/>
+          </Trigger>
+          <Trigger Property="IsEnabled" Value="False">
+            <Setter Property="Opacity" Value=".58"/>
+            <Setter Property="Cursor" Value="Arrow"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate>
+    </Setter.Value>
+  </Setter>
+</Style>
+<Style TargetType="TextBox"><Setter Property="Foreground" Value="White"/><Setter Property="CaretBrush" Value="#37E6C1"/><Setter Property="Background" Value="#091A2A"/><Setter Property="BorderBrush" Value="#356287"/><Setter Property="Padding" Value="8,6"/><Setter Property="Margin" Value="0,2,10,5"/></Style>
+<Style TargetType="DataGrid"><Setter Property="IsReadOnly" Value="True"/><Setter Property="CanUserAddRows" Value="False"/><Setter Property="HeadersVisibility" Value="Column"/><Setter Property="MinColumnWidth" Value="90"/><Setter Property="RowBackground" Value="#122E44"/><Setter Property="AlternatingRowBackground" Value="#15344D"/><Setter Property="Background" Value="#091A2A"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderThickness" Value="0"/><Setter Property="GridLinesVisibility" Value="None"/></Style>
+<Style TargetType="DataGridColumnHeader"><Setter Property="Background" Value="#23506B"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="6,7"/></Style>
+</ResourceDictionary>

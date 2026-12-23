@@ -1,0 +1,34 @@
+﻿[
+  {
+    "name": "Corevia România - CCTV izolat",
+    "region": "România",
+    "videoStandard": "PAL",
+    "timeZone": "Europe/Bucharest",
+    "dateFormat": "dd-MM-yyyy",
+    "ntpServer": "pool.ntp.org",
+    "dns1": "1.1.1.1",
+    "dns2": "8.8.8.8",
+    "dhcp": false,
+    "mask": "255.255.255.0",
+    "disableP2P": true,
+    "disableUPnP": true,
+    "enableHttps": false,
+    "namePattern": "CAM-{0:D2}"
+  },
+  {
+    "name": "Corevia România - DHCP temporar",
+    "region": "România",
+    "videoStandard": "PAL",
+    "timeZone": "Europe/Bucharest",
+    "dateFormat": "dd-MM-yyyy",
+    "ntpServer": "pool.ntp.org",
+    "dns1": "1.1.1.1",
+    "dns2": "8.8.8.8",
+    "dhcp": true,
+    "mask": "255.255.255.0",
+    "disableP2P": true,
+    "disableUPnP": true,
+    "enableHttps": false,
+    "namePattern": "CAM-{0:D2}"
+  }
+]
