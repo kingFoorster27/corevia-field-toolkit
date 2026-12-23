@@ -10,7 +10,7 @@ Free for personal and professional use &nbsp; / &nbsp; English and Romanian &nbs
 
 </div>
 
-[![NET OPS in offline demo mode showing link speed, traffic and PoE for eight simulated MikroTik ports](docs/images/net.png)](docs/images/net.png)
+[![NET OPS in offline demo mode showing link speed, traffic and PoE for eight simulated MikroTik ports](docs/images/net-ops-en-5.6.0.png)](docs/images/net-ops-en-5.6.0.png)
 
 ## Choose a tool
 
@@ -22,14 +22,14 @@ Free for personal and professional use &nbsp; / &nbsp; English and Romanian &nbs
 
 | PC Toolkit | Camera Configurator |
 | :---: | :---: |
-| [![Workstation overview with CPU, memory and disk charts](docs/images/pc.png)](docs/images/pc.png) | [![Camera inventory and network settings using documentation addresses](docs/images/camera.png)](docs/images/camera.png) |
+| [![Workstation overview with CPU, memory and disk charts](docs/images/pc-toolkit-en-5.6.0.png)](docs/images/pc-toolkit-en-5.6.0.png) | [![Camera inventory and network settings using documentation addresses](docs/images/camera-configurator-en-5.6.0.png)](docs/images/camera-configurator-en-5.6.0.png) |
 
 <details>
 <summary><strong>Field Mode: record an intermittent slowdown</strong></summary>
 
 In PC Toolkit, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> and choose **Black Box · PC**. Record a short session while reproducing the problem. Compare CPU, memory and disk activity around the time you noticed the slowdown.
 
-![Field Mode showing a sample CPU recording](docs/images/field-mode.png)
+![Field Mode showing a sample CPU recording](docs/images/field-mode-en-5.6.0.png)
 
 Recordings can include process names. Review them before sharing.
 
