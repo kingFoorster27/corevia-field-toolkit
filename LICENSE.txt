@@ -1,54 +1,54 @@
-﻿COREVIA FIELD TOOLKIT — LICENȚĂ GRATUITĂ DE UTILIZARE
-Versiunea 1.0 | Corevia Tech Solutions | https://corevia.ro/instrumente/
+﻿COREVIA FIELD TOOLKIT - FREEWARE LICENSE
+Version 1.0 | Corevia Tech Solutions | https://corevia.ro/en/tools/toolkit/
 
-Se aplică produselor Corevia Technician Suite, PC Toolkit (inclusiv
-Recovery), Camera Configurator și NET OPS, edițiile LITE și FULL,
-precum și lansatorului PowerShell furnizat împreună cu acestea.
+English translation. The original Romanian terms are in LICENTA.txt.
 
-1. Ce poți face gratuit
+This license covers Corevia Technician Suite, PC Toolkit (including
+Recovery), Camera Configurator and NET OPS, both LITE and FULL editions,
+and the PowerShell launcher supplied with them.
 
-Corevia Tech Solutions acordă o licență neexclusivă, fără taxă de
-licență, fără limită teritorială sau de timp pentru versiunea primită,
-atât persoanelor fizice, cât și firmelor, instituțiilor și tehnicienilor.
-Poți descărca, instala și rula aplicațiile pe oricâte dispozitive ai
-dreptul să administrezi. Le poți păstra pe un suport portabil, poți face
-copii de siguranță și le poți instala intern pentru personalul autorizat.
+1. Free use
 
-Poți presta și factura servicii de diagnostic, mentenanță, instalare sau
-configurare pentru clienți. Poți folosi aplicația pe echipamentele lor cu
-acordul acestora. Prețul serviciului este al muncii tale, nu al licenței.
-Pentru o copie proprie, îndrumă clientul către pagina oficială Corevia.
+Corevia Tech Solutions grants individuals, businesses, institutions and
+technicians a non-exclusive license with no license fee, geographic
+restriction or time limit for the version received. You may download,
+install and run the applications on any number of devices you are
+authorized to manage. You may keep portable copies, make backups and
+install the tools internally for authorized staff.
 
-2. Ce nu este permis
+You may charge clients for diagnostic, maintenance, installation and
+configuration services. You may use the tools on client equipment with
+permission. Charge for your work, not the software license. Refer clients
+to the official Corevia website for their own copy.
 
-Nu vinde, închiria sau sublicenția aplicația. Nu o republica, încărca pe
-alte site-uri, distribui prin alte canale sau include în alte produse ori
-pachete, gratuit sau contra cost, fără acordul scris al Corevia. Poți
-distribui liber linkul paginii oficiale. Nu elimina mențiunile de autor
-și nu prezenta aplicația drept produs propriu. Nu distribui versiuni
-modificate. Accesul la scripturi nu reprezintă o licență open source.
+2. Restrictions
 
-3. Utilizare responsabilă
+Do not sell, rent or sublicense the applications. Without Corevia's written
+permission, do not republish, mirror, distribute or bundle the software,
+whether for free or for payment. You may freely share the official page
+link. Do not remove attribution, present the applications as your own or
+distribute modified versions. Access to scripts is not an open-source
+license.
 
-Folosește instrumentele numai pe sisteme și rețele pentru care ai
-autorizație. Verifică ținta și fă o copie de siguranță înaintea
-modificărilor. Unele acțiuni pot întrerupe conexiuni, schimba setări
-sau afecta date. Protejează parolele, jurnalele, capturile și exporturile.
-Verifică datele înainte de a le transmite altor persoane.
+3. Responsible use
 
-4. Compatibilitate, drepturi și componente terțe
+Use the tools only on authorized systems and networks. Check your target
+and make a backup before changes. Some operations can interrupt
+connections, alter settings or affect data. Protect passwords, logs,
+screenshots and exports. Review data before sharing it with others.
 
-Compatibilitatea depinde de Windows, politicile de securitate, hardware
-și firmware. Nu promitem funcționarea fără întreruperi pe orice sistem.
-Licența gratuită nu include un angajament de suport sau de actualizări.
+4. Compatibility, ownership and third-party components
 
-Corevia își păstrează drepturile asupra componentelor proprii. Componentele
-terților sunt supuse termenilor autorilor lor. Pentru Microsoft WebView2,
-vezi Dependencies/WebView2/LICENSE.txt și NOTICE.txt din folderul Camera
-Configurator. Programele externe opționale se obțin și se folosesc conform
-licențelor proprii.
+Compatibility depends on Windows, security policies, hardware and firmware.
+Uninterrupted operation on all systems is not guaranteed. The free license
+does not include a commitment to provide support or updates.
 
-Nicio clauză nu limitează drepturile pe care legea aplicabilă nu permite
-să le restrângem, inclusiv drepturile legale ale utilizatorilor legitimi
-și ale consumatorilor. Pentru republicare sau alte utilizări, contactează
-Corevia Tech Solutions prin https://corevia.ro/.
+Corevia retains its rights to its own components. Third-party components
+are subject to their authors' terms. For Microsoft WebView2, see
+Dependencies/WebView2/LICENSE.txt and NOTICE.txt in Camera Configurator.
+Optional external tools are obtained and used under their own licenses.
+
+Nothing in this license limits rights that cannot be restricted by
+applicable law, including the statutory rights of lawful users and
+consumers. For republication or other use, contact Corevia Tech Solutions
+at https://corevia.ro/.

@@ -1,75 +1,73 @@
-# Corevia Field Toolkit LITE
+<div align="center">
 
-**Diagnostic PC, configurare CCTV și verificarea rețelei pe Windows.** Trei aplicații pe care le poți lua pe teren, fără cont Corevia. Gratuite și pentru uz profesional.
+# Corevia Field Toolkit
 
-[**Descarcă LITE 5.5.2 · ZIP · 3,27 MiB**](https://github.com/kingFoorster27/corevia-field-toolkit/raw/refs/heads/main/downloads/Corevia-Field-Toolkit-LITE-5.5.2.zip) · [Ghid PDF în română](docs/ghid-field-toolkit.pdf) · [English](README.en.md) · [Corevia](https://corevia.ro/instrumente/toolkit/)
+**Windows diagnostics, CCTV setup and network monitoring for field technicians**
 
-![NET OPS LITE: exemplu offline cu opt porturi, trafic și consum PoE](docs/images/net.png)
+[**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [Illustrated guide](docs/Corevia-Field-Toolkit-LITE-Guide.pdf)
 
-## Ce verifici azi?
+Free for personal and professional use &nbsp; / &nbsp; English and Romanian &nbsp; / &nbsp; No Corevia account required
 
-| Situație | Aplicație | De unde începi |
+</div>
+
+[![NET OPS in offline demo mode showing link speed, traffic and PoE for eight simulated MikroTik ports](docs/images/net.png)](docs/images/net.png)
+
+## Choose a tool
+
+| What are you troubleshooting? | Open | First check |
 | --- | --- | --- |
-| PC-ul pornește greu sau încetinește după câteva minute. | **PC Toolkit 5.5.1** | Rulează **Audit rapid**, apoi deschide **Field Mode → Analiză pornire**. Pentru o problemă intermitentă, pornește **Black Box · PC** și urmărește CPU, RAM și discul. |
-| Ai montat o cameră și nu îi știi adresa. | **Camera Configurator 3.5.1** | Alege **Detectare rapidă**, identifică echipamentul și deschide interfața web în aplicație. Pentru camerele compatibile poți configura rețeaua și estima stocarea necesară pe NVR. |
-| O cameră pierde conexiunea sau negociază o viteză neașteptată. | **NET OPS 6.5.1** | Verifică portul pe un router MikroTik cu RouterOS 7. Compară traficul, erorile și alimentarea PoE, dacă echipamentul le raportează. Încearcă **Exemplu offline** fără să te conectezi la un router. |
+| A workstation takes several minutes to start. | **PC Toolkit** | Run **Quick audit**, review **Findings**, then open **Field Mode → Startup analysis**. |
+| A newly installed camera needs an address. | **Camera Configurator** | Use **Quick discovery**, confirm the device identity and open its web console. Check existing settings before applying changes. |
+| A camera keeps dropping offline. | **NET OPS** | Compare link speed, error counters and PoE readings on the camera's port. Select **Offline demo** to try the dashboard without a router. |
 
-## Pornire
+| PC Toolkit | Camera Configurator |
+| :---: | :---: |
+| [![Workstation overview with CPU, memory and disk charts](docs/images/pc.png)](docs/images/pc.png) | [![Camera inventory and network settings using documentation addresses](docs/images/camera.png)](docs/images/camera.png) |
 
-1. Descarcă [arhiva LITE](https://github.com/kingFoorster27/corevia-field-toolkit/raw/refs/heads/main/downloads/Corevia-Field-Toolkit-LITE-5.5.2.zip) și compară [amprenta SHA-256](downloads/SHA256SUMS.txt). Extrage **tot** într-un folder nou în care ai drept de scriere.
-2. Deschide folderul aplicației și pornește executabilul din tabelul de mai jos. Lasă fișierele alăturate la locul lor.
-3. Începe cu o verificare fără modificări. Pentru configurare, confirmă ținta și salvează setările existente înainte să aplici schimbări.
+<details>
+<summary><strong>Field Mode: record an intermittent slowdown</strong></summary>
 
-| Folder | Executabil LITE |
+In PC Toolkit, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> and choose **Black Box · PC**. Record a short session while reproducing the problem. Compare CPU, memory and disk activity around the time you noticed the slowdown.
+
+![Field Mode showing a sample CPU recording](docs/images/field-mode.png)
+
+Recordings can include process names. Review them before sharing.
+
+</details>
+
+## LITE or FULL?
+
+**LITE** is the [GitHub download](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest). It contains three standalone applications, their PowerShell runtime scripts and dependencies. You can start them without elevation. LITE can still change device settings.
+
+**Need the FULL edition?** [Download Corevia Technician Suite from the official website](https://corevia.ro/en/tools/toolkit/). Choose the suite for the unified launcher, Recovery and FULL tools. Website releases are versioned separately and may have a different interface language.
+
+## Quick start
+
+1. Download **Corevia-Field-Toolkit-LITE.zip** from [Releases](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest), not the automatically generated source archives.
+2. Compare the ZIP's SHA-256 with [SHA256SUMS.txt](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/SHA256SUMS.txt). Extract the entire archive to a new writable folder.
+3. Launch the tool you need. Keep its folder intact.
+
+| Folder | Application |
 | --- | --- |
 | `Corevia-PC-Toolkit-5.5.1` | `Corevia PC Toolkit LITE.exe` |
 | `Corevia-Camera-Configurator` | `Corevia Camera Configurator LITE.exe` |
 | `Corevia-NET-OPS` | `Corevia NET OPS.exe` |
 
-**Cerințe:** Windows x64. Recomandăm PowerShell 7 x64 și Microsoft Edge WebView2 Runtime pentru consola web modernă. Interfața este în română. Funcțiile disponibile depind de model, firmware, senzori și permisiuni. Folosește aplicațiile doar pe sisteme și rețele pe care ai permisiunea să le administrezi.
+The main dashboards start in **English**. Select **EN / ro** or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> to switch to Romanian. Your preference applies to other tools on their next launch. Some secondary dialogs, diagnostic messages and reports remain in Romanian.
 
-> Executabilele și scripturile Corevia nu sunt semnate digital. Dacă Windows sau politica organizației blochează pornirea, cere ajutor administratorului. Nu dezactiva protecțiile. SHA-256 ajută la verificarea integrității fișierului, dar nu ține loc de semnătură digitală.
+### Compatibility
 
-<details>
-<summary>Verifică descărcarea în PowerShell</summary>
+- **Windows x64**, tested with PowerShell 7 x64. The modern embedded browser uses Microsoft Edge WebView2 Runtime.
+- **NET OPS** supports MikroTik RouterOS 7 over HTTPS with a trusted certificate. Other vendors may expose a subset of data over SNMP.
+- **Camera Configurator** supports Dahua, Hikvision and compatible ONVIF devices. Available controls depend on firmware and permissions.
 
-Deschide PowerShell în folderul cu arhiva și rulează:
+> [!IMPORTANT]
+> Corevia executables and scripts are unsigned. If blocked by policy, contact your administrator. Do not disable security controls. A checksum detects differences but does not authenticate the publisher.
 
-```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\Corevia-Field-Toolkit-LITE-5.5.2.zip'
-```
+## License and support
 
-Compară rezultatul cu [SHA256SUMS.txt](downloads/SHA256SUMS.txt). Dacă diferă, nu deschide arhiva.
+The [freeware license](LICENSE.txt) permits commercial service work. You can charge for your time, not for the software. Resale and republication are not permitted. This is not an open-source license.
 
-</details>
+Use only on systems you have permission to manage. Back up settings before changes. All screenshots here use simulated data.
 
-## Cum arată în lucru
-
-Capturi din LITE, cu date demonstrative. Selectează o imagine pentru a vedea detaliile.
-
-| PC Toolkit · Rezumat | Camera Configurator · Inventar |
-| --- | --- |
-| [![Starea PC-ului și comenzile rapide](docs/images/pc.png)](docs/images/pc.png) | [![Lista camerelor și configurarea adresei IP](docs/images/camera.png)](docs/images/camera.png) |
-
-<details>
-<summary>Field Mode · Monitorizarea unei încetiniri intermitente</summary>
-
-![Istoricul CPU în Field Mode, folosind date simulate](docs/images/field-mode.png)
-
-Monitorizarea poate include numele proceselor. Verifică înregistrările înainte de a le trimite altcuiva.
-
-</details>
-
-## Ce include ediția de pe GitHub?
-
-Arhiva conține cele trei aplicații LITE, scripturile PowerShell necesare rulării și componentele lor. Aplicațiile pornesc separat, fără a solicita automat drepturi de administrator. LITE nu înseamnă doar citire: o modificare de IP poate întrerupe conexiunea la echipament.
-
-[Ghidul de 10 pagini](docs/ghid-field-toolkit.pdf) prezintă întreaga familie de produse. Launcherul Technician Suite, Recovery din launcher, edițiile FULL, configurarea IP în lot și Video Wall nu sunt incluse în această arhivă. Pentru celelalte ediții, consultă [pagina oficială Corevia](https://corevia.ro/instrumente/toolkit/).
-
-## Licență și feedback
-
-[Licența Corevia](LICENSE.txt) permite utilizarea personală și profesională gratuită. Poți factura serviciile tale, nu aplicația. Nu ai permisiunea de a revinde sau republica produsul. Disponibilitatea scripturilor nu face proiectul open source.
-
-[Ai întâmpinat o problemă?](https://github.com/kingFoorster27/corevia-field-toolkit/issues/new) Scrie aplicația, versiunea Windows și pașii de reproducere. Nu publica parole, IP-uri reale, serii, nume de clienți sau jurnale brute. Pentru probleme sensibile, scrie la [contact@corevia.ro](mailto:contact@corevia.ro).
-
-**Corevia Tech Solutions** · [corevia.ro](https://corevia.ro/)
+[Report an issue](https://github.com/kingFoorster27/corevia-field-toolkit/issues/new) with the tool name, Windows version and steps to reproduce it. Keep credentials, IP addresses, serial numbers, client details and raw logs out of public issues. For private correspondence, email [contact@corevia.ro](mailto:contact@corevia.ro).
