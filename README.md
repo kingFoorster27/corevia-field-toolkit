@@ -10,7 +10,7 @@
 
 </div>
 
-[![NET OPS in offline demo mode showing link speed, traffic and PoE for eight simulated MikroTik ports](docs/images/net-ops-en-5.6.2.png)](docs/images/net-ops-en-5.6.2.png)
+[![PC Toolkit LITE — workstation overview, live CPU, memory and disk charts, and the complete navigation menu](docs/images/pc-toolkit-en-5.6.2.png)](docs/images/pc-toolkit-en-5.6.2.png)
 
 ## Choose a tool
 
@@ -20,9 +20,9 @@
 | A newly installed camera needs an address. | **Camera Configurator** | Use **Quick discovery**, confirm the device identity and open its web console. Check existing settings before applying changes. |
 | A camera keeps dropping offline. | **NET OPS** | Compare link speed, error counters and PoE readings on the camera's port. Select **Offline demo** to try the dashboard without a router. |
 
-| PC Toolkit | Camera Configurator |
+| Camera Configurator | NET OPS |
 | :---: | :---: |
-| [![Workstation overview with CPU, memory and disk charts](docs/images/pc-toolkit-en-5.6.2.png)](docs/images/pc-toolkit-en-5.6.2.png) | [![Camera inventory and network settings using documentation addresses](docs/images/camera-configurator-en-5.6.2.png)](docs/images/camera-configurator-en-5.6.2.png) |
+| [![Camera inventory and network settings using documentation addresses](docs/images/camera-configurator-en-5.6.2.png)](docs/images/camera-configurator-en-5.6.2.png) | [![NET OPS in offline demo mode showing link speed, traffic and PoE for eight simulated MikroTik ports](docs/images/net-ops-en-5.6.2.png)](docs/images/net-ops-en-5.6.2.png) |
 
 <details>
 <summary><strong>Field Mode: record an intermittent slowdown</strong></summary>
