@@ -96,6 +96,9 @@ function Update-PCMPageBounds {
     if(-not $page){return}
     $name=[string]$page.Header
     $tabs.MinWidth=switch($name){
+        'WinUtil' {410}
+        'Licențiere' {410}
+        'Autori și licențe' {410}
         'Rezumat' {430}
         'Intervenție' {460}
         'Diagnostice' {438}

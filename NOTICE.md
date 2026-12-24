@@ -18,7 +18,7 @@ including the PowerShell modules, launchers, build scripts, UI resources and
 documentation, are distributed under GPL-3.0-only. The ZIP is built from the
 corresponding release tag. The original source for this version is available at:
 
-https://github.com/kingFoorster27/corevia-field-toolkit/tree/v5.6.2-lite
+https://github.com/kingFoorster27/corevia-field-toolkit/tree/v6.0.0-lite
 
 These terms do not relicense previous release archives or the separately
 distributed FULL edition, Recovery environment or Technician Suite launcher.
@@ -28,6 +28,12 @@ official Corevia release merely because it uses this code.
 
 ## Third-party software
 
+- [WinUtil 26.12.13](https://github.com/ChrisTitusTech/winutil/tree/7a08b9683b053f75883619d59b4a65645e7b6284)
+  by Chris Titus Tech and contributors. Copyright (c) 2022 CT Tech Group LLC.
+  [MIT license](build/WinUtil-LICENSE.txt), also shipped in the PC folder under WinUtil/LICENSE.txt.
+  UI: MyDrift-user and Marterich. Runspaces: DeveloperDurp and Marterich.
+  Corevia's integration and safety changes are described in [WinUtil integration](docs/windows.md).
+  Application icons and trademarks belong to their respective owners.
 - The Windows build restores [Microsoft.Web.WebView2 1.0.4078.44](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4078.44)
   from NuGet. Microsoft's SDK files retain their own license. The binary
   distribution includes the upstream LICENSE.txt and NOTICE.txt in

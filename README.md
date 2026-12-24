@@ -2,15 +2,27 @@
 
 # Corevia Field Toolkit LITE
 
-**Open-source Windows diagnostics, CCTV setup and network monitoring for field technicians**
+**Windows setup and diagnostics, CCTV configuration and network monitoring for field technicians**
 
-[**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [Illustrated guide](docs/Corevia-Field-Toolkit-LITE-Guide.pdf)
+[**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [Windows guide](docs/windows.md)
 
 [GPL-3.0-only](LICENSE) &nbsp; / &nbsp; [Build from source](#build-from-source) &nbsp; / &nbsp; [Contribute](CONTRIBUTING.md) &nbsp; / &nbsp; [Report an issue](https://github.com/kingFoorster27/corevia-field-toolkit/issues/new)
 
 </div>
 
-[![PC Toolkit LITE — workstation overview, live CPU, memory and disk charts, and the complete navigation menu](docs/images/pc-toolkit-en-5.6.2.png)](docs/images/pc-toolkit-en-5.6.2.png)
+[![PC Toolkit LITE — workstation overview, live CPU, memory and disk charts, and the complete navigation menu](docs/images/pc-toolkit-en-6.0.0.png)](docs/images/pc-toolkit-en-6.0.0.png)
+
+## PC Toolkit 6.0
+
+Setting up a new workstation? Open **WinUtil** to search 237 apps, filter by category and review your selection before Windows asks for administrator access. The six sections cover installs, tweaks, optional features, updates, Windows 11 media and AppX packages.
+
+| Select apps in WinUtil | Check Windows and Office licenses |
+| :---: | :---: |
+| [![WinUtil catalog with three apps selected](docs/images/winutil-en-6.0.0.png)](docs/images/winutil-en-6.0.0.png) | [![Windows and Office status using demo data](docs/images/licensing-en-6.0.0.png)](docs/images/licensing-en-6.0.0.png) |
+
+**Licensing** checks local activation status without displaying product keys. It links to Windows settings for edition changes and to official installation media. If Setup offers a keyless install, you can activate later. FULL also lets you select an edition from a mounted Windows ISO.
+
+Based on [WinUtil by Chris Titus Tech and contributors](https://github.com/ChrisTitusTech/winutil/tree/26.12.13). The adapted English-language workspace opens in a separate administrator window. [See the integration notes and differences](docs/windows.md) · [Credits and license](docs/images/credits-en-6.0.0.png)
 
 ## Choose a tool
 
@@ -49,7 +61,7 @@ Recordings can include process names. Review them before sharing.
 
 | Folder | Application |
 | --- | --- |
-| `Corevia-PC-Toolkit-5.6.2` | `Corevia PC Toolkit LITE.exe` |
+| `Corevia-PC-Toolkit-6.0.0` | `Corevia PC Toolkit LITE.exe` |
 | `Corevia-Camera-Configurator` | `Corevia Camera Configurator LITE.exe` |
 | `Corevia-NET-OPS` | `Corevia NET OPS.exe` |
 
@@ -72,11 +84,11 @@ Use a Windows x64 desktop with PowerShell 7 x64 and the .NET Framework 4.x C# co
 .\Build.ps1 -Test
 ```
 
-The build verifies a pinned WebView2 SDK package from NuGet, compiles three LITE launchers and produces a Windows ZIP and checksums under `artifacts/`. The optional tests run the launchers from a separate extracted copy. See [building and testing](CONTRIBUTING.md#build-and-test) for offline builds.
+The build checks the SHA-256 hashes of the pinned WinUtil source and WebView2 SDK, compiles three LITE launchers and produces a Windows ZIP and checksums under `artifacts/`. The optional tests run the launchers from a separate extracted copy. See [building and testing](CONTRIBUTING.md#build-and-test) for offline builds.
 
 | Source | Entry point | What it covers |
 | --- | --- | --- |
-| [PC Toolkit](src/pc) | [MaintenanceTool.ps1](src/pc/MaintenanceTool.ps1) | PC diagnostics, health and performance |
+| [PC Toolkit](src/pc) | [MaintenanceTool.ps1](src/pc/MaintenanceTool.ps1) | Diagnostics, WinUtil and Windows licensing |
 | [Camera Configurator](src/camera) | [CameraConfigurator.ps1](src/camera/CameraConfigurator.ps1) | Device inventory, configuration and embedded console |
 | [NET OPS](src/net) | [NetworkToolkit.ps1](src/net/NetworkToolkit.ps1) | RouterOS, port monitoring and network checks |
 

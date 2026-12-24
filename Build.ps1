@@ -4,6 +4,7 @@
 [CmdletBinding()]
 param(
     [string]$WebView2Package,
+    [string]$WinUtilSource,
     [switch]$Test
 )
 $ErrorActionPreference = 'Stop'
@@ -12,7 +13,7 @@ if (!$IsWindows -or ![Environment]::Is64BitProcess) { throw 'Use PowerShell 7 x6
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 if (!(Test-Path -LiteralPath $compiler)) { throw 'The .NET Framework 4.x C# compiler is required.' }
 $root = $PSScriptRoot
-$version = '5.6.2'
+$version = '6.0.0'
 $run = Join-Path $root ('artifacts/' + [guid]::NewGuid().ToString('N'))
 $bundle = Join-Path $run 'Corevia-Field-Toolkit-LITE'
 $null = New-Item -ItemType Directory -Path $bundle
@@ -47,7 +48,7 @@ function Install-WebView2([string]$Destination) {
 }
 
 $tools = @(
-    @{Id='pc'; Folder='Corevia-PC-Toolkit-5.6.2'; Exe='Corevia PC Toolkit LITE.exe'; Icon='CoreviaPC.ico'; Main='MaintenanceTool.ps1'}
+    @{Id='pc'; Folder='Corevia-PC-Toolkit-6.0.0'; Exe='Corevia PC Toolkit LITE.exe'; Icon='CoreviaPC.ico'; Main='MaintenanceTool.ps1'}
     @{Id='camera'; Folder='Corevia-Camera-Configurator'; Exe='Corevia Camera Configurator LITE.exe'; Icon='CoreviaCamera.ico'; Main='CameraConfigurator.ps1'}
     @{Id='net'; Folder='Corevia-NET-OPS'; Exe='Corevia NET OPS.exe'; Icon='CoreviaPC.ico'; Main='NetworkToolkit.ps1'}
 )
@@ -81,6 +82,9 @@ foreach ($tool in $tools) {
     if ($tool.Id -eq 'pc') { $options += "/win32manifest:$source\Launcher\CoreviaLauncher.Lite.manifest" }
     & $compiler @options "$source\Launcher\Launcher.cs"
     if ($LASTEXITCODE) { throw "Compilation failed: $($tool.Id)" }
+    if ($tool.Id -eq 'pc') {
+        & "$root/build/New-WinUtil.ps1" -Archive $WinUtilSource -Destination "$out/WinUtil"
+    }
     $manifest = foreach ($f in Get-ChildItem -LiteralPath $out -Recurse -File | Sort-Object FullName) {
         (Get-FileHash -LiteralPath $f.FullName).Hash + '  ' + [IO.Path]::GetRelativePath($out,$f.FullName)
     }

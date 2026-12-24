@@ -197,6 +197,65 @@ function Initialize-FieldLanguage($Owner,[switch]$Preview) {
     if($Preview){$english=$env:COREVIA_TEST_LANG -ne 'ro'}
     elseif([IO.File]::Exists($pref)){try{$english=[IO.File]::ReadAllText($pref).Trim() -ne 'ro'}catch{}}
     $catalog=@'
+Caută în catalog|Search catalog
+Alege ediția din ISO|Select an edition from an ISO
+Montează în Explorer un ISO oficial și verificat. Selectează o ediție pentru instalarea interactivă. Nu este necesară activarea curentă.|Mount a verified official ISO in Explorer. Select an edition for interactive setup. The current system does not need to be activated.
+Citește imaginile|Read images
+Deschide Windows Setup|Open Windows Setup
+Windows Setup verifică compatibilitatea și poate cere o cheie.|Windows Setup checks compatibility and may ask for a product key.
+Se verifică imaginea…|Checking the image…
+Nu s-a găsit nicio imagine compatibilă. Verifică ISO-ul și semnătura Windows Setup.|No suitable image found. Check the ISO and the Windows Setup signature.
+Continuă în Windows Setup.|Continue in Windows Setup.
+Alege ediția. Nu se pornește nimic automat.|Select an edition. Nothing starts automatically.
+Licențiere|Licensing
+Autori și licențe|Credits & licenses
+Administrare Windows|Windows management
+Deschide WinUtil|Open WinUtil
+WinUtil rulează separat, ca administrator. Verifică selecția înainte de instalare.|WinUtil runs in its own admin workspace. Review your selection before installing.
+Caută după nume sau descriere|Search by name or description
+Doar selecția|Selected only
+Golește selecția|Clear selection
+Bifează opțiunile, apoi deschide WinUtil pentru a le revizui.|Make your selection, then open WinUtil to review it.
+Nu există rezultate.|No matches.
+Caută în catalog sau selectează aplicații pentru instalare.|Search the catalog and select apps for installation.
+Personalizează Windows și aplică profiluri.|Customize Windows and apply presets.
+Verifică opțiunile înainte de aplicare. Comutatoarele pot avea efect imediat. Creează un punct de restaurare.|Review the settings first. Some switches take effect immediately. Create a restore point before making changes.
+Funcții opționale și instrumente de reparare.|Optional features and repair tools.
+Gestionează componentele Windows, repară fișierele de sistem sau deschide panourile clasice.|Manage Windows components, repair system files or open classic Control Panel tools.
+Alege politica de actualizare.|Choose an update policy.
+Verifică regulile organizației. Dezactivarea actualizărilor poate opri remedierile de securitate.|Check your organization's policy. Disabling updates can prevent security fixes from reaching this PC.
+Pregătește o imagine Windows 11.|Prepare a Windows 11 image.
+Folosește o imagine oficială Microsoft. Scrierea pe USB poate șterge toate datele de pe unitatea aleasă.|Use an official Microsoft image. Writing to USB may erase everything on the selected drive.
+Aplicații integrate în Windows.|Built-in Windows apps.
+Verifică lista de pachete înainte de eliminare. Unele aplicații depind de componente comune.|Check the package list before removal. Some apps depend on shared components.
+Mod offline. Dezactivează modul offline pentru instalări.|Offline mode is on. Turn it off to install apps.
+Pornirea este blocată în modul sigur sau în timpul unei operații.|Unavailable in safe mode or while another operation is running.
+Fișiere WinUtil lipsă sau modificate. Extrage din nou pachetul complet.|WinUtil files are missing or have changed. Extract a fresh copy of the complete package.
+WinUtil este deschis. Închide-l pentru a reveni.|WinUtil is open. Close it to return.
+WinUtil a fost închis.|WinUtil closed.
+WinUtil s-a oprit. Verifică politica PowerShell și jurnalul WinUtil.|WinUtil stopped. Check PowerShell policy and the WinUtil log.
+Licențe și ediții|Licenses and editions
+Verificarea este locală. Cheile și adresele de e-mail nu se afișează și nu se salvează.|The check runs locally. Corevia does not display or save keys or email addresses.
+Verifică licențele|Check licenses
+Activare Windows|Windows activation
+Activare Office|Office activation
+Erori de activare|Activation errors
+Verificarea nu modifică starea activării.|This check does not change activation.
+Schimbă ediția|Change edition
+De exemplu, Home → Pro. Windows poate solicita o cheie pentru ediția țintă înainte de upgrade. Introdu cheia numai în setările Microsoft.|For example, Home → Pro. Windows may require a key for the new edition before upgrading. Enter your key only in Microsoft Settings.
+Verifică licențele în FULL pentru a vedea edițiile raportate de Windows.|Run the check in FULL to see the target editions reported by Windows.
+Schimbă cheia de produs|Change product key
+Ediții compatibile|Supported editions
+Instalează acum, activează ulterior|Install now, activate later
+Pentru o altă versiune, verifică Windows Update sau pregătește un ISO. În Windows Setup, dacă apare opțiunea, alege „Nu am o cheie de produs”, apoi ediția dorită. Activează ulterior din Setări.|For a different version, check Windows Update or prepare an ISO. If Windows Setup offers “I don’t have a product key”, select it and choose your edition. Activate later in Settings.
+Unele imagini sau chei din firmware selectează automat ediția. O instalare curată poate șterge datele și aplicațiile. Fă o copie de siguranță înainte.|Some images or firmware keys determine the edition automatically. A clean install can erase files and apps. Back up your data first.
+ISO Microsoft|Microsoft ISO
+Windows nu raportează nicio ediție țintă.|Windows did not report any target editions.
+Lista edițiilor nu este disponibilă. Consultă documentația Microsoft.|Edition list unavailable. Check Microsoft's documentation.
+Verificare finalizată. Starea necunoscută nu înseamnă că produsul nu este activat.|Check complete. Unknown status does not mean the product is unlicensed.
+Se verifică licențele…|Checking licenses…
+Verificarea nu este disponibilă.|License check unavailable.
+Toate categoriile|All categories
 Personalizează|Customize
 ~Personalizează|Customize
 ~EXEMPLU OFFLINE|OFFLINE DEMO

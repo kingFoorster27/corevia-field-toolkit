@@ -1,0 +1,96 @@
+<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <StackPanel.Resources>
+  <Style TargetType="TextBlock" x:Key="Hint"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="#BED6E7"/><Setter Property="FontSize" Value="13"/><Setter Property="Margin" Value="0,3,0,9"/></Style>
+  <Style TargetType="TextBlock" x:Key="Title" BasedOn="{StaticResource Hint}"><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="21"/></Style>
+  <Style TargetType="TextBlock" x:Key="Label" BasedOn="{StaticResource Hint}"><Setter Property="Foreground" Value="#57E4CB"/><Setter Property="FontFamily" Value="Consolas"/><Setter Property="FontSize" Value="13"/></Style>
+  <Style TargetType="Border" x:Key="Box"><Setter Property="Margin" Value="0,0,0,12"/><Setter Property="CornerRadius" Value="9"/><Setter Property="BorderBrush" Value="#234A64"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="18,13"/><Setter Property="Background" Value="#0D2135"/></Style>
+ </StackPanel.Resources>
+ <TabItem Header="WinUtil" Name="WinPage">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <StackPanel Margin="4,12,5,4">
+    <Border Style="{StaticResource Box}" Background="#0A283F"><StackPanel>
+     <TextBlock Style="{StaticResource Label}" Text="WINDOWS   /   WINUTIL     26.12.13"/>
+     <TextBlock Style="{StaticResource Title}" Text="Administrare Windows"/>
+     <TextBlock Style="{StaticResource Hint}" Text="Chris Titus Tech  ·  CT Tech Group LLC  ·  MIT"/>
+     <WrapPanel Name="Sections"/>
+     <TextBlock Name="SectionInfo" Style="{StaticResource Hint}"/>
+     <WrapPanel>
+      <Button Name="Launch" Content="Deschide WinUtil" Background="#08716D" Foreground="White" BorderBrush="#2AAAA0"/>
+      <Button Name="WinCredits" Content="Autori și licențe" Background="#183E57" Foreground="White" BorderBrush="#356887"/>
+     </WrapPanel>
+     <TextBlock Name="WinStatus" Style="{StaticResource Hint}" Margin="0,0,0,1" Foreground="#72E4D2" Text="WinUtil rulează separat, ca administrator. Verifică selecția înainte de instalare."/>
+    </StackPanel></Border>
+    <Border Name="AppPanel" Style="{StaticResource Box}">
+     <StackPanel>
+      <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource Label}" Name="Count"/><TextBlock Style="{StaticResource Label}" Text="CATALOG   /   WINUTIL"/></DockPanel>
+      <WrapPanel>
+       <StackPanel><TextBlock Foreground="#A1C7DD" Margin="0,0,0,4" Text="Caută în catalog"/><TextBox Name="Query" Width="219" ToolTip="Caută după nume sau descriere" Background="#071728" Foreground="White" BorderBrush="#386987" CaretBrush="#56F5C9" Margin="0,0,10,7" Height="36"/></StackPanel>
+       <ComboBox Name="Group" Width="180" Height="36" Margin="0,20,10,7"/>
+       <CheckBox Name="OnlySelected" Content="Doar selecția" VerticalAlignment="Center" Margin="0,20,12,7" Foreground="White"/>
+       <Button Name="Clear" Margin="0,19,0,7" Content="Golește selecția" Background="#163851" Foreground="White" BorderBrush="#345E7B"/>
+      </WrapPanel>
+      <TextBlock Name="Picked" Style="{StaticResource Hint}" Text="Bifează opțiunile, apoi deschide WinUtil pentru a le revizui."/>
+      <WrapPanel Name="Catalog"/>
+      <WrapPanel><Button Name="Prev" Content="‹" Width="58" Background="#173B58" Foreground="White"/><TextBlock Name="PageNumber" Style="{StaticResource Hint}" Margin="5,11,15,0"/><Button Name="Next" Content="›" Width="58" Foreground="White" Background="#173B58"/></WrapPanel>
+     </StackPanel>
+    </Border>
+    <Border Name="Details" Style="{StaticResource Box}" Visibility="Collapsed"><StackPanel><TextBlock Name="DetailTitle" Style="{StaticResource Title}"/><TextBlock Name="DetailBody" Style="{StaticResource Hint}"/><WrapPanel Name="Links"/></StackPanel></Border>
+   </StackPanel>
+  </ScrollViewer>
+ </TabItem>
+ <TabItem Header="Licențiere" Name="LicensePage"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <StackPanel Margin="4,12,5,4">
+   <Border Style="{StaticResource Box}" Background="#0A283F"><StackPanel>
+     <TextBlock Style="{StaticResource Label}" Text="WINDOWS   /   OFFICE   /   MICROSOFT 365"/>
+     <TextBlock Style="{StaticResource Title}" Text="Licențe și ediții"/>
+     <TextBlock Style="{StaticResource Hint}" Text="Verificarea este locală. Cheile și adresele de e-mail nu se afișează și nu se salvează."/>
+     <WrapPanel>
+      <Button Name="ReadLicense" Content="Verifică licențele" Background="#08716D" Foreground="White" BorderBrush="#2AAAA0"/>
+      <Button Name="Activation" Content="Activare Windows" Background="#173B58" Foreground="White"/>
+      <Button Name="Office" Content="Activare Office" Background="#173B58" Foreground="White"/>
+      <Button Name="Trouble" Content="Erori de activare" Background="#173B58" Foreground="White"/>
+     </WrapPanel>
+     <TextBlock Style="{StaticResource Hint}" Name="ScanState" Text="Verificarea nu modifică starea activării."/>
+     <TextBlock Style="{StaticResource Label}" Name="SystemLine"/>
+     <TextBlock Style="{StaticResource Hint}" Name="WinLine"/>
+     <TextBlock Style="{StaticResource Hint}" Name="OfficeLine"/>
+   </StackPanel></Border>
+   <Border Style="{StaticResource Box}"><StackPanel>
+     <TextBlock Style="{StaticResource Label}" Text="01   /   WINDOWS"/>
+     <TextBlock Style="{StaticResource Title}" Text="Schimbă ediția"/>
+     <TextBlock Style="{StaticResource Hint}" Text="De exemplu, Home → Pro. Windows poate solicita o cheie pentru ediția țintă înainte de upgrade. Introdu cheia numai în setările Microsoft."/>
+     <TextBlock Name="Targets" Style="{StaticResource Hint}" Foreground="#77E3CE" Text="Verifică licențele în FULL pentru a vedea edițiile raportate de Windows."/>
+     <WrapPanel><Button Name="Change" Content="Schimbă cheia de produs" Background="#173B58" Foreground="White"/><Button Name="Paths" Content="Ediții compatibile" Background="#173B58" Foreground="White"/></WrapPanel>
+   </StackPanel></Border>
+   <Border Style="{StaticResource Box}"><StackPanel>
+     <TextBlock Style="{StaticResource Label}" Text="02   /   WINDOWS SETUP"/>
+     <TextBlock Style="{StaticResource Title}" Text="Instalează acum, activează ulterior"/>
+     <TextBlock Style="{StaticResource Hint}" Text="Pentru o altă versiune, verifică Windows Update sau pregătește un ISO. În Windows Setup, dacă apare opțiunea, alege „Nu am o cheie de produs”, apoi ediția dorită. Activează ulterior din Setări."/>
+     <TextBlock Style="{StaticResource Hint}" Foreground="#FFCE73" Text="Unele imagini sau chei din firmware selectează automat ediția. O instalare curată poate șterge datele și aplicațiile. Fă o copie de siguranță înainte."/>
+     <WrapPanel><Button Name="Update" Content="Windows Update" Background="#173B58" Foreground="White"/><Button Name="Iso" Content="Win11ISO" Background="#173B58" Foreground="White"/><Button Name="Media" Content="ISO Microsoft" Background="#173B58" Foreground="White"/></WrapPanel>
+   </StackPanel></Border>
+   <Border Style="{StaticResource Box}"><StackPanel>
+    <TextBlock Style="{StaticResource Label}" Text="03   /   ISO   ·   FULL"/>
+     <TextBlock Style="{StaticResource Title}" Text="Alege ediția din ISO"/>
+     <TextBlock Style="{StaticResource Hint}" Text="Montează în Explorer un ISO oficial și verificat. Selectează o ediție pentru instalarea interactivă. Nu este necesară activarea curentă."/>
+     <WrapPanel>
+      <Button Name="ScanMedia" Content="Citește imaginile" Background="#173B58" Foreground="White"/>
+      <ComboBox Name="Images" DisplayMemberPath="Label" Width="305" Height="38" Margin="0,2,12,9"/>
+      <Button Name="StartSetup" Content="Deschide Windows Setup" IsEnabled="False" Background="#08716D" Foreground="White"/>
+     </WrapPanel>
+     <TextBlock Style="{StaticResource Hint}" Name="MediaState" Text="Windows Setup verifică compatibilitatea și poate cere o cheie."/>
+   </StackPanel></Border>
+  </StackPanel>
+ </ScrollViewer></TabItem>
+ <TabItem Header="Autori și licențe" Name="CreditsPage"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="4,12,5,4">
+  <Border Style="{StaticResource Box}"><StackPanel>
+   <TextBlock Style="{StaticResource Label}" Text="COREVIA   /   PC TOOLKIT   6.0"/>
+   <TextBlock Style="{StaticResource Title}" Text="Autori și licențe"/>
+   <TextBlock Style="{StaticResource Hint}" Text="WinUtil 26.12.13  ·  Chris Titus Tech &amp; contributors"/>
+   <TextBlock Style="{StaticResource Hint}" Text="UI: MyDrift-user, Marterich    /    Runspaces: DeveloperDurp, Marterich"/>
+   <TextBlock Style="{StaticResource Hint}" Text="Corevia Tech Solutions  ·  Windows integration, catalog, licensing diagnostics &amp; Corevia Dark"/>
+   <WrapPanel><Button Name="Repo" Content="GitHub  /  WinUtil" Background="#173B58" Foreground="White"/><Button Name="Docs" Content="WinUtil Docs" Background="#173B58" Foreground="White"/><Button Name="Corevia" Content="Corevia" Background="#173B58" Foreground="White"/></WrapPanel>
+  </StackPanel></Border>
+  <Border Style="{StaticResource Box}"><TextBlock Name="Mit" Style="{StaticResource Hint}" LineHeight="21"/></Border>
+ </StackPanel></ScrollViewer></TabItem>
+</StackPanel>

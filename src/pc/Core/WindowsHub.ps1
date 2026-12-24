@@ -1,0 +1,401 @@
+﻿function HubControl([string]$Name){$script:WinHub.View.FindName($Name)}
+function Test-HubEnglish {[Corevia.FieldLanguage]::Translate('Rezumat') -ne 'Rezumat'}
+function Update-HubCatalog {
+    $hub=$script:WinHub
+    $query=(HubControl Query).Text.Trim()
+    $group=(HubControl Group).SelectedItem
+    $picked=$hub.Picked
+    $all=(HubControl Group).SelectedIndex -lt 1
+    $only=(HubControl OnlySelected).IsChecked
+    $items=@($hub.Apps|Where-Object{
+        ($all -or $_.group -eq $group) -and (!$only -or $picked.Contains($_.id)) -and
+        ("$($_.title) $($_.description)".IndexOf($query,[StringComparison]::OrdinalIgnoreCase) -ge 0)
+    })
+    $pages=[Math]::Max(1,[int][Math]::Ceiling($items.Count/36))
+    $hub.Page=[Math]::Min([Math]::Max(1,$hub.Page),$pages)
+    (HubControl Count).Text="$($items.Count) / $($hub.Apps.Count)"
+    (HubControl PageNumber).Text="$($hub.Page) / $pages"
+    (HubControl Prev).IsEnabled=$hub.Page -gt 1
+    (HubControl Next).IsEnabled=$hub.Page -lt $pages
+    (HubControl Clear).IsEnabled=$picked.Count -gt 0
+    (HubControl Picked).Text=if($picked.Count){
+        $names=@($hub.Apps|Where-Object {$picked.Contains($_.id)}|ForEach-Object {$_.title})
+        "$($picked.Count)   /   "+(($names|Select-Object -First 7) -join '   ·   ')+$(if($names.Count -gt 7){'   …'})
+    }elseif(!$items.Count){'Nu există rezultate.'}else{'Bifează opțiunile, apoi deschide WinUtil pentru a le revizui.'}
+    $list=HubControl Catalog
+    $list.Children.Clear()
+    foreach($app in $items|Select-Object -Skip (($hub.Page-1)*36) -First 36){
+        $card=[Windows.Controls.Border]::new()
+        $card.Width=244;$card.Margin='0,0,9,9';$card.Padding='6,6';$card.CornerRadius=7
+        $card.BorderThickness=1
+        $selected=$picked.Contains($app.id)
+        $card.Background=Brush $(if($selected){'#0B474B'}else{'#132F48'})
+        $card.BorderBrush=Brush $(if($selected){'#2EB99E'}else{'#244963'})
+        $box=[Windows.Controls.CheckBox]::new()
+        $box.Foreground='White';$box.Uid=$app.id;$box.IsChecked=$selected
+        $box.ToolTip="$($app.title)  /  $($app.group)  ·  $($app.description)"
+        $caption=[Windows.Controls.TextBlock]::new()
+        $caption.Text=$app.title;$caption.TextWrapping='Wrap';$caption.MaxWidth=180;$caption.TextTrimming='CharacterEllipsis';$caption.Foreground='White'
+        $box.Content=$caption
+        $box.Add_Click({
+            param($sender,$eventArgs)
+            if($sender.IsChecked){[void]$script:WinHub.Picked.Add($sender.Uid)}else{[void]$script:WinHub.Picked.Remove($sender.Uid)}
+            Update-HubCatalog
+        })
+        $card.Child=$box
+        [void]$list.Children.Add($card)
+    }
+}
+function Set-HubSection([int]$Number){
+    $hub=$script:WinHub
+    $hub.Section=$Number
+    $hub.Apps=@($hub.Entries | Where-Object section -eq $Number)
+    if(!$hub.Sets.ContainsKey($Number)){$hub.Sets[$Number]=[Collections.Generic.HashSet[string]]::new()}
+    $hub.Picked=$hub.Sets[$Number]
+    $hub.Page=1
+    $hub.Switching=$true
+    $group=HubControl Group
+    $group.Items.Clear()
+    [void]$group.Items.Add('Toate categoriile')
+    foreach($name in $hub.Apps.group|Where-Object {$_}|Sort-Object -Unique){[void]$group.Items.Add($name)}
+    $group.SelectedIndex=0
+    (HubControl Query).Text=''
+    (HubControl OnlySelected).IsChecked=$false
+    $hub.Switching=$false
+    Update-HubCatalog
+    foreach($button in (HubControl Sections).Children){
+        $button.Background=Brush $(if([int]$button.Uid -eq $Number){'#087FCA'}else{'#173B58'})
+        $button.BorderBrush=Brush $(if([int]$button.Uid -eq $Number){'#54DBFF'}else{'#345D79'})
+    }
+    $entry=$hub.Sections[$Number-1]
+    (HubControl SectionInfo).Text=$entry[1]
+    (HubControl AppPanel).Visibility=if($hub.Apps.Count){'Visible'}else{'Collapsed'}
+    (HubControl Details).Visibility=if($Number -eq 1){'Collapsed'}else{'Visible'}
+    (HubControl DetailTitle).Text=$entry[0]
+    (HubControl DetailBody).Text=$entry[2]
+    (HubControl Launch).Content="WinUtil    /    $($entry[0])    →"
+}
+function Get-HubArguments($Hub,[bool]$Offline,[bool]$Ro){
+    if($Hub.Section -notin 1..6){throw 'Invalid section'}
+    if($Offline -and $Hub.Section -eq 1){throw 'Mod offline. Dezactivează modul offline pentru instalări.'}
+    $line='-NoLogo -NoProfile -STA -File "'+$Hub.Workspace+'" -Section '+$Hub.Section
+    if($Offline){$line+=' -Offline'}
+    if($Ro){$line+=' -Romanian'}
+    if($Hub.Section -in 1,2,3,6 -and $Hub.Picked.Count){
+        $ids=($Hub.Picked|Sort-Object) -join ','
+        if($ids -notmatch '^[a-zA-Z0-9._,-]{1,4096}$'){throw 'Invalid selection'}
+        $line+=' -Selection "'+$ids+'"'
+    }
+    $line
+}
+function Start-HubWorkspace {
+    $hub=$script:WinHub
+    if($SmokeTest -or $SafeMode -or $hub.Process -or $script:Worker){
+        (HubControl WinStatus).Text='Pornirea este blocată în modul sigur sau în timpul unei operații.'
+        return
+    }
+    try{
+        $ro=!(Test-HubEnglish)
+        $line=Get-HubArguments $hub $script:OfflineMode $ro
+        $ps=Join-Path $PSHOME 'pwsh.exe'
+        if(!(Test-Path $ps)){$ps=Join-Path $PSHOME 'powershell.exe'}
+        if(!$hub.Valid -or !(Test-HubFiles $hub)){throw 'Fișiere WinUtil lipsă sau modificate. Extrage din nou pachetul complet.'}
+        $prompt=if($ro){'WinUtil poate modifica Windows ca administrator. Unele comutatoare au efect imediat. Deschizi spațiul de lucru?'}else{'WinUtil can change Windows as administrator. Some switches take effect immediately. Open the workspace?'}
+        if([Windows.MessageBox]::Show($script:Window,$prompt,'Corevia  /  WinUtil','YesNo','Warning','No') -ne 'Yes'){return}
+        $launch=@{FilePath=$ps;ArgumentList=$line;WorkingDirectory=(Split-Path $hub.Workspace);PassThru=$true;WindowStyle='Hidden';ErrorAction='Stop'}
+        if(!$script:IsAdministrator){$launch.Verb='RunAs'}
+        $hub.Process=Start-Process @launch
+        (HubControl Launch).IsEnabled=$false
+        (HubControl WinStatus).Text='WinUtil este deschis. Închide-l pentru a reveni.'
+        $hub.Poll.Start()
+    }catch{(HubControl WinStatus).Text=[string]$_.Exception.Message}
+}
+function Test-HubFiles($Hub){
+    $manifest=Join-Path $script:ToolRoot 'manifest.sha256'
+    if(!(Test-Path $manifest)){return $false}
+    $rows=Get-Content -LiteralPath $manifest
+    foreach($file in 'Workspace.ps1','Apps.json','LICENSE.txt'){
+        $rel="WinUtil\$file"
+        $match=@($rows|Where-Object {$_.Length -gt 66 -and $_.Substring(66).Replace('/','\') -eq $rel})
+        if($match.Count -ne 1 -or !(Test-Path -LiteralPath "$script:ToolRoot\$rel") -or (Get-FileHash -LiteralPath "$script:ToolRoot\$rel").Hash -ne $match[0].Substring(0,64)){return $false}
+    }
+    $true
+}
+function Set-HubResults($Info){
+    $en=Test-HubEnglish
+    (HubControl SystemLine).Text=$Info.System
+    foreach($name in 'Windows','Office'){
+        $rows=@(foreach($row in $Info.$name){
+            $status=$row.Status
+            if(!$en){
+                $status=switch($status){
+                    'Licensed'{'Activat'} 'Unlicensed'{'Neactivat'} 'Unknown'{'Stare necunoscută'} 'Notification'{'Notificare'}
+                    'Initial grace'{'Perioadă de grație'} 'Extended grace'{'Grație extinsă'} 'Validation grace'{'Validare în curs'} default{$status}
+                }
+            }
+            "$($row.Product)   /   $status   /   $($row.Channel)   $($row.Code)".Trim()
+        })
+        $field=if($name -eq 'Windows'){'WinLine'}else{'OfficeLine'}
+        (HubControl $field).Text=if($rows.Count){$rows -join [Environment]::NewLine}elseif($en){"$name   /   No readable status. Check activation in Settings or Office → File → Account."}else{"$name   /   Stare indisponibilă. Verifică în Setări sau în Office → Fișier → Cont."}
+    }
+    (HubControl Targets).Text=switch($Info.Inventory){
+        'Ready'{"$($Info.Edition)    →    "+($Info.Targets -join '   /   ')}
+        'Admin'{'Verifică licențele în FULL pentru a vedea edițiile raportate de Windows.'}
+        'None'{'Windows nu raportează nicio ediție țintă.'}
+        default{'Lista edițiilor nu este disponibilă. Consultă documentația Microsoft.'}
+    }
+    (HubControl ScanState).Text='Verificare finalizată. Starea necunoscută nu înseamnă că produsul nu este activat.'
+}
+function Start-HubLicenseCheck {
+    $hub=$script:WinHub
+    if($hub.Reader -or $SmokeTest){return}
+    try{
+        $hub.Reader=[PowerShell]::Create()
+        [void]$hub.Reader.AddScript('param($Path) . $Path; Get-CoreviaLicenseInfo').AddArgument((Join-Path $script:CoreRoot 'Licensing.ps1'))
+        $hub.Handle=$hub.Reader.BeginInvoke()
+        $hub.Started=[datetime]::UtcNow
+        (HubControl ReadLicense).IsEnabled=$false
+        foreach($key in 'SystemLine','WinLine','OfficeLine','Targets'){(HubControl $key).Text=''}
+        (HubControl ScanState).Text='Se verifică licențele…'
+        $hub.Poll.Start()
+    }catch{
+        if($hub.Reader){$hub.Reader.Dispose();$hub.Reader=$null}
+        (HubControl ScanState).Text='Verificarea nu este disponibilă.'
+    }
+}
+function Start-HubMediaQuery([switch]$Launch){
+    $hub=$script:WinHub
+    if($SmokeTest -or $SafeMode -or $hub.MediaReader -or !$script:IsAdministrator -or $script:Edition -ne 'Full'){return}
+    if($Launch){
+        $hub.PendingImage=(HubControl Images).SelectedItem
+        if(!$hub.PendingImage){return}
+        $note=if(Test-HubEnglish){'Use a verified Microsoft ISO. A clean install may erase files and applications. Back up your PC first. Open interactive Windows Setup?'}else{'Folosește un ISO Microsoft verificat. O instalare curată poate șterge datele și aplicațiile. Fă backup înainte. Deschizi Windows Setup?'}
+        if([Windows.MessageBox]::Show($script:Window,($hub.PendingImage.Label+[Environment]::NewLine+$note),'Corevia / Windows Setup','YesNo','Warning','No') -ne 'Yes'){$hub.PendingImage=$null;return}
+    }else{
+        $hub.PendingImage=$null
+        (HubControl Images).ItemsSource=$null
+    }
+    (HubControl ScanMedia).IsEnabled=$false
+    (HubControl StartSetup).IsEnabled=$false
+    (HubControl Images).IsEnabled=$false
+    (HubControl MediaState).Text='Se verifică imaginea…'
+    try{
+        $hub.MediaReader=[PowerShell]::Create()
+        [void]$hub.MediaReader.AddScript('param($Path,$Choice) . $Path; $images=@(Get-CoreviaMedia); if($Choice){Get-CoreviaSetupPlan $Choice $images}else{$images}').AddArgument((Join-Path $script:CoreRoot 'Licensing.ps1')).AddArgument($hub.PendingImage)
+        $hub.MediaHandle=$hub.MediaReader.BeginInvoke()
+        $hub.MediaStarted=[datetime]::UtcNow
+        $hub.Poll.Start()
+    }catch{Reset-HubMedia}
+}
+function Reset-HubMedia {
+    $hub=$script:WinHub
+    if($hub.MediaReader){$hub.MediaReader.Dispose();$hub.MediaReader=$null}
+    (HubControl ScanMedia).IsEnabled=$true
+    (HubControl Images).IsEnabled=$true
+    (HubControl Images).ItemsSource=$null
+    (HubControl StartSetup).IsEnabled=$false
+    (HubControl MediaState).Text='Nu s-a găsit nicio imagine compatibilă. Verifică ISO-ul și semnătura Windows Setup.'
+}
+function Complete-HubMedia {
+    $hub=$script:WinHub
+    if(!$hub.MediaReader){return}
+    if(!$hub.MediaHandle.IsCompleted){
+        if(([datetime]::UtcNow-$hub.MediaStarted).TotalSeconds -gt 60 -and $hub.MediaReader.InvocationStateInfo.State -eq 'Running'){$null=$hub.MediaReader.BeginStop($null,$null)}
+        return
+    }
+    try{
+        $data=@($hub.MediaReader.EndInvoke($hub.MediaHandle))
+        $target=$hub.PendingImage
+        Reset-HubMedia
+        if($target){
+            if($data.Count -ne 1 -or $data[0].FilePath -ne $target.Setup -or $data[0].ArgumentList -ne "/ImageIndex $($target.Index)"){return}
+            Start-Process -FilePath $data[0].FilePath -ArgumentList $data[0].ArgumentList -WorkingDirectory (Split-Path $target.Setup) -ErrorAction Stop
+            (HubControl MediaState).Text='Continuă în Windows Setup.'
+        }elseif($data.Count){
+            (HubControl Images).ItemsSource=$data
+            (HubControl MediaState).Text='Alege ediția. Nu se pornește nimic automat.'
+        }
+    }catch{Reset-HubMedia}
+}
+function Invoke-HubTick {
+    Complete-HubMedia
+    $hub=$script:WinHub
+    if($hub.Process -and $hub.Process.HasExited){
+        (HubControl WinStatus).Text=if($hub.Process.ExitCode -eq 0){'WinUtil a fost închis.'}else{'WinUtil s-a oprit. Verifică politica PowerShell și jurnalul WinUtil.'}
+        $hub.Process.Dispose();$hub.Process=$null
+        (HubControl Launch).IsEnabled=$true
+    }
+    if($hub.Reader -and $hub.Handle.IsCompleted){
+        try{
+            $info=@($hub.Reader.EndInvoke($hub.Handle))
+            if(!$info.Count -or !$info[-1].System){throw 'No result'}
+            Set-HubResults $info[-1]
+        }catch{(HubControl ScanState).Text='Verificarea nu este disponibilă.'}
+        finally{
+            $hub.Reader.Dispose();$hub.Reader=$null
+            (HubControl ReadLicense).IsEnabled=$true
+        }
+    }elseif($hub.Reader -and ([datetime]::UtcNow-$hub.Started).TotalSeconds -gt 40 -and $hub.Reader.InvocationStateInfo.State -eq 'Running'){
+        $null=$hub.Reader.BeginStop($null,$null)
+        (HubControl ScanState).Text='Verificarea nu este disponibilă.'
+    }
+    if(!$hub.MediaReader -and !$hub.Reader -and !$hub.Process){$hub.Poll.Stop()}
+}
+function Test-HubLayout {
+    $hub=$script:WinHub
+    if(!$hub.Valid -or $hub.Apps.Count -ne 237 -or $hub.Entries.Count -ne 318 -or !(HubControl Mit).Text.Contains('CT Tech Group LLC')){throw 'Missing WinUtil assets'}
+    $click=[Windows.Controls.Button]::ClickEvent
+    (HubControl Query).Text='7-Zip'
+    $entry=@((HubControl Catalog).Children|Where-Object {$_.Child.Uid -eq '7zip'})[0].Child
+    if(!$entry){throw 'Search result missing'}
+    $entry.IsChecked=$true
+    $entry.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    (HubControl Query).Text=''
+    (HubControl Group).SelectedIndex=1
+    if(!$hub.Picked.Contains('7zip')){throw 'Selection lost'}
+    (HubControl Group).SelectedIndex=0
+    if((Get-HubArguments $hub $false $false) -notmatch ' -Selection "7zip"'){throw 'Selection handoff failed'}
+    $blocked=$false
+    try{$null=Get-HubArguments $hub $true $false}catch{$blocked=$true}
+    if(!$blocked){throw 'Offline installation allowed'}
+    foreach($btn in (HubControl Sections).Children){
+        $btn.RaiseEvent([Windows.RoutedEventArgs]::new($click))
+        if($hub.Section -ne 1 -and $hub.Apps.Count){
+            $sample=$hub.Apps[0].id
+            [void]$hub.Picked.Add($sample)
+            if(!(Get-HubArguments $hub $true $true).Contains($sample)){throw 'Missing selection'}
+            $hub.Picked.Clear()
+        }
+        if($hub.Section -ne $btn.Uid){throw 'Incorrect workspace'}
+        if($hub.Section -ne 1 -and (Get-HubArguments $hub $true $true) -match 'Selection'){throw 'Selection leaked'}
+    }
+    (HubControl Iso).RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if($hub.Section -ne 5 -or (C 'MainTabs').SelectedItem.Header -ne 'WinUtil'){throw 'ISO navigation'}
+    (HubControl WinCredits).RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if((C 'MainTabs').SelectedItem.Header -ne 'Autori și licențe'){throw 'Credits navigation'}
+    Set-HubSection 1
+    (HubControl Clear).RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if($hub.Picked.Count){throw 'Clear failed'}
+    (C 'MainTabs').SelectedIndex=0
+    'HUB_OK routes=6 apps=237 search selection offline licensing credits'
+}
+function Save-HubDemo($Root,$Directory) {
+    $hub=$script:WinHub
+    $tabs=C 'MainTabs'
+    $Root.Width=1680;$Root.Height=1240
+    try{
+        foreach($id in '7zip','firefox','vlc'){[void]$hub.Picked.Add($id)}
+        Update-HubCatalog
+        Set-HubResults ([pscustomobject]@{
+            System='Windows 11 Home  /  24H2  /  26100  /  x64    ·    DEMO'
+            Windows=@([pscustomobject]@{Product='Windows 11 Home';Status='Licensed';Channel='RETAIL';Code=''})
+            Office=@([pscustomobject]@{Product='Microsoft 365 Apps';Status='Licensed';Channel='Click-to-Run';Code=''})
+            Edition='Core';Targets=@('Professional','Education');Inventory='Ready'
+        })
+        foreach($name in 'pc-toolkit','winutil','licensing','credits'){
+            $key=@{'pc-toolkit'='Rezumat';winutil='WinUtil';licensing='Licențiere';credits='Autori și licențe'}[$name]
+            $tabs.SelectedItem=$tabs.Items|Where-Object Header -eq $key|Select-Object -First 1
+            Set-PCMNavigationSelection $key
+            $Root.UpdateLayout()
+            [Corevia.FieldLanguage]::Refresh()
+            $Root.UpdateLayout()
+            $Root.Measure([Windows.Size]::new(1680,1240))
+            $Root.Arrange([Windows.Rect]::new(0,0,1680,1240))
+            if((C 'NavScrollViewer').ScrollableHeight -gt 1){throw 'Menu cropped'}
+            $img=[Windows.Media.Imaging.RenderTargetBitmap]::new(1680,1240,96,96,[Windows.Media.PixelFormats]::Pbgra32)
+            $img.Render($Root)
+            $encoder=[Windows.Media.Imaging.PngBitmapEncoder]::new()
+            $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($img))
+            $s=[IO.File]::Create((Join-Path $Directory "$name-en-6.0.0.png"))
+            try{$encoder.Save($s)}finally{$s.Dispose()}
+        }
+    }finally{
+        $Root.Width=[double]::NaN;$Root.Height=[double]::NaN
+        $tabs.SelectedIndex=0
+        $Root.UpdateLayout()
+        $hub.Picked.Clear()
+        Update-HubCatalog
+    }
+}
+function Initialize-PCMWindowsHub {
+    $view=[Windows.Markup.XamlReader]::Parse([IO.File]::ReadAllText((Join-Path $script:CoreRoot 'WindowsHub.xaml')))
+    $script:WinHub=$hub=@{View=$view;Section=1;Page=1;Sets=@{};Entries=@();Apps=@()
+        Workspace=Join-Path $script:ToolRoot 'WinUtil\Workspace.ps1'
+        Poll=[Windows.Threading.DispatcherTimer]::new()
+        Sections=@(
+            @('Install','Caută în catalog sau selectează aplicații pentru instalare.',''),
+            @('Tweaks','Personalizează Windows și aplică profiluri.','Verifică opțiunile înainte de aplicare. Comutatoarele pot avea efect imediat. Creează un punct de restaurare.'),
+            @('Config','Funcții opționale și instrumente de reparare.','Gestionează componentele Windows, repară fișierele de sistem sau deschide panourile clasice.'),
+            @('Updates','Alege politica de actualizare.','Verifică regulile organizației. Dezactivarea actualizărilor poate opri remedierile de securitate.'),
+            @('Win11ISO','Pregătește o imagine Windows 11.','Folosește o imagine oficială Microsoft. Scrierea pe USB poate șterge toate datele de pe unitatea aleasă.'),
+            @('AppX','Aplicații integrate în Windows.','Verifică lista de pachete înainte de eliminare. Unele aplicații depind de componente comune.')
+        )
+    }
+    foreach($page in @($view.Children)){
+        $view.Children.Remove($page)
+        [void](C 'MainTabs').Items.Add($page)
+    }
+    $hub.Poll.Interval=[timespan]::FromMilliseconds(400)
+    $hub.Poll.Add_Tick({Invoke-HubTick})
+    $script:Window.Add_Closed({
+        $script:WinHub.Poll.Stop()
+        if($script:WinHub.MediaReader){$null=$script:WinHub.MediaReader.BeginStop($null,$null)}
+        if($script:WinHub.Reader){$null=$script:WinHub.Reader.BeginStop($null,$null)}
+        if($script:WinHub.Process){$script:WinHub.Process.Dispose()}
+    })
+    for($i=1;$i -le 6;$i++){
+        $b=[Windows.Controls.Button]::new()
+        $b.Uid=[string]$i;$b.Foreground='White';$b.Content=$hub.Sections[$i-1][0]
+        $b.Add_Click({param($source,$evt) Set-HubSection ([int]$source.Uid)})
+        [void](HubControl Sections).Children.Add($b)
+    }
+    try{
+        $hub.Valid=Test-HubFiles $hub
+        if($hub.Valid){
+            $hub.Entries=@([IO.File]::ReadAllText("$script:ToolRoot\WinUtil\Apps.json")|ConvertFrom-Json|Sort-Object title)
+            (HubControl Mit).Text=[IO.File]::ReadAllText("$script:ToolRoot\WinUtil\LICENSE.txt")
+        }
+    }catch{$hub.Valid=$false}
+    if(!$hub.Valid){
+        (HubControl WinStatus).Text='Fișiere WinUtil lipsă sau modificate. Extrage din nou pachetul complet.'
+        (HubControl Launch).IsEnabled=$false
+        (HubControl Mit).Text='WinUtil  /  MIT  /  Copyright (c) 2022 CT Tech Group LLC'
+    }
+    $group=HubControl Group
+    [void]$group.Items.Add('Toate categoriile')
+
+    $group.SelectedIndex=0
+    $refresh={if(!$script:WinHub.Switching){$script:WinHub.Page=1;Update-HubCatalog}}
+    $group.Add_SelectionChanged($refresh)
+    (HubControl Query).Add_TextChanged($refresh)
+    (HubControl OnlySelected).Add_Click($refresh)
+    (HubControl Clear).Add_Click({$script:WinHub.Picked.Clear();Update-HubCatalog})
+    (HubControl Next).Add_Click({$script:WinHub.Page++;Update-HubCatalog})
+    (HubControl Prev).Add_Click({$script:WinHub.Page--;Update-HubCatalog})
+    (HubControl Launch).Add_Click({Start-HubWorkspace})
+    (HubControl WinCredits).Add_Click({Invoke-PCMNavigateToTab (HubControl CreditsPage)})
+    (HubControl ReadLicense).Add_Click({Start-HubLicenseCheck})
+    (HubControl Iso).Add_Click({Set-HubSection 5;Invoke-PCMNavigateToTab (HubControl WinPage)})
+    (HubControl ScanMedia).IsEnabled=$script:IsAdministrator -and $script:Edition -eq 'Full' -and !$SafeMode
+    (HubControl ScanMedia).Add_Click({Start-HubMediaQuery})
+    (HubControl Images).Add_SelectionChanged({(HubControl StartSetup).IsEnabled=$null -ne (HubControl Images).SelectedItem})
+    (HubControl StartSetup).Add_Click({Start-HubMediaQuery -Launch})
+    $hub.Urls=@{
+        Repo='https://github.com/ChrisTitusTech/winutil/tree/26.12.13';Docs='https://winutil.christitus.com/';Corevia='https://corevia.ro/en/tools/toolkit/'
+        Activation='ms-settings:activation';Change='ms-settings:activation';Update='ms-settings:windowsupdate'
+        Office='https://support.microsoft.com/en-us/office/activate-office-5bd38f38-db92-448b-a982-ad170b1e187e'
+        Trouble='https://support.microsoft.com/en-us/windows/get-help-with-windows-activation-errors-09d8fb64-6768-4815-0c30-159fa7d89d85'
+        Paths='https://learn.microsoft.com/windows/deployment/upgrade/windows-edition-upgrades'
+        Media='https://www.microsoft.com/software-download/windows11'
+    }
+    foreach($id in $hub.Urls.Keys){
+        (HubControl $id).Add_Click({
+            param($source,$evt)
+            $url=$script:WinHub.Urls[$source.Name]
+            if($SmokeTest -or !$url){return}
+            try{Start-Process -FilePath $url -ErrorAction Stop}catch{[void][Windows.MessageBox]::Show($script:Window,[string]$_.Exception.Message,'Corevia')}
+        })
+    }
+    Set-HubSection 1
+    Update-HubCatalog
+}

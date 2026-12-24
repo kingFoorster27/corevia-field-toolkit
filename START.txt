@@ -1,14 +1,18 @@
-COREVIA FIELD TOOLKIT LITE 5.6.2 | Windows x64
+COREVIA FIELD TOOLKIT LITE 6.0.0 | Windows x64
 https://corevia.ro/en/tools/toolkit/
 
 Extract the complete ZIP to a new writable folder. Keep the files together.
 Open the folder for the tool you need and start the executable below.
 
-PC          Corevia-PC-Toolkit-5.6.2\Corevia PC Toolkit LITE.exe
+PC          Corevia-PC-Toolkit-6.0.0\Corevia PC Toolkit LITE.exe
 CCTV        Corevia-Camera-Configurator\Corevia Camera Configurator LITE.exe
 NET OPS     Corevia-NET-OPS\Corevia NET OPS.exe
 
-For a first look, open NET OPS and select Offline demo. No router needed.
+Start with PC Toolkit. Open WinUtil to prepare a selection locally.
+The separate WinUtil workspace needs administrator approval and is in English.
+No changes are applied just by selecting catalog items. Some switches inside
+WinUtil apply immediately. Back up files before changing Windows or USB media.
+Use Licensing for Windows and Office status and official activation options.
 The dashboard starts in English. Use EN / ro or Ctrl+Shift+L on the main
 window to switch to Romanian. Other tools read your choice on next launch.
 Device messages and machine-readable data retain their original format.
@@ -20,7 +24,7 @@ administrator. Do not disable security controls.
 Use only on authorized systems. Confirm the target and back up first.
 LITE is open source under GPL-3.0-only, without warranty.
 See LICENSE and NOTICE.md. Download the matching source at:
-https://github.com/kingFoorster27/corevia-field-toolkit/releases/tag/v5.6.2-lite
+https://github.com/kingFoorster27/corevia-field-toolkit/releases/tag/v6.0.0-lite
 
 Need the FULL edition? Get Technician Suite from the official Corevia site:
 https://corevia.ro/en/tools/toolkit/

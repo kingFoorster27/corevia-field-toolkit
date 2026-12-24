@@ -22,7 +22,7 @@ Add-Type -AssemblyName PresentationCore
 if($SafeMode -or [Windows.Input.Keyboard]::Modifiers -eq 'Shift'){$SafeMode=$true;$Edition='Lite';[Windows.Media.RenderOptions]::ProcessRenderMode='SoftwareOnly'}
 $script:StartupStopwatch=[Diagnostics.Stopwatch]::StartNew()
 $script:Edition=$Edition
-$script:ToolVersion='5.6.2'
+$script:ToolVersion='6.0.0'
 
 $script:RequestedStartupModule='PC'
 $env:COREVIA_COMPANY='Corevia Tech Solutions';$env:COREVIA_OPERATOR='';$env:COREVIA_EXECUTION_IDENTITY='Corevia Tech Solutions'
@@ -514,7 +514,7 @@ function Get-PCMCommandEntries {
     $items.Add([pscustomobject]@{Nume='Verifică pregătirea versiunii';Categorie='Sistem';Type='Release';Value='';Module='PC';Descriere='Integritate, launchere, semnături, portabilitate și sesiuni în teren.'})|Out-Null
     foreach($preset in @(Get-PCMInterventionPresets)){$items.Add([pscustomobject]@{Nume=$preset.Nume;Categorie='Preset';Type='Preset';Value=$preset.Id;Module=$preset.Module;Descriere=$preset.Descriere;Data=$preset})|Out-Null}
     foreach($audit in @(Get-PCMStartupAuditDefinitions)){$items.Add([pscustomobject]@{Nume=$audit.Nume;Categorie='Audit';Type='Audit';Value=$audit.Mode;Module=$audit.Module;Descriere=$audit.Descriere;Data=$audit})|Out-Null}
-    $pcPages=@('Rezumat','Intervenție','Triere rapidă','Diagnostic zilnic','Mentenanță ghidată','Constatări','Diagnostice','Diagnostic avansat','Securitate','Acțiuni','Aplicații','Benchmark','Istoric și schimbări','Ghid PC');$networkPages=@();$globalPages=@('Centru operații','Utilitare','Rapoarte')
+    $pcPages=@('Rezumat','Intervenție','Triere rapidă','Diagnostic zilnic','Mentenanță ghidată','Constatări','Diagnostice','Diagnostic avansat','Securitate','WinUtil','Licențiere','Acțiuni','Aplicații','Benchmark','Istoric și schimbări','Ghid PC','Autori și licențe');$networkPages=@();$globalPages=@('Centru operații','Utilitare','Rapoarte')
     foreach($tab in @((C 'MainTabs').Items)){$header=[string]$tab.Header;if(-not $header -or $header -eq 'Triere rapidă' -or $header -notin @($pcPages+$networkPages+$globalPages)){continue};$module=if($header -in $networkPages){'Network'}else{'PC'};$items.Add([pscustomobject]@{Nume="Deschide $header";Categorie=if($header -in $globalPages){'Global'}else{'Navigare'};Type='Navigate';Value=$header;Module=$module;Descriere=if($header -in $globalPages){'Pagină PC Toolkit.'}else{"Pagină dedicată modulului $module."}})|Out-Null}
     $items.Add([pscustomobject]@{Nume='Triere rapidă PC';Categorie='Navigare PC';Type='Navigate';Value='Triere rapidă';Module='PC';Descriere='Simptome și remedieri dedicate stației Windows.'})|Out-Null
     foreach($definition in @($script:ActionDefinitions)){$items.Add([pscustomobject]@{Nume=$definition.Title;Categorie='Acțiune';Type='Action';Value=$definition.Id;Module='PC';Descriere="$($definition.Risk) • $($definition.Description)"})|Out-Null}
@@ -965,8 +965,8 @@ function Show-PCMOperationResult {
 
 function Initialize-PCMNavigation {
     $panel=C 'NavigationPanel';$panel.Children.Clear();$script:NavigationButtons=@{}
-    $order=@('Rezumat','Intervenție','Triere rapidă','Diagnostic zilnic','Mentenanță ghidată','Constatări','Diagnostice','Diagnostic avansat','Securitate','Acțiuni','Aplicații','Benchmark','Istoric și schimbări','Ghid PC')
-    $sections=@{'Rezumat'='STAȚIE';'Constatări'='ANALIZĂ';'Acțiuni'='INTERVENȚII';'Istoric și schimbări'='REFERINȚE';'Rețea'='CONECTIVITATE';'Switch Inspector'='INFRASTRUCTURĂ'}
+    $order=@('Rezumat','Intervenție','Triere rapidă','Diagnostic zilnic','Mentenanță ghidată','Constatări','Diagnostice','Diagnostic avansat','Securitate','WinUtil','Licențiere','Acțiuni','Aplicații','Benchmark','Istoric și schimbări','Ghid PC','Autori și licențe')
+    $sections=@{'WinUtil'='WINDOWS';'Rezumat'='STAȚIE';'Constatări'='ANALIZĂ';'Acțiuni'='INTERVENȚII';'Istoric și schimbări'='REFERINȚE';'Rețea'='CONECTIVITATE';'Switch Inspector'='INFRASTRUCTURĂ'}
     $script:NavGroups=@()
     foreach($header in $order){
         $tab=(C 'MainTabs').Items|Where-Object{[string]$_.Header -eq $header}|Select-Object -First 1;if(-not $tab){continue}
@@ -1215,8 +1215,10 @@ function Refresh-PCMHardeningView {
 }
 
 
-$script:NavigationIcons=@{'Intervenție'=[char]0xE8F1;'Rezumat'=[char]0xE80F;'Triere rapidă'=[char]0xE9D9;'Diagnostic zilnic'=[char]0xE823;'Switch Inspector'=[char]0xE968;'OPS LAB'=[char]0xE943;'Mentenanță ghidată'=[char]0xE73E;'Centru operații'=[char]0xE768;'Constatări'=[char]0xE7BA;'Diagnostice'=[char]0xE9D9;'Diagnostic avansat'=[char]0xE721;'Securitate'=[char]0xEA18;'Rețea'=[char]0xE774;'Acțiuni'=[char]0xE90F;'Aplicații'=[char]0xE71D;'Utilitare'=[char]0xE821;'Benchmark'=[char]0xE9D2;'Istoric și schimbări'=[char]0xE81C;'Inventar'=[char]0xE8FD;'Integritate'=[char]0xE73E;'Rapoarte'=[char]0xE896;'Ghid PC'=[char]0xE897;'Ghid Rețea'=[char]0xE897}
+$script:NavigationIcons=@{'WinUtil'=[char]0xECAA;'Licențiere'=[char]0xE8D7;'Autori și licențe'=[char]0xE946;'Intervenție'=[char]0xE8F1;'Rezumat'=[char]0xE80F;'Triere rapidă'=[char]0xE9D9;'Diagnostic zilnic'=[char]0xE823;'Switch Inspector'=[char]0xE968;'OPS LAB'=[char]0xE943;'Mentenanță ghidată'=[char]0xE73E;'Centru operații'=[char]0xE768;'Constatări'=[char]0xE7BA;'Diagnostice'=[char]0xE9D9;'Diagnostic avansat'=[char]0xE721;'Securitate'=[char]0xEA18;'Rețea'=[char]0xE774;'Acțiuni'=[char]0xE90F;'Aplicații'=[char]0xE71D;'Utilitare'=[char]0xE821;'Benchmark'=[char]0xE9D2;'Istoric și schimbări'=[char]0xE81C;'Inventar'=[char]0xE8FD;'Integritate'=[char]0xE73E;'Rapoarte'=[char]0xE896;'Ghid PC'=[char]0xE897;'Ghid Rețea'=[char]0xE897}
 New-PCMFieldTab
+. (Join-Path $script:CoreRoot 'WindowsHub.ps1')
+Initialize-PCMWindowsHub
 $desiredDark=if($SmokeTest -or $AuditSmokeTest){$false}else{[bool]($script:Settings.RememberTheme -and $script:Settings.DarkTheme)};$desiredModule='PC'
 $script:NavigationCompact=$false;$script:DarkTheme=$false;$script:ThemeSnapshot=$null;$script:ActiveModule=$desiredModule;$script:OfflineMode=if($SmokeTest -or $AuditSmokeTest){$false}else{[bool]($script:Settings.RememberOfflineMode -and $script:Settings.OfflineMode)}
 $script:UiControls=@(Get-PCMLogicalChildren $script:Window)
@@ -2191,6 +2193,7 @@ if($LayoutSmokeTest){
     $script:Window.Opacity=0
     $script:Window.Show()
     $script:Window.UpdateLayout()
+    Test-HubLayout
     Show-BoardEditor (C 'EditBoard').Tag -Check
     Show-FieldPC -Check
     Show-PCMHealthDesk -Check
@@ -2226,6 +2229,7 @@ if($LayoutSmokeTest){
                 $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bitmap))
                 $stream=[IO.File]::Open($UiSnapshotPath,[IO.FileMode]::Create)
                 try{$encoder.Save($stream)}finally{$stream.Dispose()}
+                Save-HubDemo $root (Split-Path -Parent ([IO.Path]::GetFullPath($UiSnapshotPath)))
             }
             $results+="$($size[0])x$($size[1])"
         }

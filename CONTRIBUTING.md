@@ -12,10 +12,10 @@ Use Windows x64, PowerShell 7 x64, and the .NET Framework 4.x compiler at `%WIND
 
 A new `artifacts/<run-id>/` contains the working files, `Corevia-Field-Toolkit-LITE.zip`, and `SHA256SUMS.txt`. The build downloads one pinned [WebView2 SDK package](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4078.44) from NuGet and checks its SHA-256 before extraction. It does not install the WebView2 Runtime.
 
-For a build without a download, supply an existing copy of the exact NuGet package:
+The build also verifies the [WinUtil source archive](https://codeload.github.com/ChrisTitusTech/winutil/zip/7a08b9683b053f75883619d59b4a65645e7b6284) against the SHA-256 in `build/New-WinUtil.ps1`. For an offline build supply both files:
 
 ```powershell
-.\Build.ps1 -WebView2Package .\microsoft.web.webview2.1.0.4078.44.nupkg -Test
+.\Build.ps1 -WebView2Package .\microsoft.web.webview2.1.0.4078.44.nupkg -WinUtilSource .\winutil.zip -Test
 ```
 
 The build checks PowerShell syntax and compiles the C# launcher in each application's `Launcher` directory. With `-Test`, it unpacks the finished ZIP in a separate folder, checks each file against the app's manifest, then starts each LITE executable with `--self-test`. Expect one PASS per application. The tests exercise offline layouts and simulated inputs, not real hardware compatibility. If your organization blocks script execution, contact your administrator.
