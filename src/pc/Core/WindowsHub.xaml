@@ -26,12 +26,16 @@
       <WrapPanel>
        <StackPanel><TextBlock Foreground="#A1C7DD" Margin="0,0,0,4" Text="Caută în catalog"/><TextBox Name="Query" Width="219" ToolTip="Caută după nume sau descriere" Background="#071728" Foreground="White" BorderBrush="#386987" CaretBrush="#56F5C9" Margin="0,0,10,7" Height="36"/></StackPanel>
        <ComboBox Name="Group" Width="180" Height="36" Margin="0,20,10,7"/>
+       <ComboBox Name="OrderBy" Width="155" Height="36" Margin="0,20,10,7" SelectedIndex="0">
+        <ComboBoxItem Content="Pe categorii"/><ComboBoxItem Content="A – Z"/>
+       </ComboBox>
        <CheckBox Name="OnlySelected" Content="Doar selecția" VerticalAlignment="Center" Margin="0,20,12,7" Foreground="White"/>
        <Button Name="Clear" Margin="0,19,0,7" Content="Golește selecția" Background="#163851" Foreground="White" BorderBrush="#345E7B"/>
+       <Button Name="ResetFilters" Content="Resetează filtrele" Margin="8,19,0,7" Background="#163851" Foreground="White" BorderBrush="#345E7B"/>
       </WrapPanel>
       <TextBlock Name="Picked" Style="{StaticResource Hint}" Text="Bifează opțiunile, apoi deschide WinUtil pentru a le revizui."/>
-      <WrapPanel Name="Catalog"/>
-      <WrapPanel><Button Name="Prev" Content="‹" Width="58" Background="#173B58" Foreground="White"/><TextBlock Name="PageNumber" Style="{StaticResource Hint}" Margin="5,11,15,0"/><Button Name="Next" Content="›" Width="58" Foreground="White" Background="#173B58"/></WrapPanel>
+      <TextBlock Name="NoMatches" Style="{StaticResource Hint}" Text="Nu există rezultate. Schimbă filtrele sau resetează căutarea." Visibility="Collapsed"/>
+      <StackPanel Name="Catalog"/>
      </StackPanel>
     </Border>
     <Border Name="Details" Style="{StaticResource Box}" Visibility="Collapsed"><StackPanel><TextBlock Name="DetailTitle" Style="{StaticResource Title}"/><TextBlock Name="DetailBody" Style="{StaticResource Hint}"/><WrapPanel Name="Links"/></StackPanel></Border>

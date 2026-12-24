@@ -383,9 +383,11 @@ function Invoke-PCMAudit {
     } catch { $null = $errors.Add("Firewall: $($_.Exception.Message)") }
     $inventory['Windows Firewall'] = $firewallInfo
 
+    $canInspectWindows=[Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    if(!$canInspectWindows){Add-PCMFinding $findings 'Informare' 'Securitate' 'Verificări limitate: BitLocker și SMBv1' 'Starea acestor componente nu a fost verificată.' 'Rulează PC Toolkit FULL ca administrator pentru aceste verificări.'}
     $bitLockerInfo = @()
     try {
-        if (Get-Command Get-BitLockerVolume -ErrorAction SilentlyContinue) {
+        if ($canInspectWindows -and (Get-Command Get-BitLockerVolume -ErrorAction SilentlyContinue)) {
             $bitLockerInfo = @(Get-BitLockerVolume -ErrorAction Stop | ForEach-Object {
                 [pscustomobject][ordered]@{ Unitate = $_.MountPoint; StareVolum = $_.VolumeStatus; Protecție = $_.ProtectionStatus; Metodă = ($_.EncryptionMethod -join ', ') }
             })
@@ -395,7 +397,7 @@ function Invoke-PCMAudit {
 
     $smbInfo = @()
     try {
-        if (Get-Command Get-WindowsOptionalFeature -ErrorAction SilentlyContinue) {
+        if ($canInspectWindows -and (Get-Command Get-WindowsOptionalFeature -ErrorAction SilentlyContinue)) {
             $smb1 = Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -ErrorAction Stop
             $smbInfo = @([pscustomobject]@{ Caracteristică = 'SMB1Protocol'; Stare = $smb1.State })
             if ($smb1.State -eq 'Enabled') {
@@ -531,7 +533,7 @@ function Invoke-PCMAudit {
 
     return [pscustomobject][ordered]@{
         SchemaVersion = '3.0'
-        ToolVersion   = '5.6.2'
+        ToolVersion   = '6.0.1'
         ComputerName  = $env:COMPUTERNAME
         StartedAt     = $started
         CompletedAt   = Get-Date

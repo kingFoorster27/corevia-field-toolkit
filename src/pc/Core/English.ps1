@@ -183,7 +183,7 @@ Adresă sau port nevalid)|Address or port invalid)
 ↓  Instalează / pregătește|↓ Install / prepare
 ↓  Pregătește setul recomandat|↓ Prepare the recommended set
 ↕ COMPARĂ|↕ COMPARE
-↻ Reîncearcă operația|↻ Research the operation
+↻ Reîncearcă operația|↻ Retry operation
 ↻ Restartează Spooler|↻ Restarts Spooler
 + ADAUGĂ PAS|+ ADD STEP
 ＋ IMPORTĂ PACHET|+ IMPORT PACKAGE
@@ -511,8 +511,8 @@ Audit extins|Extended audit
 Audit Extins|Extended Audit
 Audit extins pentru mentenanță lunară, VSS/backup, stabilitate, drivere, securitate, Windows Update și aplicații.|Extended audit for monthly maintenance, VSS/backup, stability, drivers, security, Windows Update and applications.
 Audit final și comparație înainte / după|Final audit and comparison before / after
-Audit finalizat • necesită atenție|Completed audit • requires attention
-Audit finalizat • stare critică|Completed audit • critical condition
+Audit finalizat • necesită atenție|Audit complete • needs attention
+Audit finalizat • stare critică|Audit complete • critical issues
 Audit finalizat cu succes|Audit successfully completed
 Audit hardware și sănătate în curs...|Undergoing hardware and health audit...
 Audit Identity în curs...|Audit Identity in progress...
@@ -750,7 +750,7 @@ CE S-A GĂSIT EXACT|WHAT WAS FOUND EXACTLY
 CE S-A GĂSIT EXACT:|WHAT WAS FOUND EXACTLY:
 Ce vrei să verifici?|What do you want to check?
 Centralizează starea celor 39 de componente și lansează executabilele disponibile.|Centralize the state of the 39 components and launches the available executables.
-Centru operații|Center Operations
+Centru operații|Operations center
 Centru operații: modul îngust nu este activ.|Center operations: narrow mode is not active.
 Centrul de diagnostic și monitorizare rețea|Network Diagnostic and Monitoring Center
 Cerința exactă depinde de rol și domeniu|The exact requirement depends on role and field
@@ -798,7 +798,7 @@ Clasă|Class
 Clean install/rollback numai pentru driver confirmat|Clean install/rolltback only for confirmed driver
 Click: deschide numele, producătorul/modelul, inventarul complet, legăturile și riscurile|Click: open the name, manufacturer/model, full inventory, links and risks
 Clipboard indisponibil.|Clipboard unavailable.
-COD IEȘIRE|CODE OUTING
+COD IEȘIRE|EXIT CODE
 Cod ieșire: {}|Output code: {}
 Cod indisponibil|Code unavailable
 Codec neacceptat de Media 1. Folosește interfața nativă.|Codec not accepted by Media 1. Use the native interface.
@@ -1022,7 +1022,7 @@ conversie indisponibilă|Converse unchanged
 Copia locală are {} zile. Descarcă din nou înainte de scanare.|The local copy has {} days. Download again before scanning.
 Copia s-a schimbat după verificare.|The copy changed after checking.
 Copiat|Copied
-Copiază detaliile|Copy the details
+Copiază detaliile|Copy details
 Copiază executabilul oficial în {}.|Copy the official executable in {}.
 Copiază explicit pe SSD un installer, ZIP, ISO sau alt pachet autorizat, păstrând versiunea, nota de licență și SHA-256.|Explicitly copy on SSD a installer, ZIP, ISO or other authorized package, keeping the version, license note and SHA-256.
 Copiază rezumat|Copy summary
@@ -1187,7 +1187,7 @@ Deschide installerul verificat imediat după descărcare, fără să cauți manu
 Deschide instrumentele Sysinternals pentru persistență, semnături și reputația fișierelor.|Open Sysinternals tools for persistence, signatures, and file reputation.
 Deschide Integritate și apasă reverificarea locală.|Open Integrity and press local reverification.
 Deschide interfața Windows Update; instalarea și restartul rămân manuale.|Open the Windows Update interface; installation and restart remain manual.
-Deschide jurnalul|Open the journal
+Deschide jurnalul|Open log
 Deschide NET OPS pentru remedieri de rețea.|Open NET OPS for network fixes.
 Deschide OPS LAB / TOPOLOGIE. Pentru nume, roluri și echipamente suplimentare bifează discovery-ul V3 și confirmă permisiunea. Trage de fundal pentru pan, folosește zoom-ul, apasă un nod pentru detalii și trage splitterul panoului de alerte ori folosește EXTINDE/ASCUNDE.|Open OPS LAB/TOPOLOGY. For names, roles and additional equipment tick off V3 discovery and confirm permission. Pull the pan for the background, use the zoom, press a node for details and the splitter of the alert panel or use EXTEND/HIDE.
 Deschide opțiunile|Open the options
@@ -1675,7 +1675,7 @@ grafic|Graphicle
 gpupdate controlat|controlled compounds
 Grafic CPU/RAM/disc, constatări, procese și evenimente în memoria sesiunii.|CPU/RAM/Dicsic graph, findings, processes and events in session memory.
 Grafic invalid.|Disabled graph.
-Grafic monitorizare|Graph monitoring
+Grafic monitorizare|Performance chart
 Grafic, eșantioane și alerte în raport.|Graphic, samples and alerts in the report.
 Grafic, eșantioane, procese dominante și praguri susținute în raport.|Graphic, samples, dominant processes and sustained thresholds in the report.
 Grafic, rezumat și date introduse în raportul sesiunii.|Graphic, summary and data entered in the session report.
@@ -1937,7 +1937,7 @@ Istoric|History
 Istoric actualizări: {}|History updates: {}
 Istoric live nelimitat.|Unlimited live history.
 Istoric pierdut la întrerupere|History lost at the interruption
-Istoric sesiune|History session
+Istoric sesiune|Session history
 Istoric, grafice sau PoE incorecte.|History, graphs or incorrect PoE.
 Istoricul nu a revenit în panou.|Historian did not return to the panel.
 Istoricul tehnic al sesiunii cu sursă, stare și detalii.|Technical history of the source, status and detail session.
@@ -2385,7 +2385,7 @@ Operație oprită.|Operation stopped.
 Operație opțională selectată explicit de operator.|Optional operation explicitly selected by the operator.
 OPERAȚIE: {}|OPERATION: {}
 EXECUTAT DE: {}|EXECUTED BY: {}
-COD IEȘIRE: {}|CODE OUT: {}
+COD IEȘIRE: {}|EXIT CODE: {}
 Operații|Operations
 Operații de fișiere în așteptare|Pending file operations
 Operații efectuate în sesiune|Operations performed in session

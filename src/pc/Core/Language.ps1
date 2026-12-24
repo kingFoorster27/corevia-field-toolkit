@@ -256,6 +256,12 @@ Verificare finalizată. Starea necunoscută nu înseamnă că produsul nu este a
 Se verifică licențele…|Checking licenses…
 Verificarea nu este disponibilă.|License check unavailable.
 Toate categoriile|All categories
+Pe categorii|By category
+Resetează filtrele|Reset filters
+Nu există rezultate. Schimbă filtrele sau resetează căutarea.|No matches. Change your filters or reset the search.
+Verificări limitate: BitLocker și SMBv1|Limited checks: BitLocker and SMBv1
+Starea acestor componente nu a fost verificată.|These components were not checked.
+Rulează PC Toolkit FULL ca administrator pentru aceste verificări.|Run PC Toolkit FULL as administrator to check these components.
 Personalizează|Customize
 ~Personalizează|Customize
 ~EXEMPLU OFFLINE|OFFLINE DEMO

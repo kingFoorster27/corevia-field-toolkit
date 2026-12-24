@@ -276,7 +276,7 @@ function Get-PCMSecurityBaseline {
     } catch { }
 
     try {
-        if(Get-Command Get-BitLockerVolume -ErrorAction SilentlyContinue){$bitlocker=Get-BitLockerVolume -MountPoint $env:SystemDrive -ErrorAction Stop;$rows += [pscustomobject]@{Control='BitLocker volum sistem';Stare="$($bitlocker.VolumeStatus); protecție $($bitlocker.ProtectionStatus)";Valoare=$bitlocker.ProtectionStatus;Observație=$bitlocker.EncryptionMethod}}
+        if(([Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator) -and (Get-Command Get-BitLockerVolume -ErrorAction SilentlyContinue)){$bitlocker=Get-BitLockerVolume -MountPoint $env:SystemDrive -ErrorAction Stop;$rows += [pscustomobject]@{Control='BitLocker volum sistem';Stare="$($bitlocker.VolumeStatus); protecție $($bitlocker.ProtectionStatus)";Valoare=$bitlocker.ProtectionStatus;Observație=$bitlocker.EncryptionMethod}}
     } catch { }
 
     try {
@@ -448,7 +448,7 @@ function Invoke-PCMExtendedAudit {
 
     if ($null -eq $Metadata) { $Metadata = [pscustomobject]@{} }
     $profileInfo = Get-PCMDetectedProfile -Report $Report -RequestedProfile $Profile
-    $Report.ToolVersion = '5.6.2'
+    $Report.ToolVersion = '6.0.1'
     $Report | Add-Member -NotePropertyName Profile -NotePropertyValue $profileInfo.Effective -Force
     $Report | Add-Member -NotePropertyName DetectedRoles -NotePropertyValue @($profileInfo.DetectedRoles) -Force
     $Report | Add-Member -NotePropertyName Intervention -NotePropertyValue $Metadata -Force

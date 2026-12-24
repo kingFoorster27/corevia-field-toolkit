@@ -142,6 +142,11 @@ $null=[Management.Automation.Language.Parser]::ParseInput($code,[ref]$null,[ref]
 if($issues.Count){throw $issues[0]}
 if($code -match '(?i)-ExecutionPolicy\s+Bypass|Set-MpPreference'){throw 'Unexpected security override'}
 [IO.File]::WriteAllText("$Destination/Workspace.ps1",$code,[Text.UTF8Encoding]::new($true))
+foreach($entry in $catalog){
+    if($entry.section -ne 1){continue}
+    if(!$icons[$entry.id]){throw "Missing WinUtil icon: $($entry.id)"}
+    $entry['icon']=$icons[$entry.id]
+}
 [IO.File]::WriteAllText("$Destination/Apps.json",($catalog|ConvertTo-Json -Depth 4 -Compress),[Text.UTF8Encoding]::new($true))
 Copy-Item "$src/LICENSE" "$Destination/LICENSE.txt"
 "WinUtil 26.12.13: $($catalog.Count) selectable entries"

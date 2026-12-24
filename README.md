@@ -4,25 +4,27 @@
 
 **Windows setup and diagnostics, CCTV configuration and network monitoring for field technicians**
 
-[**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [Windows guide](docs/windows.md)
+[**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [Illustrated guide (PDF)](docs/Corevia-Field-Toolkit-LITE-Guide.pdf)
 
 [GPL-3.0-only](LICENSE) &nbsp; / &nbsp; [Build from source](#build-from-source) &nbsp; / &nbsp; [Contribute](CONTRIBUTING.md) &nbsp; / &nbsp; [Report an issue](https://github.com/kingFoorster27/corevia-field-toolkit/issues/new)
 
 </div>
 
-[![PC Toolkit LITE — workstation overview, live CPU, memory and disk charts, and the complete navigation menu](docs/images/pc-toolkit-en-6.0.0.png)](docs/images/pc-toolkit-en-6.0.0.png)
+[![PC Toolkit LITE — workstation overview, live CPU, memory and disk charts, and the complete navigation menu](docs/images/pc-toolkit-en-6.0.1.png)](docs/images/pc-toolkit-en-6.0.1.png)
 
-## PC Toolkit 6.0
+## PC Toolkit 6.0.1
 
-Setting up a new workstation? Open **WinUtil** to search 237 apps, filter by category and review your selection before Windows asks for administrator access. The six sections cover installs, tweaks, optional features, updates, Windows 11 media and AppX packages.
+**Diagnosing a PC?** Start with **Quick audit**, then open **Findings**. Version 6.0.1 fixes a crash when an audit returns just one finding. If Windows requires administrator access to check BitLocker or SMBv1, the report tells you which checks were skipped.
+
+**Setting up a workstation?** In **WinUtil**, browse 237 apps with icons, grouped by category or sorted A–Z. Choose **Selected only** to review your list. **Reset filters** keeps your choices; **Clear selection** removes them from the current section.
 
 | Select apps in WinUtil | Check Windows and Office licenses |
 | :---: | :---: |
-| [![WinUtil catalog with three apps selected](docs/images/winutil-en-6.0.0.png)](docs/images/winutil-en-6.0.0.png) | [![Windows and Office status using demo data](docs/images/licensing-en-6.0.0.png)](docs/images/licensing-en-6.0.0.png) |
+| [![WinUtil catalog with three apps selected](docs/images/winutil-en-6.0.1.png)](docs/images/winutil-en-6.0.1.png) | [![Windows and Office status using demo data](docs/images/licensing-en-6.0.1.png)](docs/images/licensing-en-6.0.1.png) |
 
 **Licensing** checks local activation status without displaying product keys. It links to Windows settings for edition changes and to official installation media. If Setup offers a keyless install, you can activate later. FULL also lets you select an edition from a mounted Windows ISO.
 
-Based on [WinUtil by Chris Titus Tech and contributors](https://github.com/ChrisTitusTech/winutil/tree/26.12.13). The adapted English-language workspace opens in a separate administrator window. [See the integration notes and differences](docs/windows.md) · [Credits and license](docs/images/credits-en-6.0.0.png)
+Based on [WinUtil by Chris Titus Tech and contributors](https://github.com/ChrisTitusTech/winutil/tree/26.12.13). The adapted English-language workspace opens in a separate administrator window. [See the integration notes and differences](docs/windows.md) · [Credits and license](docs/images/credits-en-6.0.1.png)
 
 ## Choose a tool
 
@@ -61,7 +63,7 @@ Recordings can include process names. Review them before sharing.
 
 | Folder | Application |
 | --- | --- |
-| `Corevia-PC-Toolkit-6.0.0` | `Corevia PC Toolkit LITE.exe` |
+| `Corevia-PC-Toolkit-6.0.1` | `Corevia PC Toolkit LITE.exe` |
 | `Corevia-Camera-Configurator` | `Corevia Camera Configurator LITE.exe` |
 | `Corevia-NET-OPS` | `Corevia NET OPS.exe` |
 

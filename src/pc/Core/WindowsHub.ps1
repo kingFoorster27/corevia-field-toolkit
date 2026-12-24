@@ -1,49 +1,108 @@
 ﻿function HubControl([string]$Name){$script:WinHub.View.FindName($Name)}
 function Test-HubEnglish {[Corevia.FieldLanguage]::Translate('Rezumat') -ne 'Rezumat'}
+function Get-HubIcon($App){
+    $cache=$script:WinHub.Icons
+    if(!$cache.ContainsKey($App.id)){
+        $stream=[IO.MemoryStream]::new([Convert]::FromBase64String($App.icon))
+        try{
+            $img=[Windows.Media.Imaging.BitmapImage]::new()
+            $img.BeginInit()
+            $img.CacheOption='OnLoad'
+            $img.StreamSource=$stream
+            $img.DecodePixelWidth=32
+            $img.EndInit()
+            $img.Freeze()
+            $cache[$App.id]=$img
+        }finally{$stream.Dispose()}
+    }
+    $cache[$App.id]
+}
+function Set-HubCardState($Card,[bool]$Selected){
+    $Card.Background=Brush $(if($Selected){'#0B474B'}else{'#132F48'})
+    $Card.BorderBrush=Brush $(if($Selected){'#2EB99E'}else{'#244963'})
+}
+function New-HubCard($App){
+    $card=[Windows.Controls.Border]::new()
+    $card.Width=246;$card.Margin='0,0,9,8';$card.Padding='8,7';$card.CornerRadius=7
+    $card.BorderThickness=1
+    $box=[Windows.Controls.CheckBox]::new()
+    $box.Foreground='White';$box.Uid=$App.id
+    $box.ToolTip="$($App.title)  /  $($App.group)  ·  $($App.description)"
+    [Windows.Automation.AutomationProperties]::SetName($box,$App.title)
+    $row=[Windows.Controls.DockPanel]::new()
+    if($App.section -eq 1){
+        $icon=[Windows.Controls.Image]::new()
+        $icon.Width=24;$icon.Height=24;$icon.Margin='0,0,10,0'
+        $icon.Source=Get-HubIcon $App
+        [Windows.Media.RenderOptions]::SetBitmapScalingMode($icon,'HighQuality')
+        [void]$row.Children.Add($icon)
+    }
+    $caption=[Windows.Controls.TextBlock]::new()
+    $caption.Text=$App.title;$caption.TextWrapping='Wrap';$caption.VerticalAlignment='Center'
+    $caption.Foreground='White';$caption.FontSize=13
+    [void]$row.Children.Add($caption)
+    $box.Content=$row
+    $box.Add_Click({
+        param($sender,$eventArgs)
+        $picked=$script:WinHub.Picked
+        if($sender.IsChecked){[void]$picked.Add($sender.Uid)}else{[void]$picked.Remove($sender.Uid)}
+        Set-HubCardState $sender.Parent $sender.IsChecked
+        if((HubControl OnlySelected).IsChecked){Update-HubCatalog}else{Update-HubSummary}
+    })
+    $card.Child=$box
+    $card
+}
+function Update-HubSummary {
+    $hub=$script:WinHub
+    $picked=$hub.Picked
+    (HubControl Clear).IsEnabled=$picked.Count -gt 0
+    (HubControl Picked).Text=if($picked.Count){
+        $names=@($hub.Apps|Where-Object {$picked.Contains($_.id)}|ForEach-Object {$_.title})
+        "$($picked.Count)   /   "+(($names|Select-Object -First 7) -join '   ·   ')+$(if($names.Count -gt 7){'   …'}else{''})
+    }else{'Bifează opțiunile, apoi deschide WinUtil pentru a le revizui.'}
+}
 function Update-HubCatalog {
     $hub=$script:WinHub
     $query=(HubControl Query).Text.Trim()
     $group=(HubControl Group).SelectedItem
-    $picked=$hub.Picked
     $all=(HubControl Group).SelectedIndex -lt 1
     $only=(HubControl OnlySelected).IsChecked
     $items=@($hub.Apps|Where-Object{
-        ($all -or $_.group -eq $group) -and (!$only -or $picked.Contains($_.id)) -and
+        ($all -or $_.group -eq $group) -and (!$only -or $hub.Picked.Contains($_.id)) -and
         ("$($_.title) $($_.description)".IndexOf($query,[StringComparison]::OrdinalIgnoreCase) -ge 0)
     })
-    $pages=[Math]::Max(1,[int][Math]::Ceiling($items.Count/36))
-    $hub.Page=[Math]::Min([Math]::Max(1,$hub.Page),$pages)
     (HubControl Count).Text="$($items.Count) / $($hub.Apps.Count)"
-    (HubControl PageNumber).Text="$($hub.Page) / $pages"
-    (HubControl Prev).IsEnabled=$hub.Page -gt 1
-    (HubControl Next).IsEnabled=$hub.Page -lt $pages
-    (HubControl Clear).IsEnabled=$picked.Count -gt 0
-    (HubControl Picked).Text=if($picked.Count){
-        $names=@($hub.Apps|Where-Object {$picked.Contains($_.id)}|ForEach-Object {$_.title})
-        "$($picked.Count)   /   "+(($names|Select-Object -First 7) -join '   ·   ')+$(if($names.Count -gt 7){'   …'})
-    }elseif(!$items.Count){'Nu există rezultate.'}else{'Bifează opțiunile, apoi deschide WinUtil pentru a le revizui.'}
+    (HubControl NoMatches).Visibility=if($items.Count){'Collapsed'}else{'Visible'}
+    Update-HubSummary
     $list=HubControl Catalog
+    foreach($panel in $list.Children){if($panel -is [Windows.Controls.WrapPanel]){$panel.Children.Clear()}}
     $list.Children.Clear()
-    foreach($app in $items|Select-Object -Skip (($hub.Page-1)*36) -First 36){
-        $card=[Windows.Controls.Border]::new()
-        $card.Width=244;$card.Margin='0,0,9,9';$card.Padding='6,6';$card.CornerRadius=7
-        $card.BorderThickness=1
-        $selected=$picked.Contains($app.id)
-        $card.Background=Brush $(if($selected){'#0B474B'}else{'#132F48'})
-        $card.BorderBrush=Brush $(if($selected){'#2EB99E'}else{'#244963'})
-        $box=[Windows.Controls.CheckBox]::new()
-        $box.Foreground='White';$box.Uid=$app.id;$box.IsChecked=$selected
-        $box.ToolTip="$($app.title)  /  $($app.group)  ·  $($app.description)"
-        $caption=[Windows.Controls.TextBlock]::new()
-        $caption.Text=$app.title;$caption.TextWrapping='Wrap';$caption.MaxWidth=180;$caption.TextTrimming='CharacterEllipsis';$caption.Foreground='White'
-        $box.Content=$caption
-        $box.Add_Click({
-            param($sender,$eventArgs)
-            if($sender.IsChecked){[void]$script:WinHub.Picked.Add($sender.Uid)}else{[void]$script:WinHub.Picked.Remove($sender.Uid)}
-            Update-HubCatalog
-        })
-        $card.Child=$box
-        [void]$list.Children.Add($card)
+    $grouped=(HubControl OrderBy).SelectedIndex -eq 0
+    if($grouped){$items=@($items|Sort-Object group,title)}
+    $prev=$null
+    $panel=$null
+    foreach($app in $items){
+        if(!$panel -or ($grouped -and $prev -ne $app.group)){
+            $prev=$app.group
+            if($grouped){
+                $header=[Windows.Controls.TextBlock]::new()
+                $header.Text=([string]$prev -replace '^z__','')
+                $header.Foreground=if($prev -like 'z__*'){'#FFD078'}else{'#80E7D7'}
+                $header.FontSize=15;$header.FontWeight='SemiBold';$header.Margin='0,8,0,10'
+                [void]$list.Children.Add($header)
+            }
+            $panel=[Windows.Controls.WrapPanel]::new()
+            [void]$list.Children.Add($panel)
+        }
+        $key="$($hub.Section)/$($app.id)"
+        if(!$hub.Cards.ContainsKey($key)){$hub.Cards[$key]=New-HubCard $app}
+        $card=$hub.Cards[$key]
+        $selected=$hub.Picked.Contains($app.id)
+        if($card.Child.IsChecked -ne $selected -or !$card.Background){
+            $card.Child.IsChecked=$selected
+            Set-HubCardState $card $selected
+        }
+        [void]$panel.Children.Add($card)
     }
 }
 function Set-HubSection([int]$Number){
@@ -52,7 +111,6 @@ function Set-HubSection([int]$Number){
     $hub.Apps=@($hub.Entries | Where-Object section -eq $Number)
     if(!$hub.Sets.ContainsKey($Number)){$hub.Sets[$Number]=[Collections.Generic.HashSet[string]]::new()}
     $hub.Picked=$hub.Sets[$Number]
-    $hub.Page=1
     $hub.Switching=$true
     $group=HubControl Group
     $group.Items.Clear()
@@ -246,13 +304,23 @@ function Test-HubLayout {
     if(!$hub.Valid -or $hub.Apps.Count -ne 237 -or $hub.Entries.Count -ne 318 -or !(HubControl Mit).Text.Contains('CT Tech Group LLC')){throw 'Missing WinUtil assets'}
     $click=[Windows.Controls.Button]::ClickEvent
     (HubControl Query).Text='7-Zip'
-    $entry=@((HubControl Catalog).Children|Where-Object {$_.Child.Uid -eq '7zip'})[0].Child
+    $entry=$hub.Cards['1/7zip'].Child
+    if($hub.Icons.Count -ne 237 -or (HubControl Count).Text -notmatch '^[1-9]'){throw 'Invalid icons or search'}
     if(!$entry){throw 'Search result missing'}
     $entry.IsChecked=$true
     $entry.RaiseEvent([Windows.RoutedEventArgs]::new($click))
     (HubControl Query).Text=''
     (HubControl Group).SelectedIndex=1
     if(!$hub.Picked.Contains('7zip')){throw 'Selection lost'}
+    (HubControl OrderBy).SelectedIndex=1
+    (HubControl Query).Text='no-match-qa-9876'
+    if((HubControl NoMatches).Visibility -ne 'Visible'){throw 'Missing empty state'}
+    (HubControl ResetFilters).RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    (HubControl OnlySelected).IsChecked=$true
+    (HubControl OnlySelected).RaiseEvent([Windows.RoutedEventArgs]::new($click))
+    if((HubControl Catalog).Children[0].Children.Count -ne 1 -or !$entry.IsChecked){throw 'Selection filter'}
+    (HubControl OnlySelected).IsChecked=$false
+    (HubControl OrderBy).SelectedIndex=0
     (HubControl Group).SelectedIndex=0
     if((Get-HubArguments $hub $false $false) -notmatch ' -Selection "7zip"'){throw 'Selection handoff failed'}
     $blocked=$false
@@ -306,7 +374,7 @@ function Save-HubDemo($Root,$Directory) {
             $img.Render($Root)
             $encoder=[Windows.Media.Imaging.PngBitmapEncoder]::new()
             $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($img))
-            $s=[IO.File]::Create((Join-Path $Directory "$name-en-6.0.0.png"))
+            $s=[IO.File]::Create((Join-Path $Directory "$name-en-6.0.1.png"))
             try{$encoder.Save($s)}finally{$s.Dispose()}
         }
     }finally{
@@ -319,7 +387,7 @@ function Save-HubDemo($Root,$Directory) {
 }
 function Initialize-PCMWindowsHub {
     $view=[Windows.Markup.XamlReader]::Parse([IO.File]::ReadAllText((Join-Path $script:CoreRoot 'WindowsHub.xaml')))
-    $script:WinHub=$hub=@{View=$view;Section=1;Page=1;Sets=@{};Entries=@();Apps=@()
+    $script:WinHub=$hub=@{View=$view;Section=1;Cards=@{};Icons=@{};Sets=@{};Entries=@();Apps=@()
         Workspace=Join-Path $script:ToolRoot 'WinUtil\Workspace.ps1'
         Poll=[Windows.Threading.DispatcherTimer]::new()
         Sections=@(
@@ -365,13 +433,13 @@ function Initialize-PCMWindowsHub {
     [void]$group.Items.Add('Toate categoriile')
 
     $group.SelectedIndex=0
-    $refresh={if(!$script:WinHub.Switching){$script:WinHub.Page=1;Update-HubCatalog}}
+    $refresh={if(!$script:WinHub.Switching){Update-HubCatalog}}
     $group.Add_SelectionChanged($refresh)
+    (HubControl OrderBy).Add_SelectionChanged($refresh)
+    (HubControl ResetFilters).Add_Click({Set-HubSection $script:WinHub.Section})
     (HubControl Query).Add_TextChanged($refresh)
     (HubControl OnlySelected).Add_Click($refresh)
     (HubControl Clear).Add_Click({$script:WinHub.Picked.Clear();Update-HubCatalog})
-    (HubControl Next).Add_Click({$script:WinHub.Page++;Update-HubCatalog})
-    (HubControl Prev).Add_Click({$script:WinHub.Page--;Update-HubCatalog})
     (HubControl Launch).Add_Click({Start-HubWorkspace})
     (HubControl WinCredits).Add_Click({Invoke-PCMNavigateToTab (HubControl CreditsPage)})
     (HubControl ReadLicense).Add_Click({Start-HubLicenseCheck})
@@ -397,5 +465,4 @@ function Initialize-PCMWindowsHub {
         })
     }
     Set-HubSection 1
-    Update-HubCatalog
 }
