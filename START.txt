@@ -1,14 +1,21 @@
-COREVIA FIELD TOOLKIT LITE 6.0.1 | Windows x64
+COREVIA FIELD TOOLKIT LITE 7.5.1 | Windows x64
 https://corevia.ro/en/tools/toolkit/
 
 Extract the complete ZIP to a new writable folder. Keep the files together.
 Open the folder for the tool you need and start the executable below.
 
-PC          Corevia-PC-Toolkit-6.0.1\Corevia PC Toolkit LITE.exe
+PC          Corevia-PC-Toolkit-7.5.1\Corevia PC Toolkit LITE.exe
 CCTV        Corevia-Camera-Configurator\Corevia Camera Configurator LITE.exe
 NET OPS     Corevia-NET-OPS\Corevia NET OPS.exe
 
-Start with PC Toolkit > Quick audit, then review Findings. If a check needs
+Choose Vanguard (default), Corevia Dark, Relay or Pulse at startup.
+Use Ctrl+Shift+T to change the theme. Ctrl+K searches all tools in the
+current application. Use the arrow keys to select a result, Enter to open
+it, and Esc to clear your query or return to the workspace.
+Presentation hides details on the dashboard only. Check screenshots and
+exports for private data before sharing.
+
+Start with PC Toolkit > Open workspace > Quick audit, then review Findings. If a check needs
 administrator rights, the report explains what was skipped. In WinUtil, browse
 by category or A–Z. Reset filters keeps your selections. Clear selection removes them.
 The separate WinUtil workspace needs administrator approval and is in English.
@@ -26,7 +33,7 @@ administrator. Do not disable security controls.
 Use only on authorized systems. Confirm the target and back up first.
 LITE is open source under GPL-3.0-only, without warranty.
 See LICENSE and NOTICE.md. Download the matching source at:
-https://github.com/kingFoorster27/corevia-field-toolkit/releases/tag/v6.0.1-lite
+https://github.com/kingFoorster27/corevia-field-toolkit/releases/tag/v7.5.1-lite
 
 Need the FULL edition? Get Technician Suite from the official Corevia site:
 https://corevia.ro/en/tools/toolkit/

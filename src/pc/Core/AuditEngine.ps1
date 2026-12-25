@@ -533,7 +533,7 @@ function Invoke-PCMAudit {
 
     return [pscustomobject][ordered]@{
         SchemaVersion = '3.0'
-        ToolVersion   = '6.0.1'
+        ToolVersion   = '7.5.1'
         ComputerName  = $env:COMPUTERNAME
         StartedAt     = $started
         CompletedAt   = Get-Date

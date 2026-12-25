@@ -31,6 +31,27 @@ function Get-FieldDirectory($Folder){
 function Read-FieldPC($mode,$value,$row,$level,$root){
     $rows=@();$msg='Citire locală.'
     switch($mode){
+        Timeline {
+            $from=(Get-Date).AddDays(-14)
+            $rows=@(foreach($log in 'System','Application'){
+                $events=Get-WinEvent -FilterHashtable @{LogName=$log;StartTime=$from;Id=@(41,1000,1001,6008,19,20,1074,1002,4101)} -MaxEvents 150 -ErrorAction SilentlyContinue
+                foreach($event in $events){
+                    if($event.ProviderName -notin 'Microsoft-Windows-Kernel-Power','Application Error','Application Hang','Windows Error Reporting','Microsoft-Windows-WER-SystemErrorReporting','EventLog','Microsoft-Windows-WindowsUpdateClient','Display','User32'){continue}
+                    [pscustomobject]@{Time=$event.TimeCreated;Source=$event.ProviderName;ID=$event.Id;Type=$event.LevelDisplayName;Event=([string]$event.Message -split '[\r\n]')[0]}
+                }
+            })
+            $rows=@($rows|Sort-Object Time -Descending|Select-Object -First 120)
+            $msg="14 days / 14 zile  ·  $($rows.Count) events / evenimente"
+        }
+        DisplayInfo {
+            $monitors=@(Get-CimInstance -Namespace root/wmi -ClassName WmiMonitorID -Filter 'Active=True' -OperationTimeoutSec 7)
+            $physical=@(Get-CimInstance -Namespace root/wmi -ClassName WmiMonitorBasicDisplayParams -OperationTimeoutSec 7 -ErrorAction SilentlyContinue)
+            $rows=foreach($m in $monitors){
+                $size=$physical|Where-Object InstanceName -eq $m.InstanceName|Select-Object -First 1
+                [pscustomobject]@{Vendor=(-join [char[]]$m.ManufacturerName).Trim([char]0);Model=(-join [char[]]$m.UserFriendlyName).Trim([char]0);Year=$m.YearOfManufacture;WidthCm=$size.MaxHorizontalImageSize;HeightCm=$size.MaxVerticalImageSize}
+            }
+            $msg='EDID  /  '+@($monitors).Count
+        }
         Slow {
             $os=Get-CimInstance Win32_OperatingSystem
             $ram=[math]::Round(100*(1-$os.FreePhysicalMemory/$os.TotalVisibleMemorySize))
@@ -160,6 +181,8 @@ function Show-PeripheralLab([switch]$Check){
 
 function Show-FieldPC([switch]$Check){
     $commands=@(
+        New-FieldCommand Timeline 'Cronologie Windows' 'Blocări, erori de aplicații, reporniri și actualizări din ultimele 14 zile.'
+        New-FieldCommand DisplayInfo 'Monitor · EDID' 'Model, producător și dimensiuni raportate de monitoarele active.'
         New-FieldCommand RecordPC 'Black Box · PC' 'Înregistrează local CPU, RAM, disc și numele proceselor la circa 10 s. FULL: și senzorii disponibili. Oprește pentru a păstra seria parțială.' 'Minute: 15 / 60 / 480' '15'
         New-FieldCommand Boot 'Analiză pornire' 'Pornirile recente și întârzierile asociate aplicațiilor, serviciilor sau driverelor.'
         New-FieldCommand StoragePro 'SSD Health Pro' 'Stare, temperaturi, uzură, erori și scrieri NVMe unde există smartctl în FULL.'

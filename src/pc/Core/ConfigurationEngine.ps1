@@ -13,6 +13,7 @@ function New-PCMDefaultOperatorSettings {
         OperatorName=''
         DefaultAudit='Rapid'
         ShowStartupAudit=$true
+        StartDashboard=$true
         RememberTheme=$true
         DarkTheme=$true
         ReducedMotion=$false

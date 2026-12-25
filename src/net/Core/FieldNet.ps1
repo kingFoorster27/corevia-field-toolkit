@@ -114,9 +114,9 @@ function Get-FabricDemo{
 
 function Show-FieldNet([switch]$Check){
     $commands=@(
-        New-FieldCommand RecordNet 'Black Box · Internet' 'Compară două adrese autorizate și rezoluția DNS opțională. Păstrează înregistrarea locală. ICMP poate fi filtrat.' 'Minute (15/60/480) • IP gateway • IP extern • domeniu opțional' '15 '
+        New-FieldCommand RecordNet 'Black Box · Internet' 'Compară două adrese autorizate și rezoluția DNS opțională. Păstrează înregistrarea locală. ICMP poate fi filtrat.' 'Minute (5/15/30/60/480) • IP gateway • IP extern • domeniu opțional' '15 '
         if($script:RouterLogin -or $script:PortCurrent.Device -eq 'DEMO'){
-            New-FieldCommand Wan 'Dual WAN · monitor' 'Înregistrează schimbările rutelor IPv4 implicite din tabela main. Nu forțează failover.' 'Minute (15/60/480)' '15'
+            New-FieldCommand Wan 'Dual WAN · monitor' 'Înregistrează schimbările rutelor IPv4 implicite din tabela main. Nu forțează failover.' 'Minute (5/15/30/60/480)' '15'
             New-FieldCommand Matrix 'Hartă VLAN' 'Compară vizual porturile pe fiecare VLAN și PVID.'
             New-FieldCommand Bandwidth 'Top trafic' 'Ordonează porturile după viteza RX+TX și corelează clienții vizibili.'
             New-FieldCommand PlanSave 'Salvează configurația' 'Salvează în clar interfețe, bridge, VLAN, IP și rute statice în Backups. Nu include secrete sau alte secțiuni.' -Write

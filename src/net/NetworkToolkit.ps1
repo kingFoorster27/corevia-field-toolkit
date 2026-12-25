@@ -1,12 +1,14 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
-param([ValidateSet('Lite')]$Edition='Lite',[switch]$SafeMode,[switch]$SmokeTest,[ValidateRange(0,28800)][int]$SoakSeconds=0,[string]$UiSnapshotPath='')
+param([string]$Appearance='',[string]$DeskTool='',[ValidateSet('Lite')]$Edition='Lite',[switch]$SafeMode,[switch]$SmokeTest,[ValidateRange(0,28800)][int]$SoakSeconds=0,[string]$UiSnapshotPath='')
 $ErrorActionPreference='Stop'
     Add-Type -AssemblyName PresentationFramework;Add-Type -AssemblyName PresentationCore;Add-Type -AssemblyName WindowsBase;Add-Type -AssemblyName System.Windows.Forms
+. (Join-Path $PSScriptRoot 'Core/Appearance.ps1')
+if(![Corevia.Look]::Start($Appearance,($SmokeTest -or [bool]$UiSnapshotPath))){return}
 $script:ToolRoot=$PSScriptRoot
 if($SafeMode -or [Windows.Input.Keyboard]::Modifiers -eq 'Shift'){$SafeMode=$true;$Edition='Lite';[Windows.Media.RenderOptions]::ProcessRenderMode='SoftwareOnly'}
 $script:Edition=$Edition
-$script:ToolVersion='6.6.2'
+$script:ToolVersion='7.5.1'
 $script:ReportsRoot=Join-Path $ToolRoot 'Reports\NET'
 $script:LogsRoot=Join-Path $ToolRoot 'Logs\NET'
 $script:CoreRoot=Join-Path $ToolRoot 'Core'
@@ -32,13 +34,14 @@ $script:Worker=$null
 $script:LogoImageSource=Get-PCMLogoImageSource
 $markup=@"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Corevia NET OPS 6.6" Width="1330" Height="860" MinWidth="580" MinHeight="395" WindowStartupLocation="CenterScreen" Background="#070E18" Foreground="#DBEEFC" FontFamily="Segoe UI" UseLayoutRounding="True">
+ Title="Corevia NET OPS 7.5" Width="1330" Height="860" MinWidth="580" MinHeight="395" WindowStartupLocation="CenterScreen" Background="#070E18" Foreground="#DBEEFC" FontFamily="Segoe UI" UseLayoutRounding="True">
  <Window.Resources>$script:ViewResources
  <Style TargetType="TabControl"><Setter Property="Background" Value="#071321"/><Setter Property="Foreground" Value="#DBEEFC"/><Setter Property="BorderBrush" Value="#27506D"/></Style>
  </Window.Resources>
  <Grid Background="#071321"><Grid.RowDefinitions><RowDefinition Height="61"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="50"/></Grid.RowDefinitions>
  <Border x:Name="Header" Background="{StaticResource HeaderGradient}" Padding="16,0,9,0">
   <DockPanel>
+   <Button x:Name="DeskKey" Content="▦" DockPanel.Dock="Right" Width="38" Height="36" Padding="0" Margin="2,0" FontSize="19"/><Button x:Name="AppearanceButton" DockPanel.Dock="Right" Content="◐" Width="42" Height="36" Padding="0" Margin="4,0" FontSize="20"/>
    <CheckBox x:Name="LocalOnly" DockPanel.Dock="Right" Foreground="#D5FAFF" Content="Fără internet" ToolTip="Omite testele externe automate. Testele manuale pot contacta ținta aleasă." Margin="8,0,18,0" IsChecked="True" VerticalAlignment="Center"/>
    <Border Width="39" Height="39" Padding="3" Margin="0,0,12,0" CornerRadius="5" Background="White"><Image x:Name="Logo"/></Border>
    <StackPanel VerticalAlignment="Center"><TextBlock x:Name="Title" FontSize="18" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="Operator" Foreground="#79DFCF" FontFamily="Consolas" TextTrimming="CharacterEllipsis"/></StackPanel>
@@ -48,7 +51,7 @@ $markup=@"
  <ScrollViewer Width="174" Name="Rail" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="8,10,0,6">
  <Button Name="Fold" Content="☰    Meniu" ToolTip="Restrânge sau extinde meniul"/>
  <StackPanel x:Name="Nav"/>
- <Button Name="FieldNet" Background="#076B75" Content="Field Mode" ToolTip="Field Mode · Ctrl+K"/>
+ <Button Name="FieldNet" Background="#076B75" Content="Field Mode" ToolTip="Field Mode"/>
  </StackPanel></ScrollViewer>
  <ScrollViewer Grid.Column="1" x:Name="Viewport" Margin="10,0" CanContentScroll="False">
    <TabControl x:Name="MainTabs" Width="{Binding ViewportWidth,ElementName=Viewport}" Height="{Binding ViewportHeight,ElementName=Viewport}" Foreground="#DBEEFC" ItemContainerStyle="{StaticResource HiddenMainTabItem}" Background="Transparent" BorderThickness="0">
@@ -148,7 +151,7 @@ Set-PCMWindowBounds $script:Window
 Enable-CoreviaChrome $script:Window (C 'Header')
 [Windows.Shell.WindowChrome]::SetIsHitTestVisibleInChrome((C 'LocalOnly'),$true)
 (C 'Logo').Source=$script:LogoImageSource
-(C 'Title').Text="COREVIA   /   NET OPS 6.6   ·   $Edition"
+(C 'Title').Text="COREVIA   /   NET OPS 7.5   ·   $Edition"
 (C 'Operator').Text=$script:OperatorIdentity.DisplayName
 $script:OperationsUi=@{Chart=(C 'Chart')}
 $script:NetworkUi=New-PCMNetworkLabTab
@@ -173,6 +176,8 @@ function Select-NetPage($name){
     $tabs.SelectedItem=$tabs.Items|Where-Object Header -eq $name|Select-Object -First 1
     foreach($key in $script:NavButtons.Keys){
         $b=$script:NavButtons[$key]
+        $script:LookSelection=$name
+        if([Corevia.Skin]::Active){[Corevia.Skin]::Navigation($b,($key -eq $name));continue}
         $b.Background=Brush $(if($key -eq $name){'#056F75'}else{'#15344D'})
         $b.Foreground=Brush $(if($key -eq $name){'#FFFFFF'}else{'#DDF6FF'})
     }
@@ -200,7 +205,7 @@ function Set-FieldRail([bool]$mini){
     }
 }
 (C 'Fold').Add_Click({Set-FieldRail (!$script:Mini)})
-$script:Window.Add_SizeChanged({param($sender,$eventArgs)if(($eventArgs.NewSize.Width -lt 1090) -ne ($eventArgs.PreviousSize.Width -lt 1090)){Set-FieldRail ($eventArgs.NewSize.Width -lt 1090)}})
+$script:Window.Add_SizeChanged({param($sender,$eventArgs) $z=$sender.Content.LayoutTransform.Value.M11;if([Corevia.Skin]::Narrow($eventArgs.NewSize.Width/$z,1090) -ne [Corevia.Skin]::Narrow($eventArgs.PreviousSize.Width/$z,1090)){Set-FieldRail ([Corevia.Skin]::Narrow($eventArgs.NewSize.Width/$z,1090))}})
 Set-FieldRail ($script:Window.Width -lt 1090)
 (C 'Viewport').Add_SizeChanged({Update-NetLayout})
 Select-NetPage 'Dashboard'
@@ -415,6 +420,7 @@ $netGroups=@(
 Initialize-Board $script:Window $script:ToolRoot $Edition $netGroups -Check:$SmokeTest -Safe:$SafeMode
 . (Join-Path $PSScriptRoot 'Core\Language.ps1')
 Initialize-FieldLanguage $window -Preview:($SmokeTest -or [bool]$UiSnapshotPath)
+Connect-WorkspaceLook Net ($SmokeTest -or [bool]$UiSnapshotPath)
 if($SmokeTest){
     $script:Window.Opacity=0;$script:Window.ShowInTaskbar=$false;$script:Window.ShowActivated=$false
     $script:Window.Show()
@@ -517,6 +523,7 @@ if($SmokeTest){
             if($seq%35 -eq 0){Set-FieldFailure 'Simulare'}
             if($script:Samples.Count -gt 60 -or $script:Signals.Count -gt 100 -or (C 'RouterPorts').Children.Count -ne 8){throw 'Limite dashboard.'}
         } $SoakSeconds
+        Test-WorkspaceLook
         "NET_OK $Edition BUTTONS=$($contracts.Checked) PAGES=8 TOPOLOGY_OK DASHBOARD_OK PORT_DIFF_OK TELEMETRY_OK"
     }finally{$Window.Close()}
 }else{

@@ -374,7 +374,7 @@ function Save-HubDemo($Root,$Directory) {
             $img.Render($Root)
             $encoder=[Windows.Media.Imaging.PngBitmapEncoder]::new()
             $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($img))
-            $s=[IO.File]::Create((Join-Path $Directory "$name-en-6.0.1.png"))
+            $s=[IO.File]::Create((Join-Path $Directory "$name-en-7.5.1.png"))
             try{$encoder.Save($s)}finally{$s.Dispose()}
         }
     }finally{

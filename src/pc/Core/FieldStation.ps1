@@ -122,6 +122,10 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
             $button.Padding=@('8,6','10,10','8,14')[$state.size]
             $button.Width=242;$button.FontSize=@(12,13,15)[$state.size]
         }
+        if(!$Check -and [Corevia.Skin]::Active -and $state.theme -eq 0){
+            [Corevia.Skin]::StyleChild($w)
+            $w.FindName('Sun').Content=[Corevia.Look]::Names[[Corevia.Look]::Current.Index]
+        }
         $w.FindName('Rows').RowHeight=@(25,32,42)[$state.size]
         & $place
     }
@@ -155,7 +159,7 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
         $w.FindName('Run').Content=if($item.Write -or $item.Id -in 'RecordPC','RecordNet','Wan','BackupUser'){'Verifică și confirmă'}elseif($item.Id -in 'Gpu','Sensors'){'Confirmă testul'}elseif($item.Local){'Deschide'}else{'Rulează'}
         $w.FindName('Pin').Content=if($state.pins -contains $item.Id){'★'}else{'☆'}
         foreach($b in $w.FindName('Menu').Children){$b.Background=if($b.Tag.Id -eq $item.Id){'#076B75'}else{'#14334B'}}
-        if($state.motion -and !$Check -and [Windows.SystemParameters]::ClientAreaAnimation){
+        if($state.motion -and [Corevia.Look]::Current.Motion -and !$Check -and [Windows.SystemParameters]::ClientAreaAnimation){
             $w.FindName('Choice').BeginAnimation([Windows.UIElement]::OpacityProperty,[Windows.Media.Animation.DoubleAnimation]::new(.45,1.0,[Windows.Duration]::new([timespan]::FromMilliseconds(140))))
         }
     }
@@ -314,6 +318,12 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
         if($state.job){$evt.Cancel=$true;$state.closing=$true;$w.FindName('Status').Text='Se închide după terminarea operației…';& $stop}
     })
     if($Check){
+        $catalog=Get-Variable Desk -Scope Script -ValueOnly -ErrorAction SilentlyContinue
+        if($catalog){
+            foreach($key in $catalog.Items.Keys){
+                if($key -notlike '@*' -and $key -notin $Commands.Id -and $key -notin 'Matrix','Bandwidth','PlanSave','PlanDiff','Wan'){throw "Missing dashboard tool: $key"}
+            }
+        }
         foreach($key in 'Sun','Density','Motion','Drawer','Drawer','Sun','Density','Sun','Density','Filter','Filter','Filter'){
             $w.FindName($key).RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))
         }
@@ -379,6 +389,13 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
         if($state.job -or $state.source -ne $probe -or !$w.FindName('Rows').Items.Count){throw "$probe / $($w.FindName('Status').Text)"}
         $w.Close();return
     }
+    $request=Get-Variable DeskRequest -Scope Script -ValueOnly -ErrorAction SilentlyContinue
+    if($request){
+        $wanted=$Commands|Where-Object Id -eq $request|Select-Object -First 1
+        if(!$wanted){[void][Corevia.FieldLanguage]::Show('Indisponibil în modul actual.');return}
+        & $select $wanted
+        $w.FindName('Choice').BringIntoView()
+    }
     $w.FindName('Query').Focus()|Out-Null
     [void]$w.ShowDialog()
     & $save
@@ -402,6 +419,17 @@ function Invoke-FieldEndurance($View,[string]$Label,[scriptblock]$Cycle,[int]$Se
                 $View.Width=$size[0];$View.Height=$size[1]
             }
             & $Cycle $iteration
+            if($script:Desk -and $script:Desk.Test){
+                switch($iteration%36){
+                    0 {Set-DeskVisible $true}
+                    1 {$script:Desk.Search.Text='a';Move-DeskCursor 1}
+                    2 {
+                        $script:Desk.Search.Clear();Invoke-DeskRoute 'shield'
+                        if(!$script:Desk.Private -or $script:Desk.Back.IsEnabled -or $script:Desk.Search.IsEnabled){throw 'Presentation guard'}
+                    }
+                    3 {Invoke-DeskRoute 'shield';Set-DeskVisible $false}
+                }
+            }
             $View.UpdateLayout()
             [void]$View.Dispatcher.Invoke([action]{},[Windows.Threading.DispatcherPriority]::ApplicationIdle)
             $delay=$watch.ElapsedMilliseconds-$before
@@ -421,12 +449,22 @@ function Invoke-FieldEndurance($View,[string]$Label,[scriptblock]$Cycle,[int]$Se
         $process.Refresh()
         $peak=[math]::Max([double]$peak,[math]::Round($process.PrivateMemorySize64/1MB))
         $handlePeak=[math]::Max($handlePeak,$process.HandleCount)
+        # A timed run can end on any frame, including the private preview.
+        if($script:Desk -and $script:Desk.Test){
+            if($script:Desk.Private){
+                if($script:Desk.Back.IsEnabled -or $script:Desk.Tools.Children[0].Children[1].IsEnabled){throw 'Presentation guard at shutdown'}
+                Invoke-DeskRoute 'shield'
+            }
+            $script:Desk.Search.Clear()
+            Set-DeskVisible $false
+            if($script:Desk.Private -or $script:Desk.Cover.IsVisible){throw 'Endurance teardown'}
+        }
         "SOAK_OK $Label seconds=$([int]$watch.Elapsed.TotalSeconds) cycles=$iteration peakMB=$peak peakHandles=$handlePeak finalMB=$([math]::Round($process.PrivateMemorySize64/1MB)) finalHandles=$($process.HandleCount) maxCycleMs=$maxDelay"
     }finally{$process.Dispose()}
 }
 
 function Invoke-TraceSeries($Progress,$Folder,[int]$Minutes,[scriptblock]$Read,[switch]$Test){
-    if($Minutes -notin 15,60,480){throw 'Durată permisă: 15, 60 sau 480 minute.'}
+    if($Minutes -notin 5,15,30,60,480){throw 'Durată permisă: 5, 15, 30, 60 sau 480 minute.'}
     $dir=Join-Path $Folder 'BlackBox'
     [void][IO.Directory]::CreateDirectory($dir)
     $path=Join-Path $dir ("{0:yyyyMMdd-HHmmss}-{1}.jsonl" -f (Get-Date),[guid]::NewGuid().ToString('N').Substring(0,8))

@@ -23,6 +23,7 @@ namespace Corevia {
     static Window root;
     static ConditionalWeakTable<DependencyObject,State> tips=new ConditionalWeakTable<DependencyObject,State>();
     static bool english;
+    public static bool English {get{return english;}}
     static DispatcherTimer timer;
     static bool dirty;
     public static void Start(Window owner, string catalog, bool en) {
@@ -192,7 +193,7 @@ namespace Corevia {
 '@
 }
 function Initialize-FieldLanguage($Owner,[switch]$Preview) {
-    $pref=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Corevia\Field-Toolkit\language.txt'
+    $pref=Join-Path ([Corevia.Look]::SettingsDirectory) 'language.txt'
     $english=$true
     if($Preview){$english=$env:COREVIA_TEST_LANG -ne 'ro'}
     elseif([IO.File]::Exists($pref)){try{$english=[IO.File]::ReadAllText($pref).Trim() -ne 'ro'}catch{}}

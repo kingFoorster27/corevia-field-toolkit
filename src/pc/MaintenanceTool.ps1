@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
-param(
+param([string]$Appearance='',[string]$DeskTool='',
     [ValidateSet('Lite')][string]$Edition='Lite',
     [switch]$SafeMode,
     [switch]$SkipElevation,
@@ -23,7 +23,7 @@ Add-Type -AssemblyName PresentationCore
 if($SafeMode -or [Windows.Input.Keyboard]::Modifiers -eq 'Shift'){$SafeMode=$true;$Edition='Lite';[Windows.Media.RenderOptions]::ProcessRenderMode='SoftwareOnly'}
 $script:StartupStopwatch=[Diagnostics.Stopwatch]::StartNew()
 $script:Edition=$Edition
-$script:ToolVersion='6.0.1'
+$script:ToolVersion='7.5.1'
 
 $script:RequestedStartupModule='PC'
 $env:COREVIA_COMPANY='Corevia Tech Solutions';$env:COREVIA_OPERATOR='';$env:COREVIA_EXECUTION_IDENTITY='Corevia Tech Solutions'
@@ -54,6 +54,8 @@ $script:IsAdministrator=Test-PCMAdministrator
 
 try{
     Add-Type -AssemblyName PresentationFramework;Add-Type -AssemblyName PresentationCore;Add-Type -AssemblyName WindowsBase;Add-Type -AssemblyName System.Windows.Forms
+. (Join-Path $PSScriptRoot 'Core/Appearance.ps1')
+if(![Corevia.Look]::Start($Appearance,($SmokeTest -or $AuditSmokeTest -or [bool]$UiSnapshotPath))){return}
     . $script:Paths.Configuration;. $script:Paths.Intelligence;. $script:Paths.Reliability
     . (Join-Path $script:CoreRoot 'ResponsiveLayout.ps1')
     . (Join-Path $script:CoreRoot 'SharedViews.ps1')
@@ -102,7 +104,7 @@ $xaml=@'
 @@RESOURCES@@
  </Window.Resources>
  <Grid><Grid.RowDefinitions><RowDefinition x:Name="HeaderRow" Height="76"/><RowDefinition Height="*"/><RowDefinition x:Name="FooterRow" Height="50"/></Grid.RowDefinitions>
-   <Border x:Name="Header" Grid.Row="0" Background="{StaticResource HeaderGradient}" BorderBrush="#13B9F1" BorderThickness="0,0,0,2" Padding="10,0"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Border x:Name="LogoPanel" Width="52" Height="52" Background="White" BorderBrush="#13B9F1" BorderThickness="1" CornerRadius="4" Padding="3" Margin="0,0,14,0" VerticalAlignment="Center"><Image x:Name="ImgCoreviaLogo" Stretch="Uniform" SnapsToDevicePixels="True"/></Border><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock x:Name="ProductTitle" TextTrimming="CharacterEllipsis" Text="COREVIA // PC TOOLKIT" Foreground="White" FontSize="23" FontWeight="Bold"/><TextBlock x:Name="TxtProductSubtitle" TextTrimming="CharacterEllipsis" Text="FIELD SERVICE PLATFORM // AUDIT • DIAGNOSTIC • REMEDIERE" Foreground="#A9E7FF" FontSize="11" FontFamily="Cascadia Mono, Consolas"/></StackPanel><Border x:Name="TrustBadge" Grid.Column="2" Background="#071A35" BorderBrush="#1689BC" BorderThickness="1" CornerRadius="3" Padding="13,7" Margin="0,0,8,0" VerticalAlignment="Center"><TextBlock x:Name="TxtIntegrity" Foreground="#DDF6FF" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" FontSize="11"/></Border><ToggleButton x:Name="ChkOfflineMode" Grid.Column="3" Content="OFFLINE" Style="{StaticResource HeaderToggle}" ToolTip="Omite Windows Update, WinGet, descărcările și testele externe" VerticalAlignment="Center"/><StackPanel Orientation="Horizontal" Grid.Column="4"><Button x:Name="BtnSettings" FontFamily="Segoe MDL2 Assets" Content="&#xE713;" Style="{StaticResource HeaderIconButton}" ToolTip="Setări" VerticalAlignment="Center"/><Button x:Name="BtnTheme" Content="◐" Style="{StaticResource HeaderIconButton}" ToolTip="Comută la modul întunecat" VerticalAlignment="Center"/></StackPanel><Border x:Name="AdminPanel" Grid.Column="5" Background="#071A35" BorderBrush="#1689BC" BorderThickness="1" CornerRadius="3" Padding="13,7" VerticalAlignment="Center"><TextBlock x:Name="TxtAdmin" Foreground="#DDF6FF" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" FontSize="11"/></Border></Grid></Border>
+   <Border x:Name="Header" Grid.Row="0" Background="{StaticResource HeaderGradient}" BorderBrush="#13B9F1" BorderThickness="0,0,0,2" Padding="10,0"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Border x:Name="LogoPanel" Width="52" Height="52" Background="White" BorderBrush="#13B9F1" BorderThickness="1" CornerRadius="4" Padding="3" Margin="0,0,14,0" VerticalAlignment="Center"><Image x:Name="ImgCoreviaLogo" Stretch="Uniform" SnapsToDevicePixels="True"/></Border><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock x:Name="ProductTitle" TextTrimming="CharacterEllipsis" Text="COREVIA // PC TOOLKIT" Foreground="White" FontSize="23" FontWeight="Bold"/><TextBlock x:Name="TxtProductSubtitle" TextTrimming="CharacterEllipsis" Text="FIELD SERVICE PLATFORM // AUDIT • DIAGNOSTIC • REMEDIERE" Foreground="#A9E7FF" FontSize="11" FontFamily="Cascadia Mono, Consolas"/></StackPanel><Border x:Name="TrustBadge" Grid.Column="2" Background="#071A35" BorderBrush="#1689BC" BorderThickness="1" CornerRadius="3" Padding="13,7" Margin="0,0,8,0" VerticalAlignment="Center"><TextBlock x:Name="TxtIntegrity" Foreground="#DDF6FF" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" FontSize="11"/></Border><ToggleButton x:Name="ChkOfflineMode" Grid.Column="3" Content="OFFLINE" Style="{StaticResource HeaderToggle}" ToolTip="Omite Windows Update, WinGet, descărcările și testele externe" VerticalAlignment="Center"/><StackPanel Orientation="Horizontal" Grid.Column="4"><Button x:Name="BtnSettings" FontFamily="Segoe MDL2 Assets" Content="&#xE713;" Style="{StaticResource HeaderIconButton}" ToolTip="Setări" VerticalAlignment="Center"/><Button x:Name="DeskKey" Content="▦" Style="{StaticResource HeaderIconButton}" VerticalAlignment="Center"/><Button x:Name="BtnTheme" Content="◐" Style="{StaticResource HeaderIconButton}" ToolTip="Comută la modul întunecat" VerticalAlignment="Center"/></StackPanel><Border x:Name="AdminPanel" Grid.Column="5" Background="#071A35" BorderBrush="#1689BC" BorderThickness="1" CornerRadius="3" Padding="13,7" VerticalAlignment="Center"><TextBlock x:Name="TxtAdmin" Foreground="#DDF6FF" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" FontSize="11"/></Border></Grid></Border>
   <Grid x:Name="WorkspaceGrid" Grid.Row="1" Background="{StaticResource FieldGridLight}"><Grid.ColumnDefinitions><ColumnDefinition x:Name="NavColumn" Width="226"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
    <Border x:Name="MenuBorder" Grid.Column="0" Background="#061328" BorderBrush="#1689BC" BorderThickness="0,0,1,0" Padding="12,14"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel x:Name="NavigationHeaderText"><TextBlock x:Name="TxtModuleLabel" Text="// MENTENANȚĂ PC" Foreground="#43C7F3" FontSize="10" FontWeight="Bold" FontFamily="Cascadia Mono, Consolas"/><TextBlock x:Name="TxtCurrentSection" TextTrimming="CharacterEllipsis" Text="REZUMAT" Foreground="White" FontSize="17" FontWeight="Bold" Margin="0,4,0,10"/></StackPanel><Button x:Name="BtnNavCollapse" Grid.Column="1" Content="≡" ToolTip="Pliază meniul" MinWidth="38" MinHeight="34" Padding="8,6" Margin="4,0,0,8" Background="#0B2B4E" Foreground="White" BorderBrush="#1689BC"/></Grid><ScrollViewer x:Name="NavScrollViewer" Grid.Row="2" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" PanningMode="VerticalOnly"><StackPanel x:Name="NavigationPanel"/></ScrollViewer><StackPanel x:Name="NavFooter" Grid.Row="3"><TextBlock x:Name="TxtSessionMemoryHint" Visibility="Collapsed" Text="SESSION DATA // MEMORIE VOLATILĂ PÂNĂ LA EXPORT"/></StackPanel></Grid></Border>
   <ScrollViewer x:Name="PageViewport" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" CanContentScroll="False" PanningMode="Both">
@@ -475,9 +477,18 @@ function Show-PCMSettingsDialog {
     & $label 'Companie / identitate afișată';$company=New-Object Windows.Controls.TextBox;$company.Text=[string]$script:Settings.CompanyName;$form.Children.Add($company)|Out-Null
     & $label 'Tehnician (opțional)';$operator=New-Object Windows.Controls.TextBox;$operator.Text=[string]$script:Settings.OperatorName;$form.Children.Add($operator)|Out-Null
     & $label 'Audit implicit';$audit=New-Object Windows.Controls.ComboBox;foreach($mode in @('Rapid','Complet','Apps','Hardware','Security','None')){$audit.Items.Add($mode)|Out-Null};$audit.SelectedItem=[string]$script:Settings.DefaultAudit;$form.Children.Add($audit)|Out-Null
-    $startup=New-Object Windows.Controls.CheckBox;$startup.Content='Afișează selectorul de audit la pornire';$startup.IsChecked=[bool]$script:Settings.ShowStartupAudit;$startup.Margin='0,10,0,6';$rememberTheme=New-Object Windows.Controls.CheckBox;$rememberTheme.Content='Memorează tema curentă';$rememberTheme.IsChecked=[bool]$script:Settings.RememberTheme;$rememberTheme.Margin='0,4';$rememberOffline=New-Object Windows.Controls.CheckBox;$rememberOffline.Content='Memorează modul offline';$rememberOffline.IsChecked=[bool]$script:Settings.RememberOfflineMode;$rememberOffline.Margin='0,4';$watchdog=New-Object Windows.Controls.CheckBox;$watchdog.Content='Watchdog pentru operații read-only blocate';$watchdog.IsChecked=[bool]$script:Settings.EnableReadOnlyWatchdog;$watchdog.Margin='0,4';foreach($control in @($startup,$rememberTheme,$rememberOffline,$watchdog)){$control.Foreground=Brush $text;$form.Children.Add($control)|Out-Null}
+    $startup=New-Object Windows.Controls.CheckBox;$startup.Content='Afișează selectorul de audit la pornire';$startup.IsChecked=[bool]$script:Settings.ShowStartupAudit;$startup.Margin='0,10,0,6';$rememberOffline=New-Object Windows.Controls.CheckBox;$rememberOffline.Content='Memorează modul offline';$rememberOffline.IsChecked=[bool]$script:Settings.RememberOfflineMode;$rememberOffline.Margin='0,4';$watchdog=New-Object Windows.Controls.CheckBox;$watchdog.Content='Watchdog pentru operații read-only blocate';$watchdog.IsChecked=[bool]$script:Settings.EnableReadOnlyWatchdog;$watchdog.Margin='0,4';foreach($control in @($startup,$rememberOffline,$watchdog)){$control.Foreground=Brush $text;$form.Children.Add($control)|Out-Null}
+    $appearanceLink=[Windows.Controls.Button]::new()
+    $appearanceLink.Name='EditAppearance'
+    $appearanceLink.Content=if([Corevia.Look]::Romanian){'Aspect  /  temă, text, meniu, animații…'}else{'Appearance  /  theme, text, menu, motion…'}
+    $appearanceLink.Margin='0,10,0,8'
+    $appearanceLink.Add_Click({param($source,$evt)
+        $owner=[Windows.Window]::GetWindow($source)
+        if([Corevia.Skin]::Edit($owner)){Set-WorkspaceLook;[Corevia.Skin]::StyleChild($owner)}
+    })
+    $null=$form.Children.Add($appearanceLink)
     $extra=@{}
-    foreach($item in @(@('CompactMode','Meniu compact și pe ecrane mari'),@('ReducedMotion','Dezactivează animațiile'),@('LiveMetrics','Afișează graficele live în Rezumat'))){
+    foreach($item in @(@('StartDashboard',$(if([Corevia.Look]::Romanian){'Deschide dashboardul la pornire în locul auditului'}else{'Start on the dashboard instead of the startup audit'})),@('LiveMetrics','Afișează graficele live în Rezumat'))){
         $check=[Windows.Controls.CheckBox]::new();$check.Margin='0,5';$check.Foreground=Brush $text
         $check.Content=$item[1];$check.IsChecked=[bool]$script:Settings.($item[0])
         $extra[$item[0]]=$check;$null=$form.Children.Add($check)
@@ -487,9 +498,9 @@ function Show-PCMSettingsDialog {
     $sessionText=New-Object Windows.Controls.TextBlock;$sessionText.Text="Sesiuni distincte exportate: $($script:Settings.CompletedFieldSessions) / 30 recomandate pentru validarea în teren.`nRădăcină curentă: $script:ToolRoot";$sessionText.TextWrapping='Wrap';$sessionText.Foreground=Brush $muted;$sessionText.Margin='0,14,0,0';$form.Children.Add($sessionText)|Out-Null;$scroll=[Windows.Controls.ScrollViewer]::new();$scroll.VerticalScrollBarVisibility='Auto';$scroll.Content=$form;$body.Child=$scroll;$root.Children.Add($body)|Out-Null
     $footer=New-Object Windows.Controls.Border;$footer.Background=Brush $card;[Windows.Controls.Grid]::SetRow($footer,2);$buttons=New-Object Windows.Controls.StackPanel;$buttons.Orientation='Horizontal';$buttons.HorizontalAlignment='Right';$buttons.VerticalAlignment='Center';$buttons.Margin='0,0,18,0';$backup=New-Object Windows.Controls.Button;$backup.Content='Backup configurare';$restore=New-Object Windows.Controls.Button;$restore.Content='Importă configurare';$cancel=New-Object Windows.Controls.Button;$cancel.Content='Anulează';$save=New-Object Windows.Controls.Button;$save.Content='Salvează';$save.Background=Brush '#087FCA';$save.Foreground=Brush '#FFFFFF';foreach($button in @($backup,$restore,$cancel,$save)){$buttons.Children.Add($button)|Out-Null};$footer.Child=$buttons;$root.Children.Add($footer)|Out-Null
     $backup.Add_Click({$picker=New-Object Microsoft.Win32.SaveFileDialog;$picker.Filter='Configurare Corevia (*.json)|*.json';$picker.FileName="Corevia-Operator-Settings-$(Get-Date -Format 'yyyyMMdd').json";if($picker.ShowDialog()){$null=Export-PCMOperatorSettings -ToolRoot $settingsRoot -Settings $draft.Value -DestinationPath $picker.FileName;Show-PCMOperationNotice 'Backup configurare' "Configurarea a fost salvată în:`r`n$($picker.FileName)" 'Success' -NoSwitch}}.GetNewClosure())
-    $restore.Add_Click({$picker=New-Object Microsoft.Win32.OpenFileDialog;$picker.Filter='Configurare Corevia (*.json)|*.json';if($picker.ShowDialog()){try{$draft.Value=Import-PCMOperatorSettingsBackup -ToolRoot $settingsRoot -SourcePath $picker.FileName -PreviewOnly;foreach($key in $extra.Keys){$extra[$key].IsChecked=[bool]$draft.Value.$key};$rememberTheme.IsChecked=$draft.Value.RememberTheme;$rememberOffline.IsChecked=$draft.Value.RememberOfflineMode;$watchdog.IsChecked=$draft.Value.EnableReadOnlyWatchdog;$company.Text=[string]$draft.Value.CompanyName;$operator.Text=[string]$draft.Value.OperatorName;$audit.SelectedItem=[string]$draft.Value.DefaultAudit;$startup.IsChecked=[bool]$draft.Value.ShowStartupAudit;Show-PCMOperationNotice 'Configurare importată' 'Setările au fost încărcate. Salvează pentru aplicare.' 'Success' -NoSwitch}catch{Show-PCMOperationNotice 'Import eșuat' $_.Exception.Message 'Error' -NoSwitch}}}.GetNewClosure())
+    $restore.Add_Click({$picker=New-Object Microsoft.Win32.OpenFileDialog;$picker.Filter='Configurare Corevia (*.json)|*.json';if($picker.ShowDialog()){try{$draft.Value=Import-PCMOperatorSettingsBackup -ToolRoot $settingsRoot -SourcePath $picker.FileName -PreviewOnly;foreach($key in $extra.Keys){$extra[$key].IsChecked=[bool]$draft.Value.$key};$rememberOffline.IsChecked=$draft.Value.RememberOfflineMode;$watchdog.IsChecked=$draft.Value.EnableReadOnlyWatchdog;$company.Text=[string]$draft.Value.CompanyName;$operator.Text=[string]$draft.Value.OperatorName;$audit.SelectedItem=[string]$draft.Value.DefaultAudit;$startup.IsChecked=[bool]$draft.Value.ShowStartupAudit;Show-PCMOperationNotice 'Configurare importată' 'Setările au fost încărcate. Salvează pentru aplicare.' 'Success' -NoSwitch}catch{Show-PCMOperationNotice 'Import eșuat' $_.Exception.Message 'Error' -NoSwitch}}}.GetNewClosure())
     $cancel.Add_Click({$dialog.Close()}.GetNewClosure())
-    $save.Add_Click({if ([string]::IsNullOrWhiteSpace($company.Text)){Show-PCMOperationNotice 'Configurare incompletă' 'Completează identitatea companiei.' 'Warning' -NoSwitch;return};$draft.Value.CompanyName=$company.Text.Trim();$draft.Value.OperatorName=$operator.Text.Trim();$draft.Value.DefaultAudit=[string]$audit.SelectedItem;$draft.Value.ShowStartupAudit=[bool]$startup.IsChecked;$draft.Value.RememberTheme=[bool]$rememberTheme.IsChecked;$draft.Value.RememberOfflineMode=[bool]$rememberOffline.IsChecked;$draft.Value.EnableReadOnlyWatchdog=[bool]$watchdog.IsChecked;foreach($key in $extra.Keys){$draft.Value.$key=[bool]$extra[$key].IsChecked};$dialog.Tag=$draft.Value;$dialog.Close()}.GetNewClosure())
+    $save.Add_Click({if ([string]::IsNullOrWhiteSpace($company.Text)){Show-PCMOperationNotice 'Configurare incompletă' 'Completează identitatea companiei.' 'Warning' -NoSwitch;return};$draft.Value.CompanyName=$company.Text.Trim();$draft.Value.OperatorName=$operator.Text.Trim();$draft.Value.DefaultAudit=[string]$audit.SelectedItem;$draft.Value.ShowStartupAudit=[bool]$startup.IsChecked;$draft.Value.RememberOfflineMode=[bool]$rememberOffline.IsChecked;$draft.Value.EnableReadOnlyWatchdog=[bool]$watchdog.IsChecked;foreach($key in $extra.Keys){$draft.Value.$key=[bool]$extra[$key].IsChecked};$dialog.Tag=$draft.Value;$dialog.Close()}.GetNewClosure())
     $dialog.Content=$root;Set-PCMWindowBounds $dialog -Dialog;$dialog.ShowDialog()|Out-Null
     if($dialog.Tag){
         $draft=$dialog.Tag
@@ -1045,6 +1056,8 @@ function Set-PCMNavigationSelection {
     (C 'TxtCurrentSection').Text=$Header.ToUpperInvariant()
     foreach($name in $script:NavigationButtons.Keys){
         $button=$script:NavigationButtons[$name]
+        $script:LookSelection=$Header
+        if([Corevia.Skin]::Active){[Corevia.Skin]::Navigation($button,($name -eq $Header));continue}
         if($name -eq $Header){$button.Background=Brush '#087FCA';$button.Foreground=Brush '#FFFFFF';$button.BorderBrush=Brush '#13B9F1'}
         else{$button.ClearValue([Windows.Controls.Control]::BackgroundProperty);$button.ClearValue([Windows.Controls.Control]::ForegroundProperty);$button.ClearValue([Windows.Controls.Control]::BorderBrushProperty)}
     }
@@ -1058,8 +1071,8 @@ function Set-PCMCompactNavigation {
     (C 'BtnNavCollapse').Content=if($script:NavigationCompact){'»'}else{'≡'}
     (C 'BtnNavCollapse').ToolTip=if($script:NavigationCompact){'Extinde meniul'}else{'Pliază meniul'}
     (C 'BtnNavCollapse').Margin=if($script:NavigationCompact){'0,0,0,8'}else{'4,0,0,8'}
-    (C 'BtnTheme').Content=if($script:DarkTheme){'☀'}else{'◐'}
-    (C 'BtnTheme').ToolTip=if($script:DarkTheme){'Comută la modul luminos'}else{'Comută la modul întunecat'}
+    (C 'BtnTheme').Content=if($script:DarkTheme){'◐'}else{'◐'}
+    (C 'BtnTheme').ToolTip=if([Corevia.Look]::Romanian){'Aspect  ·  Ctrl + Shift + T'}else{'Appearance  ·  Ctrl + Shift + T'}
     (C 'TxtSessionMemoryHint').Visibility='Collapsed'
 
     $script:BtnGlobalUtilities.Content=if($script:NavigationCompact){'▣'}else{'▣  UTILITARE'};$script:BtnGlobalReport.Content=if($script:NavigationCompact){'↓'}else{'↓  RAPORT'};$script:BtnCommandPalette.Content=if($script:NavigationCompact){'⌕'}else{'⌕  COMENZI RAPIDE'}
@@ -1153,7 +1166,7 @@ function Set-PCMTheme {
         foreach($entry in $script:ThemeSnapshot){try{$entry.Control.PSObject.Properties[$entry.Property].Value=$entry.Value}catch{}}
         (C 'WorkspaceGrid').Background=$script:Window.FindResource('FieldGridLight')
         $lightHeaderStyle=$script:Window.FindResource([Windows.Controls.Primitives.DataGridColumnHeader]);foreach($grid in @(Get-PCMUiControls|Where-Object{$_ -is [Windows.Controls.DataGrid]})){$grid.Background=Brush '#F9FCFE';$grid.Foreground=Brush '#07162D';$grid.ColumnHeaderStyle=$lightHeaderStyle}
-        $script:DarkTheme=$false;(C 'BtnTheme').Content='◐';(C 'BtnTheme').ToolTip='Comută la modul întunecat'
+        $script:DarkTheme=$false;(C 'BtnTheme').Content='◐';(C 'BtnTheme').ToolTip=if([Corevia.Look]::Romanian){'Aspect  ·  Ctrl + Shift + T'}else{'Appearance  ·  Ctrl + Shift + T'}
         if($script:CurrentReport){Update-PCMView $script:CurrentReport}
         return
     }
@@ -1205,7 +1218,7 @@ function Set-PCMTheme {
             elseif($foreground -eq '#FF6D28D9'){$control.Foreground=Brush '#C4B5FD'}
         }
     }
-    $script:DarkTheme=$true;(C 'BtnTheme').Content='☀';(C 'BtnTheme').ToolTip='Comută la modul luminos'
+    $script:DarkTheme=$true;(C 'BtnTheme').Content='◐';(C 'BtnTheme').ToolTip=if([Corevia.Look]::Romanian){'Aspect  ·  Ctrl + Shift + T'}else{'Appearance  ·  Ctrl + Shift + T'}
 }
 
 function Refresh-PCMHardeningView {
@@ -1220,7 +1233,7 @@ $script:NavigationIcons=@{'WinUtil'=[char]0xECAA;'Licențiere'=[char]0xE8D7;'Aut
 New-PCMFieldTab
 . (Join-Path $script:CoreRoot 'WindowsHub.ps1')
 Initialize-PCMWindowsHub
-$desiredDark=if($SmokeTest -or $AuditSmokeTest){$false}else{[bool]($script:Settings.RememberTheme -and $script:Settings.DarkTheme)};$desiredModule='PC'
+$desiredDark=(!$SmokeTest -and !$AuditSmokeTest) -or [bool]$Appearance;$desiredModule='PC'
 $script:NavigationCompact=$false;$script:DarkTheme=$false;$script:ThemeSnapshot=$null;$script:ActiveModule=$desiredModule;$script:OfflineMode=if($SmokeTest -or $AuditSmokeTest){$false}else{[bool]($script:Settings.RememberOfflineMode -and $script:Settings.OfflineMode)}
 $script:UiControls=@(Get-PCMLogicalChildren $script:Window)
 Initialize-PCMTechVisualSystem $script:UiControls
@@ -2107,7 +2120,6 @@ foreach ($button in $script:TaggedButtons) {
 
 (C 'BtnNavCollapse').Add_Click({Set-PCMCompactNavigation})
 
-(C 'BtnTheme').Add_Click({Set-PCMTheme (-not $script:DarkTheme)})
 $script:BtnGlobalUtilities.Add_Click({Show-PCMUtilityManager})
 $script:BtnGlobalReport.Add_Click({$tab=(C 'MainTabs').Items|Where-Object{[string]$_.Header -eq 'Rapoarte'}|Select-Object -First 1;if($tab){Invoke-PCMNavigateToTab $tab}})
 $script:BtnCommandPalette.Add_Click({Show-PCMCommandPalette})
@@ -2169,6 +2181,7 @@ $pcGroups=@(
 Initialize-Board $script:Window $script:ToolRoot $Edition $pcGroups -Check:$SmokeTest -Safe:$SafeMode
 . (Join-Path $PSScriptRoot 'Core\Language.ps1')
 Initialize-FieldLanguage $window -Preview:($SmokeTest -or [bool]$UiSnapshotPath)
+Connect-WorkspaceLook PC ($SmokeTest -or $AuditSmokeTest -or [bool]$UiSnapshotPath)
 Update-PCMPreferences
 (C 'BtnSettings').Add_Click({if($script:Worker){Show-PCMToast 'Setările sunt disponibile după terminarea operației.';return};Show-PCMSettingsDialog})
 (C 'BtnShortcuts').Add_Click({Show-PCMCommandPalette})
@@ -2180,7 +2193,7 @@ $script:FieldBookmark=Join-Path $script:ToolRoot "Config\resume-$env:COMPUTERNAM
 if(!$SmokeTest -and !$AuditSmokeTest){
     $script:Window.Add_ContentRendered({
         try{
-            if(Test-Path -LiteralPath $script:FieldBookmark){
+            if(!$script:Desk.Cover.IsVisible -and (Test-Path -LiteralPath $script:FieldBookmark)){
                 $page=[IO.File]::ReadAllText($script:FieldBookmark)
                 if($page -and $script:NavigationButtons.ContainsKey($page) -and $page -ne 'Rezumat' -and (Show-PCMConfirmDialog 'Corevia • Continuare' "Reiei pagina «$page» de pe acest calculator? Nu se repetă operații." 'Reia')){
                     Invoke-PCMNavigateToTab $script:NavigationButtons[$page].DataContext
@@ -2233,7 +2246,13 @@ if($LayoutSmokeTest){
             $view=C 'PageViewport'
             $tabs=C 'MainTabs'
             if($view.ActualWidth -le 0 -or $view.ActualHeight -le 0 -or $view.ScrollableWidth -gt 1){throw "Rezumat tăiat: $size / $($view.ScrollableWidth)"}
-            if($script:NavigationCompact -ne ($size[0] -lt 1110)){throw "Meniu incorect: $size"}
+            $layoutWidth=(C 'WorkspaceGrid').ActualWidth
+            $expectedCompact=switch([Corevia.Look]::Current.Nav){
+                Compact {$true}
+                Expanded {$layoutWidth -lt 970}
+                default {$layoutWidth -lt 1110 -or $script:Settings.CompactMode}
+            }
+            if($script:NavigationCompact -ne $expectedCompact){throw "Meniu incorect: $size / $layoutWidth / $([Corevia.Look]::Current.Nav)"}
             if((C 'NavScrollViewer').ActualHeight -lt 42){throw "Meniu indisponibil: $size / $((C 'NavScrollViewer').ActualHeight)"}
             foreach($name in 'BtnGlobalCancel','CmbProfile','BtnGuidedFull','BtnGuidedQuick','BtnRunAudit','BtnQuickSaveReport','BtnTheme'){
                 $button=C $name
@@ -2326,7 +2345,7 @@ if($LayoutSmokeTest){
                 $controls=@(Get-PCMLogicalChildren $owned[0])
                 $pin=$controls|Where-Object {$_ -is [Windows.Controls.Button] -and $_.Content -eq '★  Favorite'}|Select-Object -First 1
                 if($pin){$pin.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent))}
-                if($controls|Where-Object {$_ -is [Windows.Controls.CheckBox] -and $_.Content -eq 'Dezactivează animațiile'}){$script:PrefsChecked=$true}
+                if($controls|Where-Object {$_ -is [Windows.Controls.Button] -and $_.Name -eq 'EditAppearance' -and $_.IsEnabled -and $_.IsVisible}){$script:PrefsChecked=$true}
             }finally{$owned[0].Close()}
         })
         $script:Settings.FavoriteCommands=@()
@@ -2383,6 +2402,7 @@ if($LayoutSmokeTest){
             if((C 'CpuTrend').Points.Count -gt 30){throw 'Seria CPU crește peste limită.'}
             if($seq%10 -eq 0){Set-PCMCompactNavigation}
         } $SoakSeconds
+        Test-WorkspaceLook
         "LAYOUT_OK $Edition $results STOP_OK RACE_OK PANELS_OK PEAK=$peak"
     } finally { $script:Window.Close() }
     return
@@ -2462,6 +2482,10 @@ $script:Window.Add_ContentRendered({
     }
     (C 'TxtFooterHint').Text="$($script:OperatorIdentity.DisplayName.ToUpperInvariant()) // RAPORT ÎN MEMORIE PÂNĂ LA EXPORT"
     if($SafeMode){$script:OfflineMode=$true;(C 'ChkOfflineMode').IsChecked=$true;Set-PCMState $false 'Mod sigur · LITE • fără audit automat';return}
+    if($script:Desk.Cover.IsVisible){
+        if($script:Settings.StartDashboard -ne $false -or $DeskTool -or $script:Desk.Private){return}
+        Set-DeskVisible $false
+    }
     if([bool]$script:Settings.ShowStartupAudit){Show-PCMStartupAuditPicker}else{$mode=[string]$script:Settings.DefaultAudit;if($mode -in 'Rapid','Complet','Apps','Hardware','Security'){Start-PCMAudit -AuditMode $mode}else{Set-PCMState $false 'Pregătit — pornire fără audit conform configurării.'}}
 })
 $script:Window.Add_Closing({

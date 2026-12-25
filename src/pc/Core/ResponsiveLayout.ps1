@@ -140,7 +140,7 @@ function Update-PCMShell {
     $width=(C 'WorkspaceGrid').ActualWidth
     $height=$script:Window.ActualHeight
     if($width -lt 1 -or $height -lt 1){return}
-    $small=($width -lt 1110 -or $script:Settings.CompactMode)
+    $small=([Corevia.Skin]::Narrow($width,1110) -or ([Corevia.Look]::Current.Nav -eq "Auto" -and $script:Settings.CompactMode))
     if($script:NarrowLayout -ne $small){
         $script:NarrowLayout=$small
         if($script:NavigationCompact -ne $small){Set-PCMCompactNavigation}

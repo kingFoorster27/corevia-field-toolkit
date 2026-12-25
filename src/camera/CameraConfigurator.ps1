@@ -1,4 +1,5 @@
 ﻿param(
+    [string]$Appearance='',[string]$DeskTool='',
     [ValidateSet('Lite')][string]$Edition='Lite',
     [switch]$SafeMode,
     [switch]$SmokeTest,
@@ -15,6 +16,8 @@ if($SafeMode){$SafeMode=$true;$Edition='Lite'}
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+. (Join-Path $PSScriptRoot 'Core/Appearance.ps1')
+if(![Corevia.Look]::Start($Appearance,($SmokeTest -or $LayoutSmokeTest -or $DiscoverySmokeTest -or $IntegratedWebViewSmokeTest -or [bool]$UiSnapshotPath))){return}
 
 $script:Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Import-Module (Join-Path $script:Root 'Core\DiscoveryEngine.ps1') -Force
@@ -109,7 +112,7 @@ function Enable-CoreviaMotion([Windows.Window]$Target){
 }
 
 function Update-CameraLayout {
-    $narrow=$window.ActualWidth -lt 1050
+    $narrow=[Corevia.Skin]::Narrow($window.ActualWidth/$window.Content.LayoutTransform.Value.M11,1050)
     $showConfig=$narrow -and $script:ShowConfig
     $showTools=$narrow -and $script:ShowTools
     $script:ToolsCard.Visibility=if($narrow -and -not $showTools){'Collapsed'}else{'Visible'}
@@ -839,7 +842,6 @@ $script:ProjectButton.Add_Click({Show-ProjectDialog})
 $script:FieldDesk.Content="Field Mode · $Edition · Ctrl+K"
 if($Edition -eq 'Lite'){$script:BatchButton.Visibility='Collapsed'}
 $script:FieldDesk.Add_Click({Show-CameraDesk})
-$window.Add_PreviewKeyDown({param($source,$evt)if($evt.Key -eq 'K' -and [Windows.Input.Keyboard]::Modifiers -eq 'Control'){$evt.Handled=$true;Show-CameraDesk}})
 $script:CapacityButton.Add_Click({Show-CameraCapacity})
 $script:LiveButton.Add_Click({Show-FieldMonitor})
 $script:UpsButton.Add_Click({Show-FieldUps})
@@ -913,6 +915,9 @@ $camGroups=@(
 Initialize-Board $window $script:Root $Edition $camGroups -Check:($LayoutSmokeTest -or $SmokeTest -or $IntegratedWebViewSmokeTest) -Safe:$SafeMode
 . (Join-Path $PSScriptRoot 'Core\Language.ps1')
 Initialize-FieldLanguage $window -Preview:($SmokeTest -or [bool]$UiSnapshotPath -or $LayoutSmokeTest -or $IntegratedWebViewSmokeTest)
+Connect-WorkspaceLook Camera ($SmokeTest -or $LayoutSmokeTest -or $DiscoverySmokeTest -or $IntegratedWebViewSmokeTest -or [bool]$UiSnapshotPath)
+. (Join-Path $script:Root 'Core/InlinePreview.ps1')
+Initialize-InventoryPreview
 if($LayoutSmokeTest){
     $window.ShowActivated=$false
     $window.ShowInTaskbar=$false
@@ -1005,6 +1010,7 @@ if($LayoutSmokeTest){
             Update-CameraLayout
             if(!$script:DevicesGrid.Items.Count){throw 'Selecție pierdută.'}
         } $SoakSeconds
+        Test-WorkspaceLook
         'CAMERA_LAYOUT_OK'
     }finally{$window.Close()}
     return

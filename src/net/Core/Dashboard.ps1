@@ -26,7 +26,7 @@ function Clear-Router([string]$Reason='Introdu datele unui cont cu acces de citi
     Reset-Telemetry
     $script:RouterClock.Stop()
     if($script:RouterLogin){$script:RouterLogin.Password.Dispose()}
-    $script:RouterLogin=$null;$script:RouterView=$null
+    $script:RouterLogin=$null;$script:RouterView=$null;$script:RouterSampleUtc=$null;$script:RouterExample=$false
     $script:PortReference=$null;$script:PortCurrent=$null
     (C 'RouterSecret').Clear()
     (C 'RouterPorts').Children.Clear()
@@ -44,6 +44,8 @@ function Show-RouterData($Data,[switch]$Example){
     $script:Failures=0
     Add-NetTimeline $Data $v
     $script:RouterView=$v
+    $script:RouterSampleUtc=([datetime]$Data.Stamp).ToUniversalTime()
+    $script:RouterExample=[bool]$Example
     $script:PortCurrent=New-PortReference $Data $v
     $priorSignal=$script:Signals.Count
     Add-Telemetry $Data $v $script:PortCurrent
@@ -76,6 +78,16 @@ function Show-RouterData($Data,[switch]$Example){
             $b.Margin='0,1,8,7';$b.Padding=3
             $b.Foreground=Brush '#FFFFFF'
             $b.Background=Brush $(if($p.Alertă -ne '—'){'#A22C4A'}elseif($p.Stare -ne 'Activ'){'#52677C'}elseif($p.Port -like 'sfp*'){'#2256A2'}elseif($p.Viteză -match '^(10|100)\s*M'){'#88501C'}else{'#006E74'})
+            $label=[Windows.Controls.TextBlock]::new()
+            $label.Text=[string]$b.Content;$label.FontSize=12;$label.TextAlignment='Center';$label.Foreground='White'
+            $chip=[Windows.Shapes.Path]::new()
+            $chip.Data=[Windows.Media.Geometry]::Parse('M0 0 H42 V15 H30 V20 H12 V15 H0 Z M5 1 V8 M10 1 V8 M15 1 V8 M20 1 V8 M25 1 V8 M30 1 V8 M35 1 V8')
+            $chip.Stroke='#E5F6F9';$chip.StrokeThickness=1.5;$chip.Fill='#0A1822';$chip.HorizontalAlignment='Center'
+            $chip.Margin='0,2,0,3'
+            $stack=[Windows.Controls.StackPanel]::new()
+            $null=$stack.Children.Add($chip);$null=$stack.Children.Add($label)
+            $b.Content=$stack;$b.Height=106
+            [Windows.Automation.AutomationProperties]::SetName($b,$label.Text)
             if($fresh){$b.Add_Click({
                 param($button,$e)
                 $t=C 'RouterTable'
@@ -132,7 +144,6 @@ function Initialize-RouterPanel {
     Reset-Telemetry
     (C 'FieldNet').Add_Click({Show-FieldNet})
     (C 'Timeline').Add_Click({Show-NetTimeline})
-    $script:Window.Add_PreviewKeyDown({param($source,$evt)if($evt.Key -eq 'K' -and [Windows.Input.Keyboard]::Modifiers -eq 'Control' -and !$script:Worker){$evt.Handled=$true;Show-FieldNet}})
     (C 'SignalHistory').Add_Click({Show-SignalHistory})
     $script:RouterClock=[Windows.Threading.DispatcherTimer]::new()
     $script:RouterClock.Add_Tick({if(!$script:Worker){Start-RouterRead}})

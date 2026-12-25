@@ -68,5 +68,14 @@ function Show-CoreviaOfflineDesk([switch]$NetworkOnly,[switch]$Check){
             if($grid.Items.Count -or $open.IsEnabled){throw 'Selecție offline invalidă'}
             "SSD_OK $Edition Catalog=$($desk.Tag.Count)"
         }finally{$desk.Close()}
-    }else{$null=$desk.ShowDialog()}
+    }else{
+        [Corevia.Skin]::Apply($desk)
+        $desk.Add_PreviewKeyDown({param($source,$evt)
+            if($evt.Key -eq 'T' -and [Windows.Input.Keyboard]::Modifiers -eq 'Control, Shift'){
+                $evt.Handled=$true
+                if([Corevia.Skin]::Edit($source)){[Corevia.Skin]::Apply($source)}
+            }
+        })
+        $null=$desk.ShowDialog()
+    }
 }

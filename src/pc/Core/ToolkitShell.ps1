@@ -105,7 +105,7 @@ function Initialize-PCMPanels {
         Receive-PCMPanelJobs
         if(!$SmokeTest -and !$AuditSmokeTest -and $script:Settings.LiveMetrics -and
            $script:Window.IsVisible -and $script:Window.WindowState -ne 'Minimized' -and
-           (C 'LivePanel').IsVisible -and [datetime]::UtcNow -ge $script:NextSample){
+           ((C 'LivePanel').IsVisible -or ($script:Desk -and $script:Desk.Cover.IsVisible -and !$script:Desk.Private)) -and [datetime]::UtcNow -ge $script:NextSample){
             $script:NextSample=[datetime]::UtcNow.AddSeconds(4)
             Start-PCMPanelJob Metrics
         }

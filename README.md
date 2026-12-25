@@ -2,29 +2,47 @@
 
 # Corevia Field Toolkit LITE
 
-**Windows setup and diagnostics, CCTV configuration and network monitoring for field technicians**
+**Windows diagnostics, camera setup and network monitoring for field technicians**
 
-[**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [Illustrated guide (PDF)](docs/Corevia-Field-Toolkit-LITE-Guide.pdf)
+[What's new in 7.5.1](#pc-toolkit-751) · [Four themes](#four-ways-to-work) · [Quick start](#quick-start)
+
+[**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [Earlier interface guide (PDF)](docs/Corevia-Field-Toolkit-LITE-Guide.pdf)
 
 [GPL-3.0-only](LICENSE) &nbsp; / &nbsp; [Build from source](#build-from-source) &nbsp; / &nbsp; [Contribute](CONTRIBUTING.md) &nbsp; / &nbsp; [Report an issue](https://github.com/kingFoorster27/corevia-field-toolkit/issues/new)
 
 </div>
 
-[![PC Toolkit LITE — workstation overview, live CPU, memory and disk charts, and the complete navigation menu](docs/images/pc-toolkit-en-6.0.1.png)](docs/images/pc-toolkit-en-6.0.1.png)
+[![PC Toolkit LITE — workstation overview, live CPU, memory and disk charts, and the complete navigation menu](docs/images/pc-toolkit-en-7.5.1.png)](docs/images/pc-toolkit-en-7.5.1.png)
 
-## PC Toolkit 6.0.1
+## PC Toolkit 7.5.1
 
-**Diagnosing a PC?** Start with **Quick audit**, then open **Findings**. Version 6.0.1 fixes a crash when an audit returns just one finding. If Windows requires administrator access to check BitLocker or SMBv1, the report tells you which checks were skipped.
+**Slow startup or an unexpected restart?** Open **Startup is slow** to look for delays, or **Crashes & updates** to review the last 14 days of Windows events. Switch between CPU, memory and disk charts on the dashboard. For a broader check, open the workspace, run **Quick audit** and review **Findings**.
 
 **Setting up a workstation?** In **WinUtil**, browse 237 apps with icons, grouped by category or sorted A–Z. Choose **Selected only** to review your list. **Reset filters** keeps your choices; **Clear selection** removes them from the current section.
 
 | Select apps in WinUtil | Check Windows and Office licenses |
 | :---: | :---: |
-| [![WinUtil catalog with three apps selected](docs/images/winutil-en-6.0.1.png)](docs/images/winutil-en-6.0.1.png) | [![Windows and Office status using demo data](docs/images/licensing-en-6.0.1.png)](docs/images/licensing-en-6.0.1.png) |
+| [![WinUtil catalog with three apps selected](docs/images/winutil-en-7.5.1.png)](docs/images/winutil-en-7.5.1.png) | [![Windows and Office status using demo data](docs/images/licensing-en-7.5.1.png)](docs/images/licensing-en-7.5.1.png) |
 
 **Licensing** checks local activation status without displaying product keys. It links to Windows settings for edition changes and to official installation media. If Setup offers a keyless install, you can activate later. FULL also lets you select an edition from a mounted Windows ISO.
 
-Based on [WinUtil by Chris Titus Tech and contributors](https://github.com/ChrisTitusTech/winutil/tree/26.12.13). The adapted English-language workspace opens in a separate administrator window. [See the integration notes and differences](docs/windows.md) · [Credits and license](docs/images/credits-en-6.0.1.png)
+Based on [WinUtil by Chris Titus Tech and contributors](https://github.com/ChrisTitusTech/winutil/tree/26.12.13). The adapted English-language workspace opens in a separate administrator window. [See the integration notes and differences](docs/windows.md) · [Credits and license](docs/images/credits-en-7.5.1.png)
+
+## Four ways to work
+
+Pick a theme when a tool starts. **Vanguard** is the default for new profiles. Check **Use as default** to skip the prompt on your next launch. Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> to change the theme, accent, text size, navigation, spacing or motion.
+
+| Vanguard · PC Toolkit | Corevia Dark · NET OPS |
+| :---: | :---: |
+| [![Vanguard with quick checks and a CPU graph](docs/images/pc-vanguard-7.5.1.png)](docs/images/pc-vanguard-7.5.1.png) | [![Corevia Dark with side navigation](docs/images/net-dark-7.5.1.png)](docs/images/net-dark-7.5.1.png) |
+| **Relay · PC Toolkit** | **Pulse · Camera Configurator** |
+| [![Compact numbered tools in Relay](docs/images/pc-relay-7.5.1.png)](docs/images/pc-relay-7.5.1.png) | [![Camera tools in Pulse with large single-column controls](docs/images/camera-pulse-7.5.1.png)](docs/images/camera-pulse-7.5.1.png) |
+
+Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search the current app in English or Romanian. Try `battery`, `ONVIF` or `retea`. Use ↑ and ↓ to select, Enter to open and Esc to clear the search. With no search active, Esc returns to the workspace.
+
+- **Simple** starts with common tasks. Switch to **Advanced** to browse the rest. Star a tool to keep it in **Pinned**. Undo restores the previous dashboard layout after a reset, even after restarting the app. It does not undo changes made to a PC or device.
+- **Presentation** hides device details on the dashboard only. Check other windows, screenshots and reports before sharing.
+- **Portable preferences:** create an empty `Corevia.portable` file next to the three application folders before launch. The tools will store appearance, language and dashboard preferences there. This does not move logs or credentials.
 
 ## Choose a tool
 
@@ -32,7 +50,11 @@ Based on [WinUtil by Chris Titus Tech and contributors](https://github.com/Chris
 | --- | --- | --- |
 | A workstation takes several minutes to start. | **PC Toolkit** | Run **Quick audit**, review **Findings**, then open **Field Mode → Startup analysis**. |
 | A newly installed camera needs an address. | **Camera Configurator** | Use **Quick discovery**, confirm the device identity and open its web console. Check existing settings before applying changes. |
-| A camera keeps dropping offline. | **NET OPS** | Compare link speed, error counters and PoE readings on the camera's port. Select **Offline demo** to try the dashboard without a router. |
+| A camera keeps dropping offline. | **NET OPS** | Compare link speed, error counters and PoE readings on the camera's port. Select **Offline switch demo** to try the dashboard without a router. |
+
+**Camera Configurator:** select a device and enter its credentials to preview JPEG frames without saving them to disk. Use − / + to switch channels on compatible Dahua and Hikvision devices. Generic ONVIF preview uses the first profile. This is a periodic still image, not a video stream.
+
+**NET OPS:** open the offline switch demo to inspect eight simulated ports. With a supported device, check the age of the last reading before interpreting traffic or power usage. The dashboard flags old readings after a connection failure.
 
 | Camera Configurator | NET OPS |
 | :---: | :---: |
@@ -63,7 +85,7 @@ Recordings can include process names. Review them before sharing.
 
 | Folder | Application |
 | --- | --- |
-| `Corevia-PC-Toolkit-6.0.1` | `Corevia PC Toolkit LITE.exe` |
+| `Corevia-PC-Toolkit-7.5.1` | `Corevia PC Toolkit LITE.exe` |
 | `Corevia-Camera-Configurator` | `Corevia Camera Configurator LITE.exe` |
 | `Corevia-NET-OPS` | `Corevia NET OPS.exe` |
 

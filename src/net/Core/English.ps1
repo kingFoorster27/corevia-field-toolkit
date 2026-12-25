@@ -30,6 +30,7 @@ Windows Debugging Tools nu este instalat; sunt afișate metadatele și eveniment
 — = valoare necomunicată de echipament.|— = undisclosed equipment.
 … DUPĂ|... AFTER
 … ÎNAINTE|...FORWARDS
+‹    Înapoi|‹ Back
 Nume(?:le)? (?:scriitorului|Name(?:le) (?::writer
 parolă|password
 Acces direct|Direct access
@@ -251,10 +252,12 @@ activ|active
 Activ|Active
 Activ explicit|Actively explicit
 Activare Windows|Activate Windows
+Activat|Activated
 Activează echipamentul și configurează parola unică și recuperarea.|Enable the equipment and configure the unique password and recovery.
 spațiu|Space
 Actualizare aplicație|Application update
 Actualizare aplicație selectată|Selected application update
+Actualizare automată la pornirea suitei|Automatic update when starting the suite
 Actualizare disponibilă|Update available
 Actualizare în curs: {}.|Updated in progress: {}.
 Actualizare posibilă|Possible update
@@ -264,9 +267,11 @@ Actualizarea aplicațiilor este disponibilă numai în ediția FULL.|The applica
 Actualizarea selectată pentru {} s-a încheiat cu codul {}.|The selected update for the {} ended with code {}.
 Actualizarea semnăturilor Microsoft Defender s-a încheiat.|The Microsoft Defender signature update is over.
 Actualizări|Updates
+Actualizări    /    Versiuni și revenire|Updates / Versions and return
 Actualizări aplicații|Application updates
 Actualizări disponibile|Updates available
 Actualizări Windows|Windows updates
+Actualizările se aplică la următoarea lansare a modulelor. Datele versiunilor precedente rămân în folderele lor.|Updates apply to the next rollout of the modules. The data of the previous versions remains in their folders.
 Actualizată|Updated
 Actualizate: {}; omise: {}. Baseline-ul validează executabilul extras, separat de hash-ul pachetului descărcat.|Updated: {}; omise: {}. Baseline validates the executable extract, separate from the hash of the downloaded package.
 Actualizează acum|Update now
@@ -359,6 +364,8 @@ Alege Extended pe un echipament care expune MIB-urile standard.|Choose Extended 
 Alege Extins și indică auto sau un CIDR de maximum /24.|Choose Extended and indicate auto or CIDR of maximum /24.
 Alege fișierul. Opțional deschide căutarea publică după hash.|Choose the file. Optionally open the public search after the hash.
 Alege folder|Choose folder
+Alege o cale absolută.|Choose an absolute path.
+Alege o cheie RSA publică XML, nu cheia privată.|Choose a public XML RSA key, not your private key.
 Alege Pornire lentă după autentificare și rulează trierea.|Choose Slow Start after login and run triage.
 Alege presetul în selectorul de pornire sau în paleta Ctrl+K.|Choose the preset in the starting selector or in the Ctrl+K palette.
 Alege problema observată. Toolkit-ul construiește dovezi, corelează evenimentele și propune ordinea verificărilor și a remedierilor.|Choose the observed problem. The toolkit builds evidence, correlates events and proposes the order of checks and fixes.
@@ -664,6 +671,8 @@ Cadru incomplet.|Incomplete framework.
 Calculator CCTV: {}|CCTV calculator: {}
 Calculează SHA-256 și verifică semnătura Authenticode a unui fișier ales.|Calculate SHA-256 and check the Authenticcode signature of a chosen file.
 Cale|The Way
+Cale în afara pachetului.|Path outside the package.
+Cale invalidă în pachet.|Invalid path in the package.
 Calea completă a copiei|The full path of the copy
 Calitate|Quality
 Calitate rețea {} sec|Quality network {} sec
@@ -750,6 +759,7 @@ CE S-A GĂSIT EXACT|WHAT WAS FOUND EXACTLY
 CE S-A GĂSIT EXACT:|WHAT WAS FOUND EXACTLY:
 Ce vrei să verifici?|What do you want to check?
 Centralizează starea celor 39 de componente și lansează executabilele disponibile.|Centralize the state of the 39 components and launches the available executables.
+Centru de intervenție|Center of Intervention
 Centru operații|Center Operations
 Centru operații: modul îngust nu este activ.|Center operations: narrow mode is not active.
 Centrul de diagnostic și monitorizare rețea|Network Diagnostic and Monitoring Center
@@ -758,6 +768,9 @@ Checklist inițializare|Checklist initialization
 Checklist mentenanță lunară|Daily maintenance checklist
 Checklist necompletat.|Unfilled checklist.
 Checklistul devine activ după auditul final.|The checklist becomes active after the final audit.
+Cheie publică RSA invalidă.|Key public RSA invalid.
+Cheie publică XML|Public Key XML
+Cheie selectată. Salvează pentru a o folosi.|Selected key. Save to use it.
 chkdsk scan înainte de reparare|chkdsk scan before repair
 CIM + TRIM + Scheduled Tasks, fără optimizare efectivă|CIM + TRIM + Scheduled Tasks without effective optimization
 CIM performance counters, {} minute|CIM performance counters, {} minutes
@@ -828,6 +841,7 @@ Community-ul a fost folosit numai în memorie și nu este inclus în rezultat, j
 Community-ul este obligatoriu și va fi folosit numai în memorie.|Community is mandatory and will only be used in memory.
 Community-ul rămâne numai în memorie și nu este jurnalizat.|The community remains only in memory and is not journalistic.
 Community-ul SNMP este necesar și nu va fi salvat.|The SNMP community is necessary and will not be saved.
+Companie|Company
 Companie / identitate afișată|Company / identity displayed
 COMPARĂ|COMPARE
 Compară auditul actual cu baseline-ul aceleiași sesiuni sau cu ultimul raport salvat.|Compare the current audit with the baseline of the same session or with the last saved report.
@@ -934,6 +948,7 @@ Configurație și comportament de rețea|Configuration and network behavior
 Configurație WinHTTP directă.|Direct WinHTTP configuration.
 Configurație, adaptoare, rute, DNS, ARP, Wi-Fi, servicii și calitate externă când modul online este permis.|Configuration, adapters, routes, DNS, ARP, Wi-Fi, services and external quality when online mode is allowed.
 Configurator pe pași|Configurator on the Steps
+Configurează folderul local sau NAS.|Configure your local or NAS folder.
 CONFIGUREAZĂ MISIUNEA DE MENTENANȚĂ|SET UP THE MERGE OF FOCUS
 Confirmă backup-ul și rulează diagnosticul SMART aprofundat.|Confirm the backup and run the in-depth SMART diagnosis.
 Confirmă că ești autorizat să interoghezi switch-ul.|Confirm that you are authorized to interrogate the switch.
@@ -949,6 +964,7 @@ Confirmă pe switch: STP topology changes, MAC flapping, broadcast rate și port
 Confirmă politica organizației și produsul firewall terț înainte de modificare.|Confirms the organization's policy and the third-party firewall product before the modification.
 Confirmă profilul|Confirm Profile
 Confirmă remedierea, apoi repetă auditul DNS.|Confirm the remedy, then repeat the DNS audit.
+Confirmă separat existența unei copii a datelor și a cheilor de recuperare.|Confirms the existence of a copy of data and recovery keys separately.
 Confirmă și repetă pingul/auditul.|Confirm and repeat the pen/hearing.
 Confirmă stocarea, programul și redarea pe fiecare canal.|Confirms storage, program and playback on each channel.
 Confirmă testul|Confirm the test
@@ -1007,6 +1023,7 @@ Continuă cu verificarea funcțională și exportă raportul numai dacă este ne
 Continuă instalarea|Continue installation
 Continuă instalarea pregătită|Continue the ready installation
 Continuă planul în trepte din triere.|Continue the plan in steps of the triers.
+Conținut tăiat:|Content cut:
 Conținut tăiat: {} / {}|Cut Content: {} / {}
 Continuu, fără audio, 10% rezervă, bitrate ±30%. Fără Kbps măsurat folosim o ipoteză de 38/65 Kbps per MP și FPS, nu o valoare garantată.|Continuum, no audio, 10% reserve, bitrate ±30%. Without measured Kbps we use a 38/65 Kbps per MP and FPS hypothesis, not a guaranteed value.
 Contoare de fiabilitate indică erori pe {}|Reliability meters indicate errors on {}
@@ -1072,6 +1089,7 @@ Corelează semnalul, canalul, BSSID, rețelele vecine, driverul și WLAN events.
 Corelează temperaturile disponibile cu sarcina sistemului.|Correlate the available temperatures with the system load.
 Corelează timeline-ul cu update-uri, drivere, aplicații și reclamația utilizatorului.|Correlate the timeline with updates, drivers, apps and user complaint.
 Corelează ultima schimbare cu logurile și porturile care oscilează.|Correlate the last change with the logs and ports that oscillate.
+COREVIA   /   VIDEO WALL    •    F11 ecran complet    •    Esc închide|Corevia / VIDEO WALL • F11 full screen • Esc closes
 COREVIA / AUDIT SECURITATE CCTV|COREVIA / CCTV SECURITY AUDIT
 COREVIA / DIFERENȚE CONFIGURAȚIE · {}|Corevia / CONFIGURATION DIFFERENCES · {}
 COREVIA / MATRICE CAPABILITĂȚI · {}|COREVIA / CAPABILITY MATRIX · {}
@@ -1079,6 +1097,7 @@ COREVIA / PROFIL APLICAT · {}|Corevia / PROFILE APPLIED · {}
 COREVIA / PROFILURI DE INSTALARE|CORREVIA / INSTALLATION PROFILES
 COREVIA / TOPOLOGIE CANALE · {}|COREVIA / CHANNEL TOPOLOGY · {}
 COREVIA / VALIDARE FINALĂ · {}|Corevia / FINAL VALIDATION · {}
+Corevia Field Toolkit    /    LITE și FULL|Corevia Field Toolkit / LITE and FULL
 Corevia PC Toolkit • Configurare mentenanță|Corevia PC Toolkit • Maintenance Setup
 Corevia PC Toolkit pornit|Corevia PC Toolkit on
 COREVIA TECH SOLUTIONS // EXECUȚIE CONTROLATĂ|Corevia TECH SOLUTIONS // CONTROLLED EXECUTION
@@ -1166,6 +1185,7 @@ Degradare relevantă|Relevant degradation
 Degradări relevante față de istoricul anterior|Relevant degradations to previous history
 Delta: {} erori și {} discard-uri.|Delta: {} errors and {}s off.
 Dependență lipsă|Missing addiction
+Derulare orizontală:|Horizontal scrolling:
 Descarcă definiții din sursa configurată de organizație.|Download definitions from the source configured by the organization.
 Descarcă din sursa catalogată, verifică formatul și păstrează versiunea, URL-ul, hash-ul și Authenticode.|Download from the cataloguized source, check the format and keep the version, URL, hash and Authenticide.
 Descarcă o copie proaspătă din fila Utilitare. Executabilul expiră după 10 zile.|Download a fresh copy from the Utility tab. The executable expires after 10 days.
@@ -1191,6 +1211,7 @@ Deschide jurnalul|Open the journal
 Deschide NET OPS pentru remedieri de rețea.|Open NET OPS for network fixes.
 Deschide OPS LAB / TOPOLOGIE. Pentru nume, roluri și echipamente suplimentare bifează discovery-ul V3 și confirmă permisiunea. Trage de fundal pentru pan, folosește zoom-ul, apasă un nod pentru detalii și trage splitterul panoului de alerte ori folosește EXTINDE/ASCUNDE.|Open OPS LAB/TOPOLOGY. For names, roles and additional equipment tick off V3 discovery and confirm permission. Pull the pan for the background, use the zoom, press a node for details and the splitter of the alert panel or use EXTEND/HIDE.
 Deschide opțiunile|Open the options
+Deschide opțiunile de recuperare Windows|Open Windows Recovery Options
 Deschide pagina Windows Update fără instalare automată.|Open the Windows Update page without automatic installation.
 Deschide proiect Corevia|Open project Corevia
 Deschide raportul curent fără să scrie un fișier permanent.|Open the current report without writing a permanent file.
@@ -1253,6 +1274,7 @@ Diferențe compatibile pentru profilul selectat. Selectează un rând pentru res
 Diferențe față de {}: {}. Doar secțiunile salvate.|Differences from {}: {}. Just the saved sections.
 Diferențe incorecte.|Incorrect differences.
 Dimensiune|Size
+Dimensiune invalidă.|Invalid size.
 Din Diagnostic avansat rulează diagnosticul SMART.|From the Advanced Diagnosis runs the diagnosis of SMART.
 Director de backup Corevia invalid.|Director backup Corevia invalid.
 selecție|Selection
@@ -1435,6 +1457,7 @@ Eșantionează gateway/internet, loss, latență, trafic, erori, discard, broadc
 Escaladare cu hop-ul unde începe eșecul|Escalation with the hop where failure begins
 Escaladare WAN dacă gateway-ul rămâne stabil|WAN Escalation if the gateway remains stable
 ESnet nu publică binare Windows. Pregătește din catalog build-ul comunitar etichetat ar51an; aplicația păstrează URL-ul și SHA-256 și îl lansează numai la cerere.|ESnet does not publish Windows binaries. Prepare from the catalog communal build labeled arch51an; the app keeps URL and SHA-256 and release it only on request.
+Este activă versiunea de bază.|The basic version is active.
 Este necesar exact un INF și cel puțin un catalog.|Exactly one INF and at least one catalogue is required.
 Este necesară integrarea locală Libre Hardware Monitor.|Local integration Libre Hardware Monitor is required.
 Este necesară o repornire|A restart is required
@@ -1570,9 +1593,12 @@ Fișier ETL în Logs și referință în raport.|ETL file in Logs and reference 
 Fișier hosts extins|Files with expanded
 Fișier HTML nativ și referință în raportul sesiunii.|Native HTML file and reference in the session report.
 Fișier HTML și istoric JSON local.|HTML file and historical JSON local.
+Fișier incomplet.|Incomplete file.
 Fișier indisponibil|Fileless file
 Fișier JSON în Playbooks numai la comanda Salvează.|JSON file in Playbooks only on order Save.
+Fișier modificat:|Modified file:
 fișier nesemnat|Unsigned file
+Fișier obligatoriu lipsă:|Disclaimed file:
 Fișiere și catalog verificate. Confirmă că sursa este de încredere și selectează rândul pentru instalare.|Checked files and catalog. Confirms that the source is reliable and selects the row for installation.
 Fișiere spool locale|Local Spool Files
 Fișiere temporare|Temporary files
@@ -1633,6 +1659,7 @@ Folosește-l pentru raportul final complet al stației.|Use it for the station's
 Folosești același cont pe aceste fluxuri?|Do you use the same account on these streams?
 Fragmentare fișiere %|Fragmentation files %
 Fragmentare totală %|Total fragmentation %
+FULL    /    Funcții avansate     •     Schimbă în LITE|FULL / Advanced functions • Change to LITE
 FULL poate captura cu Pktmon. FULL și LITE pot analiza un PCAP/PCAPNG existent cu TShark pentru retransmisii, DNS, ARP, STP și protocoale.|FULL can capture with Pktmon. FULL and LITE can analyze an existing PCAP/PCAPNG with TShark for retransmissions, DNS, ARP, STP and protocols.
 Funcția poate fi indisponibilă sau există risc imediat pentru stabilitate, securitate ori recuperarea datelor.|The function may be unavailable or there is immediate risk for stability, security or data recovery.
 Funcție|Function
@@ -1714,7 +1741,9 @@ Identificator invalid.|Invalid identifier.
 Identitate execuție: {}|Identity execution: {}
 Verificare SHA-256: {}|Check SHA-256: {}
 Semnături Authenticode: {}|Authentico Signatures: {}
+Identitate operator    /    Companie și tehnician|Operator identity / Company and technician
 Identitate operator și companie|Operator and company identity
+Identitate pentru instrumentele pornite din această suită.|Identity for the tools started from this suite.
 Identitate persistentă pe SSD și asociată fiecărei sesiuni.|Persistent identity on SSD and associated with each session.
 Identitate și uptime echipament în raport.|Identity and uptime equipment in the report.
 Identitate, activare, timp și proxy|Identity, activation, time and proxy
@@ -1983,6 +2012,9 @@ Liber GiB|Free GiB
 Liber pe discul de sistem|Free on the system disc
 Licență|License
 Licență comercială necesară pentru uz comercial|Commercial license required for commercial use
+Licență gratuită|Free license
+Licență gratuită    /    Utilizare personală și profesională|Free license / Personal and professional use
+Licența lipsește. Verifică pachetul oficial de la corevia.ro/instrumente/.|The license is missing. Check the official package from Corevia.ro/instruments/.
 Licențiat|Licensed
 LIMITĂ / OBSERVAȚIE|LIMIT / OBSERVATION
 Limitări întâlnite la scanare|Limitations encountered in the scan
@@ -1993,7 +2025,9 @@ Lipsesc semnături.|There are no signatures.
 lipsește|lacking
 Lipsește|Missing
 Lipsește acțiunea de inițializare.|The initialization action is missing.
+Lipsește aplicația alăturată|Missing the adjoining app
 Lipsește estimarea.|The estimate is missing.
+Lipsește folderul Corevia-NET-OPS|Missing Corevia-NET-OPS folder
 Lipsește local|Missing locally
 Lipsește progresul.|The progress is lacking.
 Lipsește seria pentru identificarea echipamentului.|Missing the series for the identification of equipment.
@@ -2006,9 +2040,11 @@ Lista read-only a actualizărilor pentru aplicații a fost generată.|The read-o
 Lista SMART nu a putut fi interpretată.|The SMART list could not be interpreted.
 Listează hop-urile până la țintă fără rezolvare inversă lentă.|List hops to the target without slow reversal.
 Listeneri și conexiuni active complete.|Full active listening and connections.
+LITE    /    Fără administrator    •    Schimbă în FULL|LITE / No administrator • Change to FULL
 LITE • fără elevare • {}|LITE • no elevation • {}
 LITE diagnostichează coada; remedierea serviciului necesită FULL / administrator.|LITE diagnoses the queue; repairing the service requires FULL / administrator.
 LITE nu solicită elevare și permite numai monitorizare, analiză și curățarea TEMP a utilizatorului.|LITE does not require elevation and allows only monitoring, analysis and cleaning of the user.
+LITE pornește fără drepturi de administrator.|LITE starts without administrator rights.
 Local sau ICMP filtrat|Local or ICMP filtered
 Locație|Location
 Locație / sursă|Location / source
@@ -2025,6 +2061,7 @@ Mai multe gateway-uri. Introdu manual unul dintre: {}|More gateways. Manually en
 Mai multe rute implicite|More default routes
 Mai vechi de 7 zile|Older than 7 days
 Management SSH/Web/SNMP și descriere de infrastructură.|SSH/Web/SNMP management and infrastructure description.
+Manifest incomplet.|Incomplete manifesto.
 Manifest și hash-uri utilitare|Manifesto and utilitarian hashs
 Manifestul SHA-256 lipsește.|The SHA-256 manifesto is missing.
 Mărește durata monitorizării dacă problema este intermitentă.|Increases the duration of monitoring if the problem is intermittent.
@@ -2190,7 +2227,9 @@ nesemnalat|Unsignaled
 Nespecificată|Unspecified
 Nesuportat/Eșuat|Unsupported/failed
 NET OPS   /   Utilitare locale|NET OPS / Local Utilities
+NET OPS nu a pornit.|NET OPS didn't start.
 NET OPS pornește pe Stație locală.|NET OPS starts on the local station.
+NET OPS se actualizează din pachetul complet sau din ZIP-ul dedicat.|NET OPS is updated from the full package or the dedicated ZIP.
 Nicio acțiune.|No action.
 Nicio alertă critică sau avertizare în cele două audituri.|No critical alert or warning in the two audits.
 Nicio comandă găsită|No order found
@@ -2301,6 +2340,7 @@ Nu porni serviciile în masă; verifică individual rolul, trigger-ele și Event
 Nu pot elimina adresa temporară: {} Închizi oricum?|I can't remove the temporary address: {} You close anyway?
 nu răspunde|not responding
 Nu s-a putut deschide|Couldn't open
+Nu s-a putut porni aplicația|The app could not be started
 Nu s-a salvat. {}|He didn't save himself. {}
 Nu schimba DNS corporativ fără aprobare|Don't change corporate DNS without approval
 Nu se aplică automat modificări|No changes automatically apply
@@ -2310,6 +2350,7 @@ Nu solicită și nu salvează credențiale.|Don't ask for or save credentials.
 Nu sunt acceptate directoare redirecționate.|Redirected directories are not accepted.
 Nu sunt detectate actualizări software în așteptare|No software updates pending detected
 Nu sunt dispozitive în listă. Verifică adaptorul sau introdu IP-ul.|There are no devices in the list. Check the adapter or enter your IP.
+Nu sunt necesare parole.|No passwords are required.
 Nu sunt selectate implicit. Operațiile roșii cer backup verificat și fereastră aprobată.|They are not selected by default. Red operations require verified backup and approved window.
 Nu toate constatările au remediere automată; unele cer investigație manuală.|Not all findings have automatic fix; some require manual investigation.
 Nu; fișierele TEMP sunt șterse|No; TEMP files are deleted
@@ -2375,6 +2416,8 @@ Operația poate modifica starea de identitate a sistemului.|The operation may ch
 Operație|Operation
 Operație activă|Active operation
 Operație în curs|Operation in progress
+Operație în curs. Așteaptă finalizarea verificării.|Operation in progress. Wait for the completion of the check.
+Operație în curs…|Operation in progress...
 Operație necunoscută.|Unknown surgery.
 Operație nereușită|Unsuccessful operation
 Operație nereușită: {}|Unsuccessful operation: {}
@@ -2400,6 +2443,7 @@ Oprirea nu a fost inițiată.|The stop was not initiated.
 oprit|stopped
 Oprit|Stopped
 Oprit de watchdog|Stopped by watchdog
+Oprit sau indisponibil|Stopped or unavailable
 Oprit. Rezultatele anterioare nu au fost modificate.|Stopped. Previous results have not been altered.
 Oprită|Stopped
 Oprită explicit de operator.|Explicitly stopped by the operator.
@@ -2448,6 +2492,7 @@ Pachet importat|Imported package
 Pachet local • necesită instalare|Local package • requires installation
 Pachet modificat după export.|Package modified after export.
 Pachet portabil ori installer asistat în Integrations.|Portable package or asymber assisted in Integrations.
+Pachet prea mare.|Package too big.
 Pachet pregătit|Package Prepared
 Pachet QA pregătit.|QA package prepared.
 Pachet versiuni în Vault/Packages și index local.|Package versions in Vault/Packages and local index.
@@ -2495,8 +2540,10 @@ PC - înainte de mentenanță|PC - before maintenance
 PC fără administrator|PC without administrator
 PC lent / aplicație blocată|slow PC / blocked application
 PC lent / CPU, RAM sau disc 100%|slow PC, RAM or 100% disc
+PC și NET OPS solicită confirmare UAC în FULL.|PC and NET OPS require UAC confirmation in FULL.
 PC-ul nu a fost repornit de mult timp|PC hasn't been restarted for a long time
 PC-ul poate funcționa, dar există degradare, risc sau o condiție care merită confirmată și remediată.|The PC may work, but there is degradation, risk or condition that is worth confirming and remedied.
+PC, recuperare, camere și rețea.|PC, recovery, cameras and network.
 PCAPNG și analiză protocolară.|PCAPNG and protocol analysis.
 PDF final exportat ({}):|Exploited final PDF ({}):
 PDF paginat și istoric JSON local.|PDF paged and historical JSON local.
@@ -2572,7 +2619,9 @@ Pornește-o numai când există timp suficient și evită benchmark-ul simultan.
 Pornești mentenanța ghidată?|Do you start guided maintenance?
 Pornire automată|Automatic start
 Pornire automată: {}|Automatic start: {}
+Pornire întreruptă (cod|Start-up interrupted (code
 Pornire lentă|Slow start
+Pornire nereușită (|Unsuccessful start (
 Pornire operație|Starting operation
 Pornire sau autentificare lentă|Start or logging in
 Pornire serviciu pe țintă prin canal administrativ existent|Start-up service on target through existing administrative channel
@@ -2605,11 +2654,13 @@ Porturi cu erori și recomandarea de izolare.|IVORS with errors and isolation re
 Porturi deschise, produs și versiune probabilă.|Open ports, product and probable version.
 Porturi și servicii deschise|Open ports and services
 Porturi TCP observate|TCP ports observed
+Porturi, trafic și PoE   ·|Ports, traffic and PoE ·
 Porturi: {}|Ports: {}
 Posibil|Possibly
 Pot întrerupe conexiunile, elimina LSP-uri sau proxy-ul organizației și pot necesita restart. Folosește-le numai după exportul raportului și confirmarea configurației.|They can interrupt connections, remove LSPs or the proxy of the organization, and require restarting. Use them only after exporting the report and confirming the configuration.
 Potențială — versiunea nu este confirmată automat|Potential — version is not automatically confirmed
 Poți deschide aplicația și fără să rulezi un audit.|You can also open the application without running an audit.
+Poți factura serviciile prestate. Nu poți revinde sau republica aplicațiile.|You can invoice the services provided. You can't resell or republish apps.
 Poți șterge fișierele temporare vechi; elementele blocate vor fi omise.|You can delete old temporary files; locked items will be omitted.
 Potrivirea este orientativă după numele produsului. Catalogul KEV nu oferă întotdeauna intervale de versiuni suficiente; verifică advisory-ul producătorului înainte de concluzie.|The match is indicative of the product name. The KEV catalogue does not always provide sufficient version intervals; it verifies the manufacturer's advisory before the conclusion.
 Potriviri potențiale, CVE, acțiunea cerută și marcaj ransomware.|Potential matches, CVE, required action and ransomware marking.
@@ -2624,8 +2675,10 @@ Pozitiv|Positive
 Pragul nu este numeric.|The threshold is not numerical.
 pragul nu s-a declanșat în interval|the threshold did not go off in the interval
 Praguri pentru calitate și ordinea verificării QoS/congestiei.|Quality thresholds and order of QoS/congestion verification.
+Prea multe fișiere.|Too many files.
 Predare · {} · Semnături desenate, fără certificare digitală.|Teaching · {} · Drawings without digital certification.
 Predare: export invalid.|Teaching: invalid export.
+Preferințe salvate.|Saved preferences.
 Preferințele nu au putut fi salvate pe acest suport.|Preferences could not be saved on this support.
 Preferințele sunt păstrate pe SSD. Rapoartele nu sunt salvate automat.|Preferences are kept on SSD. Reports are not automatically saved.
 Pregătește installerul Nmap din Utilitare și finalizează instalarea interactivă.|Prepares the Nmap installer in Utility and completes the installation interactively.
@@ -2681,6 +2734,7 @@ Producător UPnP|UPnP Producer
 Producătorul detectat nu oferă o legătură de garanție configurată.|The detected manufacturer does not provide a configured warranty link.
 Producătorul nu este Lenovo, Dell sau HP; folosește suportul oficial al producătorului detectat.|The manufacturer is not Lenovo, Dell or HP; uses the official support of the detected manufacturer.
 Produs|Product
+Produs sau pachet invalid.|Product or invalid package.
 Produs: Corevia PC Toolkit {}|Product: Corevia PC Toolkit {}
 Profil|Profile
 Profil {}|Profile {}
@@ -2742,6 +2796,9 @@ Proxy activ fără server lizibil|Active Proxy without legible server
 Proxy efectiv, erori TLS și consumul proceselor browser.|Actual proxy, TLS errors and consumption of browser processes.
 Proxy utilizator|User Proxy
 Proxy-ul WinHTTP de sistem va fi eliminat; nu continua dacă organizația îl folosește.|The WinHTTP system proxy will be removed; it does not continue if the organization uses it.
+Publicare indisponibilă|Unavailable publication
+Publicare invalidă.|Invalid publication.
+Publicări semnate   /   PC|Publications signed / PC
 Punctele de restaurare nu sunt disponibile pe această ediție/configurație Windows.|Restoration points are not available on this edition/configuration of Windows.
 Punctul de restaurare a fost creat.|The restoration point was created.
 Pune accent pe filesystem, SMART, temperaturi, persistență și resurse.|Emphasize the filesystem, SMART, temperatures, persistence and resources.
@@ -2840,6 +2897,7 @@ REFERINȚE|REFERENCES
 Referințe absolute în motoare|Absolute references in engines
 Registry, CIM, Scheduled Tasks, WMI, extensii|Registry, CIM, Scheduled Tasks, WMI, extensions
 Reia|Reya
+Reia   /|Reirea /
 Reia rămase|Resume
 Reiei pagina «{}» de pe acest calculator? Nu se repetă operații.|Resume the page “{}” on this computer? No operations are repeated.
 Reîncarcă|Recharge
@@ -2943,11 +3001,13 @@ Rețele|Networks
 Retenție estimată: {0:N1} zile pe {1} TB utili|Estimated Retention: {0:N1} Days on {1} Useful TB
 reușit|Successful
 reușită|Successful
+Revenire efectuată. Actualizarea automată este oprită.|Return made. The automatic update is turned off.
 Reverifică disponibilitatea.|Recheck availability.
 Reverifică local|Recheck local
 Reverifică VSS și serviciile writerelor.|Recheck VSS and the services of the writers.
 Reverificare VSS în curs...|Revification VS in progress...
 Revine la zoom 100% și poziția inițială|Returns to 100% zoom and initial position
+Revino la versiunea precedentă   /|Return to the previous version /
 Revizuiește actualizările, fereastra de mentenanță și politica organizației înainte de instalare.|Review updates, maintenance window and organization policy before installation.
 Revizuiește manual update-urile și politicile de restart.|Manually review updates and restart policies.
 Revizuiește rezultatul.|Review the result.
@@ -3059,6 +3119,8 @@ Rută implicită prin {}|Default route through {}
 Rută implicită Windows.|Default route Windows.
 Ruta nu are un handler valid sau nu există în catalog|The route does not have a valid handler or does not exist in the catalog
 Rutare|Routine
+Rutare greșită|Wrong roaring
+Rutare NET OPS greșită|Wrong NET OPS routing
 RUTARE ȘI DNS|RUTING AND DNS
 RX + TX din ultima citire, per interfață, nu per client. Mai multe dispozitive pot împărți un port.|RX + TX of the last reading, per interface, not per client. More devices can share a port.
 S-a trimis un singur echo ICMP fără răspuns.|Only one ICMP unanswered echo.
@@ -3067,10 +3129,12 @@ Safety Scanner necesită o copie proaspătă. Dezactivează modul offline și ac
 SALVEAZĂ|SAVE
 Salvează activitatea utilizatorilor și programează repornirea.|Saves user activity and schedules reboot.
 Salvează auditul inițial dacă vrei să păstrezi toate datele. Măsurătorile rămân în comparație.|Save the initial audit if you want to keep all the data. The measurements remain in comparison.
+Salvează identitatea|Save identity
 Salvează întâi o referință.|Save a reference first.
 Salvează lucrul. Citește mai întâi starea discurilor. Dacă există erori, verifică backupul înainte de teste suplimentare.|Save work. Read the status of the discs first. If there are errors, check the backup before additional tests.
 Salvează lucrul. Windows va cere să alegi între restart imediat și test la următoarea pornire.|Save work. Windows will ask you to choose between restart immediately and test at the next start.
 Salvează predarea HTML|Save HTML teaching
+Salvează sursa și preferințele|Save the source and preferences
 Salvează un raport HTML standalone, ușor de deschis în orice browser.|Save an easy-to-open HTML report in any browser.
 Sănătate|Health health
 Sănătate avansată SSD/HDD|Advanced health SSD/HDD
@@ -3101,6 +3165,7 @@ Scanează toate fișierele accesibile; poate dura ore și poate utiliza intens d
 Scanează zonele uzuale de persistență și malware cu Microsoft Defender.|Scans the usual areas of persistence and malware with Microsoft Defender.
 Scanner malware portabil Microsoft, descărcat proaspăt la cerere. Copia locală este considerată expirată după 10 zile.|Microsoft portable malware scanner, freshly discharged on demand. The local copy is considered expired after 10 days.
 Scheduled Tasks cu rezultate problematice|Scheduled Tasks with problematic results
+Schimbă cheia publică de încredere|Change the public key of trust
 Schimbă ora la {} numai în modul Manual. Verifică ora PC-ului și impactul asupra înregistrării înainte de a continua.|Change the time to {} in Manual mode alone. Check your PC's time and impact on registration before proceeding.
 Schimbă tema fără să afecteze rezultatele sau operația curentă.|Change the theme without affecting the results or current operation.
 Schimbare|Change
@@ -3167,6 +3232,7 @@ Selectează adaptorul, confirmă întreruperea și evită rularea printr-o sesiu
 Selectează adaptorul.|Select the adapter.
 Selectează aplicația și apasă Actualizează. Este necesară o singură confirmare; bifele din pagina Acțiuni nu blochează actualizarea individuală.|Select the app and press Update. Only one confirmation is required; the bikes on the Actions page do not block the individual update.
 Selectează cel puțin auditul inițial și încă un pas.|Select at least the initial audit and one more step.
+Selectează cheia RSA publică (.xml)|Select the public RSA key (.xml)
 Selectează constatarea și apasă butonul de acțiune. Citește confirmarea.|Select the finding and press the action button. Read the confirmation.
 Selectează discul și confirmă. Nu opri PC-ul până la finalizarea indicată de firmware.|Select the disc and confirm. Do not turn off your PC until the firmware indicated completion.
 Selectează dispozitive pentru planul IP.|Select devices for the IP plan.
@@ -3200,6 +3266,7 @@ Selecție pierdută.|Lost selection.
 Selecție port invalidă.|Selection I'm empty.
 Selecție rămasă după filtrare.|Selection left after filtration.
 Selector audit la pornire|Support at startup
+Selector invalid.|Disabled selector.
 Self-test SMART {} inițiat pentru {}.|SMART {} probe initiated for {}.
 Semnal|Signal
 Semnal Wi-Fi|Wi-Fi Signal
@@ -3207,6 +3274,7 @@ Semnale de buclă sau protecție STP|STP loop or protection signals
 Semnalează surse care raportează MAC-uri diferite pentru același IP și anomalii de adresare observabile.|Reports sources that report different MACs for the same IP and observable addressing anomalies.
 Semnalele disponibile nu au depășit pragurile profilului.|The available signals did not exceed the profile thresholds.
 semnătură {}|signature {}
+Semnătura publicării nu este validă.|The signature of the publication is not valid.
 Semnături actualizate la {}.|Signatures updated to {}.
 Semnături Authenticode|Authentico signatures
 Semnăturile Defender sunt vechi|Defender's signatures are old
@@ -3359,6 +3427,7 @@ Spațiu redus pe {}|Reduced space on {}
 Spațiu utilizat și Storage Sense.|Used space and Storage Sense.
 Spațiul liber nu a putut fi citit: {}|Free space could not be read: {}
 SQL Server - servicii|SQL Server - services
+SSD offline    /    Diagnostic și utilitare portabile|SSD offline / Diagnosis and portable utilities
 SSD, RAM, temperaturi, baterie și incidente BSOD|SSD, RAM, Temperatures, Battery and Incidents BSOD
 SSH/Telnet, SCP, SFTP, Plink, Pageant și generator de chei, în executabile standalone.|SSH/Telenet, SCP, SFTP, Plink, Pageant and key generator, in standalone executables.
 Stabil|Stable
@@ -3374,6 +3443,7 @@ Stare fizică, evenimente și pașii SMART/chkdsk.|Physical condition, events an
 Stare generală: {}|General condition: {}
 STARE GENERALĂ: {}|GENERAL CONDITION: {}
 Stare încărcare, temperaturi disponibile și recomandări.|Charging status, available temperatures and recommendations.
+Stare NET OPS invalidă|Status NET OPS invalid
 Stare profil, servicii și indicii pentru autentificare/rutare.|Profile status, services and clues for authentication/route.
 Stare raportată de dsregcmd /status.|State reported by deregcmd /status.
 STARE REȚEA|STATUS NETWORK
@@ -3719,6 +3789,7 @@ Verifică imaginea, focalizarea și iluminarea IR.|Check the image, focus and il
 Verifică imediat backup-ul, cablurile/controlerul, SMART și rulează diagnosticele producătorului.|Check the backup, cables/controller, SMART and run manufacturer’s diagnostics.
 Verifică în consola produsului ultima execuție și posibilitatea de restaurare; apoi marchează confirmarea în aplicație.|Check in the product console the last execution and the possibility of restoration; then mark the confirmation in the application.
 Verifică în detaliu compatibilitatea pentru Windows 11.|Check the compatibility for Windows 11 in detail.
+Verifică instalarea VLC 3 x64 în Program Files.|Check the installation of VLC 3 x64 in Program Files.
 Verifică întâi copia în FULL.|Check the copy in FULL first.
 Verifică întâi hash-ul, apoi selectează utilitarul și confirmă repararea.|First check the hash, then select the utility and confirm the repair.
 Verifică integrarea Libre Hardware Monitor și drepturile contului.|Check the integration of Libre Hardware Monitor and account rights.
@@ -3768,8 +3839,10 @@ Verifică serverul DHCP, VLAN-ul și reînnoiește lease-ul după capturarea st�
 Verifică servicii, pending reboot și evenimente relevante înainte de reparații.|Check services, pending reboot and relevant events before repairs.
 Verifică serviciile Windows Update, accesul la WSUS/Internet și politica organizației.|Check Windows Update services, access to WSUS/Internet, and organization policy.
 Verifică serviciile, pending reboot, evenimentele Windows Update, CBS și DISM.|Check the services, pending reboot, Windows Update, CBS and DISM events.
+Verifică și activează actualizările din sursa salvată|Check and activate the saved source updates
 Verifică și poate repara fișierele protejate Windows.|Check and it can repair Windows protected files.
 Verifică și repară imaginea Windows și fișierele de sistem.|Check and repair Windows image and system files.
+Verifică spațiul liber și punctele de restaurare|Check the free space and restore points
 Verifică spațiul liber, tipul discului, TRIM și programarea optimizării fără a modifica volumul.|Check the free space, disc type, TRIME and optimization programming without changing volume.
 Verifică spațiul liber, tipul mediului, TRIM și programarea optimizării fără a modifica volumul.|Check the free space, the type of environment, TRIM and the programming of optimization without changing the volume.
 Verifică startup, servicii, taskuri, WMI, extensii de browser și semnături.|Check startup, services, tasks, WMI, browser extensions and signatures.
@@ -3795,6 +3868,7 @@ Verificare certificat și serviciu pe server|Certified verification and server s
 Verificare eșuată|Failed check
 Verificare fișier|File check
 Verificare în fundal|Check in the background
+Verificare încheiată. Un punct de restaurare nu este o copie a datelor.|Checked over. A restore point is not a copy of the data.
 Verificare indisponibilă: {} • {}|Checked unavailable: {} • {}
 Verificare indisponibilă: {}. {}|Unavailable check: {}. {}
 Verificare integritate Offline Vault...|Checking Offline Alert Vault...
@@ -3827,6 +3901,7 @@ Verificări exclusiv de rețea: interfață/BSSID/canal/evenimente WLAN, certifi
 Verificări hardware încheiate|Hardware checks completed
 Verificări la predare|Checks on teaching
 Verificări LITE și monitorizare fără elevare.|LITE checks and monitoring without elevation.
+Verificări locale, fără restaurare, ștergere sau modificarea configurației.|Local checks, no restoration, deletion or change configuration.
 Verificări read-only înainte de predarea instalației.|Read-only checks before the installation is handed over.
 Verificările de fundal nu s-au încheiat.|The background checks are not over.
 Verificările locale, gateway-ul și DNS-ul nu au produs alerte în fereastra testată.|Local checks, gateway and DNS did not produce alerts in the tested window.
@@ -3837,6 +3912,7 @@ Versiune disponibilă|Version available
 Versiune instalată|Installed version
 Versiune necunoscută.|Unknown version.
 Versiune produs|Product version
+Versiunea executabilului nu corespunde.|The executable version does not correspond.
 Versiunea semnăturilor și eventualele erori de sursă.|Signattone version and possible source errors.
 Vezi detalii|See details
 VIDEO_TDR_FAILURE • verifică jurnalul video și driverul GPU|VIDEO_TDR_FAILURE • check the video log and GPU driver
@@ -3897,4 +3973,5 @@ WPR Boot/General în FULL|WPR Boot/General in FULL
 WPR General/CPU/Disk în FULL|WPR General/CPU/Disk in FULL
 Writeri clasificați ca OK, tranzitorii sau problemă.|Writers classified as OK, transient or problem.
 Writeri: {}. Stările 6–14 sau «Last error» diferit de «No error» sunt tratate ca eșec.|Writers: {}. The 6–14 or “Last error” states different from “No error” are treated as failure.
+ZIP trebuie să aibă un singur folder rădăcină.|ZIP must have only one root folder.
 '@
