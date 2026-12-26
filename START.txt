@@ -1,12 +1,17 @@
-COREVIA FIELD TOOLKIT LITE 8.0.0 | Windows x64
+COREVIA FIELD TOOLKIT LITE 9.0.0 | Windows x64
 https://corevia.ro/en/tools/toolkit/
 
 Extract the complete ZIP to a new writable folder. Keep the files together.
 Open the folder for the tool you need and start the executable below.
 
-PC          Corevia-PC-Toolkit-8.0.0\Corevia PC Toolkit LITE.exe
+PC          Corevia-PC-Toolkit-9.0.0\Corevia PC Toolkit LITE.exe
 CCTV        Corevia-Camera-Configurator\Corevia Camera Configurator LITE.exe
 NET OPS     Corevia-NET-OPS\Corevia NET OPS.exe
+
+Open Smart Diagnosis, Device dashboard or Virtual switch to get started.
+Use Project / Link to save readings under the same name on this Windows profile.
+Do not enter passwords as names. The SQLite database retains the latest 500
+encrypted entries per project. Monitoring requires the relevant window open.
 
 Choose Dark (default), Vanguard, Relay or Pulse at startup.
 Use Ctrl+Shift+T to change the theme. Ctrl+K searches all tools in the
@@ -33,7 +38,7 @@ administrator. Do not disable security controls.
 Use only on authorized systems. Confirm the target and back up first.
 LITE is open source under GPL-3.0-only, without warranty.
 See LICENSE and NOTICE.md. Download the matching source at:
-https://github.com/kingFoorster27/corevia-field-toolkit/releases/tag/v8.0.0-lite
+https://github.com/kingFoorster27/corevia-field-toolkit/releases/tag/v9.0.0-lite
 
 Need the FULL edition? Get Technician Suite from the official Corevia site:
 https://corevia.ro/en/tools/toolkit/

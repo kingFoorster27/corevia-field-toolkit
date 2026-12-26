@@ -29,7 +29,9 @@ function Invoke-VideoTuning($Device,$User,$Password,$Mode,$Entry,$Selected){
             $encoder=$profile.SelectSingleNode("./*[local-name()='VideoEncoderConfiguration']")
             $video=$profile.SelectSingleNode("./*[local-name()='VideoSourceConfiguration']")
             if(!$video){continue}
-            [pscustomobject]@{Nume=Child-Value $profile Name;Profil=$profile.GetAttribute('token');Sursă=Child-Value $video SourceToken;Codor=if($encoder){$encoder.GetAttribute('token')}else{''};Codec=if($encoder){Child-Value $encoder Encoding}else{''}}
+            $resolution=if($encoder){$encoder.SelectSingleNode("./*[local-name()='Resolution']")}
+            $rate=if($encoder){$encoder.SelectSingleNode("./*[local-name()='RateControl']")}
+            [pscustomobject]@{Nume=Child-Value $profile Name;Profil=$profile.GetAttribute('token');Sursă=Child-Value $video SourceToken;Codor=if($encoder){$encoder.GetAttribute('token')}else{''};Codec=if($encoder){Child-Value $encoder Encoding}else{''};Resolution=if($resolution){"$(Child-Value $resolution Width) × $(Child-Value $resolution Height)"}else{'—'};FPS=if($rate){Child-Value $rate FrameRateLimit}else{'—'};Kbps=if($rate){Child-Value $rate BitrateLimit}else{'—'}}
         })
         return @{Message='Selectează un profil. Pentru reglaje, alege apoi Imagine ONVIF sau Flux ONVIF.';Rows=$rows}
     }

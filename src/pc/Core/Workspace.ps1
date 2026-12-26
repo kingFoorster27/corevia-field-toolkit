@@ -1,8 +1,10 @@
 ﻿# Corevia 8: in-window launchpad. Only static IDs, never user-supplied commands.
 function DeskText($en,$ro){if([Corevia.FieldLanguage]::English){$en}else{$ro}}
+. "$PSScriptRoot/Studio.ps1"
 function Get-DeskData {
     switch($script:LookApp){
         PC {return @'
+Studio|Smart Diagnosis|Diagnostic inteligent|1
 Slow|My PC is slow|PC-ul merge greu|1
 Boot|Startup is slow|Pornirea durează mult|1
 Health|Live temperatures|Temperaturi live|1
@@ -26,6 +28,7 @@ StoragePro|SSD health|Sănătate SSD|2
 @rollback|System restore|Restaurare sistem|3
 '@}
         Camera {return @'
+Studio|Device dashboard|Panou dispozitiv|1
 @list|Select a device|Alege dispozitivul|1
 @install|Installation wizard|Instalare ghidată|1
 @live|Live view & focus|Imagine live și claritate|1
@@ -47,6 +50,7 @@ BackupVideo|Configuration snapshot|Copie configurare|3
 CompareVideo|Compare configuration|Compară configurația|3
 '@}
         Net {return @'
+Studio|Virtual switch|Switch virtual|1
 @dash|Connect router / switch|Conectează router / switch|1
 @demo|Offline switch demo|Exemplu switch offline|1
 RecordNet|Internet stability|Stabilitate internet|1
@@ -64,6 +68,7 @@ PlanSave|RouterOS snapshot|Copie parțială RouterOS|3
 PlanDiff|Compare snapshots|Compară configurații|3
 Wan|WAN monitoring|Monitorizare WAN|3
 @other|Other devices / SNMP|Alte dispozitive / SNMP|3
+Air|Wi-Fi analyzer|Analiză Wi-Fi|2
 @guide|Network guide|Ghid de rețea|3
 @timeline|Network timeline|Cronologie rețea|3
 '@}
@@ -131,6 +136,7 @@ function Move-DeskCursor([int]$offset){
     $active.BringIntoView()
 }
 function Get-DeskTip($entry){
+    if($entry.Id -eq 'Studio'){return (DeskText 'Connected workspace  /  9.0' 'Spațiu conectat  /  9.0')}
     $tip=switch($script:LookApp){
         PC {switch($entry.Id){
             Slow {DeskText 'Find busy processes' 'Procese cu activitate ridicată'}
@@ -212,6 +218,11 @@ function Invoke-DeskRoute($route){
             if(!$d.Previous -or $d.Pins.Count -or $d.Group -or !$d.Basic){$d.Previous=@{Pins=$d.Pins;Group=$d.Group;Basic=$d.Basic}}
             $d.Pins=@();$d.Group=0;$d.Basic=$true;$d.Search.Clear();Save-DeskState;Update-DeskView;return
         }
+    }
+    if($route -in 'Studio','Project','Monitor','Workflow','Assistant'){
+        if($d.Private){return}
+        try{Show-Station $(if($route -eq 'Studio'){'Home'}else{$route})}catch{Set-DeskMessage $_.Exception.GetBaseException().Message}
+        return
     }
     if(!$d.Items.Contains($route)){return}
     if($d.Private){Set-DeskVisible $false;return}
@@ -296,6 +307,9 @@ function Update-DeskView{
     $d.Title.FontFamily='Consolas';$d.Title.FontSize=16;$d.Title.FontWeight='SemiBold';$d.Title.Margin='6,12,16,12'
     $d.Mode.Content=if($d.Basic){DeskText 'Simple  →  Advanced' 'Simplu  →  Avansat'}else{DeskText 'Advanced  →  Simple' 'Avansat  →  Simplu'}
     $d.Shield.Content=if($d.Private){DeskText 'Stop presentation' 'Oprește prezentarea'}else{DeskText 'Presentation' 'Prezentare'}
+    $d.Link.IsEnabled=!$d.Private
+    $d.Link.Content=DeskText 'Project  /  Link' 'Proiect  /  Link'
+    $d.Link.Foreground=[Corevia.Skin]::Highlight
     $d.Back.Content=DeskText 'Open workspace  →' 'Deschide aplicația  →'
     $d.Back.IsEnabled=!$d.Private
     $d.Msg.Text=if($d.Private){DeskText 'Presentation: device details and actions are hidden on this screen.' 'Prezentare: datele și acțiunile sunt ascunse în acest ecran.'}
@@ -330,6 +344,7 @@ function Update-DeskView{
     if($q){
         $needle=ConvertTo-DeskQuery $q
         $rows=@($rows|Where-Object {$_.IndexText.Contains($needle)})
+        if(!$rows.Count){$rows=@(foreach($id in Get-SymptomRoutes $script:LookApp $needle){if($d.Items.Contains($id)){$d.Items[$id]}})}
         $d.Msg.Text=(DeskText 'Results' 'Rezultate')+'  '+$rows.Count+'     ↑ ↓   /   Enter   /   Esc'
     }
     elseif($d.Group -in 4,5){
@@ -503,6 +518,7 @@ function Update-DeskView{
         if($tip){$b.ToolTip=$tip}
         [Windows.Automation.AutomationProperties]::SetName($pin,($pin.ToolTip+' '+$title))
         $b.Content=$panel
+        if($entry.Id -eq 'Studio'){$b.BorderBrush=[Corevia.Skin]::Highlight;$b.Background=[Corevia.Skin]::Elevated}
         [Windows.Automation.AutomationProperties]::SetName($b,$title)
         $null=$row.Children.Add($b)
         $null=$d.Tools.Children.Add($row)
@@ -563,7 +579,7 @@ function Initialize-Desk($test){
     $dock=[Windows.Controls.DockPanel]::new()
     $cover.Child=$dock
     $pref=Join-Path ([Corevia.Look]::SettingsDirectory) ("desk-"+$script:LookApp+".json")
-    $script:Desk=$d=@{Cover=$cover;Test=$test;Items=[ordered]@{};Private=$false;Pins=@();Recent=@();Group=0;Basic=$true;Help=$false;Pref=$pref;Previous=$null;State=$null;Plot=$null;Series="Cpu"}
+    $script:Desk=$d=@{Pending="";Cover=$cover;Test=$test;Items=[ordered]@{};Private=$false;Pins=@();Recent=@();Group=0;Basic=$true;Help=$false;Pref=$pref;Previous=$null;State=$null;Plot=$null;Series="Cpu"}
     $d.Template=New-DeskTemplate
     $script:DeskRequest=''
     foreach($line in ((Get-DeskData) -split '\r?\n')){
@@ -603,7 +619,8 @@ function Initialize-Desk($test){
     $reset=New-DeskButton '↺' 'reset';$reset.ToolTip=DeskText 'Reset dashboard' 'Resetează dashboardul'
     $undo=New-DeskButton '↶' 'undo';$undo.ToolTip=DeskText 'Undo dashboard reset' 'Anulează resetarea dashboardului'
     $d.Undo=$undo
-    foreach($v in $d.Back,$d.Mode,$d.Shield,$help,$reset,$undo){$null=$head.Children.Add($v)}
+    $d.Link=New-DeskButton 'Link' 'Project'
+    foreach($v in $d.Back,$d.Mode,$d.Shield,$d.Link,$help,$reset,$undo){$null=$head.Children.Add($v)}
     $scroll=[Windows.Controls.ScrollViewer]::new()
     $scroll.HorizontalScrollBarVisibility='Disabled';$scroll.VerticalScrollBarVisibility='Auto'
     $d.Scroll=$scroll
@@ -653,10 +670,15 @@ function Initialize-Desk($test){
     })
     if(!$test -and !$SafeMode){
         if($DeskTool -in 'Wizard','Align','Power' -and $script:LookApp -eq 'Camera'){$DeskTool=@{Wizard='@install';Align='@live';Power='@capacity'}[$DeskTool]}
-        if($DeskTool -and $d.Items.Contains($DeskTool)){$d.Group=0}
+        if($DeskTool -and ($d.Items.Contains($DeskTool) -or $DeskTool -in "Assistant","Monitor","Project","Workflow")){$d.Group=0}
         Set-DeskVisible $true
-        if($DeskTool -and $d.Items.Contains($DeskTool)){
-            $d.Search.Text=$d.Items[$DeskTool].En
+        if($DeskTool -and ($d.Items.Contains($DeskTool) -or $DeskTool -in "Assistant","Monitor","Project","Workflow")){
+            if($DeskTool -in 'Studio','Assistant','Monitor','Project','Workflow'){
+                $d.Pending=$DeskTool
+                $window.Add_ContentRendered({if($script:Desk.Pending){$route=$script:Desk.Pending;$script:Desk.Pending='';Invoke-DeskRoute $route}})
+            }else{
+                $d.Search.Text=$d.Items[$DeskTool].En
+            }
         }
     }
 }
@@ -683,6 +705,7 @@ function Test-DeskView {
         }
     }
     if(!$d.Cover.IsVisible -or !$d.Back.IsVisible -or $d.Scroll.ViewportHeight -lt 30 -or !$d.Tools.Children.Count){throw "Desk layout: $($window.Width) $($window.Height) $($d.Scroll.ViewportHeight)"}
+    if($size[0] -eq 1366){Show-Station -Check}
     $first=$d.Items.Values|Select-Object -First 1
     Invoke-DeskRoute ('pin:'+$first.Id)
     Invoke-DeskRoute 'group:4'

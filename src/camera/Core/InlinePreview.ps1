@@ -12,6 +12,9 @@
                     if(!$pic -or $s.Job.HadErrors){throw 'Preview'}
                     $img=Convert-PreviewFrame $pic
                     $s.Image.Source=$img
+                    $frameKey=Get-WebSessionKey $s.Device
+                    $oldFrame=$script:Studio.Frame
+                    $script:Studio.Frame=@{Key=$frameKey;Now=$img;Before=$(if($oldFrame -and $oldFrame.Key -eq $frameKey -and $oldFrame.Channel -eq $s.Channel){$oldFrame.Before});Channel=$s.Channel}
                     $s.Label.Text="JPEG  /  $(Get-Date -Format HH:mm:ss)  •  "+(DeskText 'Focus' 'Claritate')+" $(Get-Sharpness $img)"
                     $s.Next=[datetime]::UtcNow.AddSeconds(5)
                 }finally{$s.Job.Dispose();$s.Job=$null}

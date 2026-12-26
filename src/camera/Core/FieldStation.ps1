@@ -19,7 +19,7 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
 <DockPanel><Button Name="PgUp" DockPanel.Dock="Right" Content="↑" ToolTip="Pagina anterioară"/><Button Name="PgDown" DockPanel.Dock="Right" Content="↓" ToolTip="Pagina următoare"/><TextBlock Name="Position" VerticalAlignment="Center"/></DockPanel>
 </StackPanel>
 <StackPanel Name="Work" Grid.Column="1">
-<WrapPanel><Button Name="Pin" Content="☆" ToolTip="Adaugă sau scoate din favorite"/><Button Name="Prior" Content="←" ToolTip="Mută favorita spre început"/><Button Name="Next" Content="→" ToolTip="Mută favorita spre final"/><TextBlock Name="Breadcrumb" FontFamily="Consolas" Text="COREVIA    /    8.0" Foreground="#9EC3DD" VerticalAlignment="Center"/></WrapPanel>
+<WrapPanel><Button Name="Pin" Content="☆" ToolTip="Adaugă sau scoate din favorite"/><Button Name="Prior" Content="←" ToolTip="Mută favorita spre început"/><Button Name="Next" Content="→" ToolTip="Mută favorita spre final"/><TextBlock Name="Breadcrumb" FontFamily="Consolas" Text="COREVIA    /    9.0" Foreground="#9EC3DD" VerticalAlignment="Center"/></WrapPanel>
 <Border Style="{StaticResource Block}"><StackPanel>
 <DockPanel><Border Name="TypeBadge" CornerRadius="5" DockPanel.Dock="Right" Padding="9,3" VerticalAlignment="Center"><TextBlock Name="ActionType" Margin="0" FontFamily="Consolas" FontSize="12"/></Border><TextBlock Name="Choice" FontSize="18" FontWeight="SemiBold"/></DockPanel>
 <TextBlock Name="Guide"/>
@@ -298,6 +298,12 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
                 $w.FindName('ResultTitle').Text="REZULTAT   /   $($state.active.Name)    •    $(Get-Date -Format HH:mm:ss)"
                 $rows=@($result.Rows|Where-Object {$null -ne $_})
                 $w.FindName('Rows').ItemsSource=$rows
+                if(!$Check -and $state.active.Id -eq 'VideoProfiles'){
+                    $script:Studio.Video=@{Key=(Get-WebSessionKey $Context.Device);Rows=$rows}
+                }
+                if(!$Check -and $state.active.Id -eq 'Clock' -and $rows.Count){
+                    $script:Studio.Clocks[(Get-WebSessionKey $Context.Device)]=$rows[0]
+                }
                 $w.FindName('Rows').Visibility=if($rows.Count){'Visible'}else{'Collapsed'}
                 $w.FindName('Summary').Text=$result.Message
                 $status.Text="Terminat   /   $elapsed s   •   $($rows.Count) rezultate"
@@ -324,7 +330,7 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
         $catalog=Get-Variable Desk -Scope Script -ValueOnly -ErrorAction SilentlyContinue
         if($catalog){
             foreach($key in $catalog.Items.Keys){
-                if($key -notlike '@*' -and $key -notin $Commands.Id -and $key -notin 'Matrix','Bandwidth','PlanSave','PlanDiff','Wan'){throw "Missing dashboard tool: $key"}
+                if($key -notlike '@*' -and $key -notin $Commands.Id -and $key -notin 'Studio','Matrix','Bandwidth','PlanSave','PlanDiff','Wan'){throw "Missing dashboard tool: $key"}
             }
         }
         foreach($key in 'Sun','Density','Motion','Drawer','Drawer','Sun','Density','Sun','Density','Filter','Filter','Filter'){

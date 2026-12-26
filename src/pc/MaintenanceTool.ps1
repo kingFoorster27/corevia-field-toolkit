@@ -23,7 +23,7 @@ Add-Type -AssemblyName PresentationCore
 if($SafeMode -or [Windows.Input.Keyboard]::Modifiers -eq 'Shift'){$SafeMode=$true;$Edition='Lite';[Windows.Media.RenderOptions]::ProcessRenderMode='SoftwareOnly'}
 $script:StartupStopwatch=[Diagnostics.Stopwatch]::StartNew()
 $script:Edition=$Edition
-$script:ToolVersion='8.0.0'
+$script:ToolVersion='9.0.0'
 
 $script:RequestedStartupModule='PC'
 $env:COREVIA_COMPANY='Corevia Tech Solutions';$env:COREVIA_OPERATOR='';$env:COREVIA_EXECUTION_IDENTITY='Corevia Tech Solutions'

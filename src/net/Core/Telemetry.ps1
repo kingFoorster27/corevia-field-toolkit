@@ -66,6 +66,7 @@ function Get-PowerSummary($Data,$View){
 
 function Reset-Telemetry{
     $script:PointPool=$null
+    if($script:Studio){$script:Studio.Clients=@();$script:Studio.Port=''}
     (C 'ChartArea').Children.Clear()
     $script:Samples=[Collections.Generic.List[object]]::new()
     $script:Signals=[Collections.Generic.List[object]]::new()

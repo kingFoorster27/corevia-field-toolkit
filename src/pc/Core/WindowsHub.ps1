@@ -32,7 +32,7 @@ function New-HubCard($App){
     $row=[Windows.Controls.DockPanel]::new()
     if($App.section -eq 1){
         $icon=[Windows.Controls.Image]::new()
-        $icon.Width=24;$icon.Height=24;$icon.Margin='0,0,10,0'
+        $icon.Width=30;$icon.Height=30;$icon.Margin='0,0,10,0'
         $icon.Source=Get-HubIcon $App
         [Windows.Media.RenderOptions]::SetBitmapScalingMode($icon,'HighQuality')
         [void]$row.Children.Add($icon)
@@ -61,13 +61,45 @@ function Update-HubSummary {
         "$($picked.Count)   /   "+(($names|Select-Object -First 7) -join '   ·   ')+$(if($names.Count -gt 7){'   …'}else{''})
     }else{'Bifează opțiunile, apoi deschide WinUtil pentru a le revizui.'}
 }
+function Set-InstallPreset($id){
+    $hub=$script:WinHub
+    if($hub.Section -ne 1){return}
+    $file=Join-Path ([Corevia.Look]::SettingsDirectory) 'apps-9.txt'
+    $ids=switch($id){
+        0 {'7zip','libreoffice','firefox','vlc'}
+        1 {'steam','discord','obs','7zip'}
+        2 {'7zip','notepadplus','hwinfo','cpuz','sharex'}
+        3 {'7zip','chrome','vlc','notepadplus'}
+        4 {'gimp','obs','vlc','sharex'}
+        5 {if([IO.File]::Exists($file) -and [IO.FileInfo]::new($file).Length -lt 16384){[IO.File]::ReadAllLines($file)}}
+    }
+    foreach($a in $hub.Apps){if($a.id -in $ids){[void]$hub.Picked.Add($a.id)}}
+    Update-HubCatalog
+}
+function Read-InstallInventory{
+    $hub=$script:WinHub
+    $hub.Local=@{}
+    $paths='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    $apps=@(Get-ItemProperty $paths -ErrorAction SilentlyContinue|Where-Object DisplayName)
+    foreach($a in $hub.Apps){
+        $name=($a.title -replace ' \(.+$','').Trim()
+        $pattern='^'+[regex]::Escape($name)+'(?:$|\s+[\d(])'
+        $found=$apps|Where-Object {$_.DisplayName -match $pattern}|Select-Object -First 1
+        if($found){$hub.Local[$a.id]="$($found.DisplayName)   $($found.DisplayVersion)"}
+    }
+    (HubControl Filter9).IsEnabled=$true
+    (HubControl Filter9).SelectedIndex=1
+    Update-HubCatalog
+}
 function Update-HubCatalog {
     $hub=$script:WinHub
     $query=(HubControl Query).Text.Trim()
     $group=(HubControl Group).SelectedItem
     $all=(HubControl Group).SelectedIndex -lt 1
     $only=(HubControl OnlySelected).IsChecked
+    $filter9=(HubControl Filter9).SelectedIndex
     $items=@($hub.Apps|Where-Object{
+        ($hub.Section -ne 1 -or $filter9 -le 0 -or ($hub.Local.ContainsKey($_.id) -eq ($filter9 -eq 1))) -and
         ($all -or $_.group -eq $group) -and (!$only -or $hub.Picked.Contains($_.id)) -and
         ("$($_.title) $($_.description)".IndexOf($query,[StringComparison]::OrdinalIgnoreCase) -ge 0)
     })
@@ -97,6 +129,10 @@ function Update-HubCatalog {
         $key="$($hub.Section)/$($app.id)"
         if(!$hub.Cards.ContainsKey($key)){$hub.Cards[$key]=New-HubCard $app}
         $card=$hub.Cards[$key]
+        if($hub.Section -eq 1){
+            $caption=$card.Child.Content.Children[1]
+            $caption.Text=if($hub.Local.ContainsKey($app.id)){"✓  "+$hub.Local[$app.id]}else{$app.title}
+        }
         $selected=$hub.Picked.Contains($app.id)
         if($card.Child.IsChecked -ne $selected -or !$card.Background){
             $card.Child.IsChecked=$selected
@@ -108,6 +144,8 @@ function Update-HubCatalog {
 function Set-HubSection([int]$Number){
     $hub=$script:WinHub
     $hub.Section=$Number
+    (HubControl PresetBar).Visibility=if($Number -eq 1){'Visible'}else{'Collapsed'}
+    (HubControl Filter9).SelectedIndex=0
     $hub.Apps=@($hub.Entries | Where-Object section -eq $Number)
     if(!$hub.Sets.ContainsKey($Number)){$hub.Sets[$Number]=[Collections.Generic.HashSet[string]]::new()}
     $hub.Picked=$hub.Sets[$Number]
@@ -304,6 +342,9 @@ function Test-HubLayout {
     if(!$hub.Valid -or $hub.Apps.Count -ne 237 -or $hub.Entries.Count -ne 318 -or !(HubControl Mit).Text.Contains('CT Tech Group LLC')){throw 'Missing WinUtil assets'}
     $click=[Windows.Controls.Button]::ClickEvent
     (HubControl Query).Text='7-Zip'
+    Set-InstallPreset 2
+    if($hub.Picked.Count -ne 5 -or !$hub.Picked.Contains('hwinfo')){throw 'Technician preset'}
+    $hub.Picked.Clear();Update-HubCatalog
     $entry=$hub.Cards['1/7zip'].Child
     if($hub.Icons.Count -ne 237 -or (HubControl Count).Text -notmatch '^[1-9]'){throw 'Invalid icons or search'}
     if(!$entry){throw 'Search result missing'}
@@ -374,7 +415,7 @@ function Save-HubDemo($Root,$Directory) {
             $img.Render($Root)
             $encoder=[Windows.Media.Imaging.PngBitmapEncoder]::new()
             $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($img))
-            $s=[IO.File]::Create((Join-Path $Directory "$name-en-8.0.0.png"))
+            $s=[IO.File]::Create((Join-Path $Directory "$name-en-9.0.0.png"))
             try{$encoder.Save($s)}finally{$s.Dispose()}
         }
     }finally{
@@ -387,7 +428,7 @@ function Save-HubDemo($Root,$Directory) {
 }
 function Initialize-PCMWindowsHub {
     $view=[Windows.Markup.XamlReader]::Parse([IO.File]::ReadAllText((Join-Path $script:CoreRoot 'WindowsHub.xaml')))
-    $script:WinHub=$hub=@{View=$view;Section=1;Cards=@{};Icons=@{};Sets=@{};Entries=@();Apps=@()
+    $script:WinHub=$hub=@{Local=@{};View=$view;Section=1;Cards=@{};Icons=@{};Sets=@{};Entries=@();Apps=@()
         Workspace=Join-Path $script:ToolRoot 'WinUtil\Workspace.ps1'
         Poll=[Windows.Threading.DispatcherTimer]::new()
         Sections=@(
@@ -403,6 +444,21 @@ function Initialize-PCMWindowsHub {
         $view.Children.Remove($page)
         [void](C 'MainTabs').Items.Add($page)
     }
+    foreach($label in 'Office PC','Gaming PC','Technician PC','Fresh Windows','Media & Design','Custom'){[void](HubControl Preset9).Items.Add($label)}
+    (HubControl Preset9).SelectedIndex=0
+    foreach($label in 'All / Toate','Detected / Detectate','Unmatched / Neidentificate'){[void](HubControl Filter9).Items.Add($label)}
+    (HubControl Filter9).IsEnabled=$false
+    (HubControl AddPack9).Add_Click({Set-InstallPreset (HubControl Preset9).SelectedIndex})
+    (HubControl SavePack9).Add_Click({
+        try{
+            if(!$script:WinHub.Picked.Count){return}
+            $dir=[Corevia.Look]::SettingsDirectory
+            [void][IO.Directory]::CreateDirectory($dir)
+            [IO.File]::WriteAllLines((Join-Path $dir 'apps-9.txt'),[string[]]@($script:WinHub.Picked))
+            (HubControl WinStatus).Text=DeskText 'Saved as Custom.' 'Salvat ca profil Custom.'
+        }catch{(HubControl WinStatus).Text=$_.Exception.Message}
+    })
+    (HubControl ReadPack9).Add_Click({try{Read-InstallInventory}catch{(HubControl WinStatus).Text=$_.Exception.Message}})
     $hub.Poll.Interval=[timespan]::FromMilliseconds(400)
     $hub.Poll.Add_Tick({Invoke-HubTick})
     $script:Window.Add_Closed({
@@ -435,6 +491,7 @@ function Initialize-PCMWindowsHub {
     $group.SelectedIndex=0
     $refresh={if(!$script:WinHub.Switching){Update-HubCatalog}}
     $group.Add_SelectionChanged($refresh)
+    (HubControl Filter9).Add_SelectionChanged($refresh)
     (HubControl OrderBy).Add_SelectionChanged($refresh)
     (HubControl ResetFilters).Add_Click({Set-HubSection $script:WinHub.Section})
     (HubControl Query).Add_TextChanged($refresh)

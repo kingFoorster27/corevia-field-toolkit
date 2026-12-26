@@ -10,8 +10,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("CCTV discovery, ONVIF provisioning, validation and integrated device console")]
 [assembly: AssemblyCompany("Corevia")]
 [assembly: AssemblyProduct("Corevia Camera Configurator")]
-[assembly: AssemblyVersion("8.0.0.0")]
-[assembly: AssemblyFileVersion("8.0.0.0")]
+[assembly: AssemblyVersion("9.0.0.0")]
+[assembly: AssemblyFileVersion("9.0.0.0")]
 
 internal static class Program
 {

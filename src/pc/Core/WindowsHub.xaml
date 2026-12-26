@@ -33,6 +33,13 @@
        <Button Name="Clear" Margin="0,19,0,7" Content="Golește selecția" Background="#163851" Foreground="White" BorderBrush="#345E7B"/>
        <Button Name="ResetFilters" Content="Resetează filtrele" Margin="8,19,0,7" Background="#163851" Foreground="White" BorderBrush="#345E7B"/>
       </WrapPanel>
+      <WrapPanel Name="PresetBar" Margin="0,6,0,6">
+       <ComboBox Name="Preset9" Width="162" Margin="0,0,6,4" MinHeight="36"/>
+       <Button Name="AddPack9" Margin="0,0,6,4" Content="+ Preset"/>
+       <Button Name="SavePack9" Margin="0,0,6,4" Content="Save custom"/>
+       <Button Name="ReadPack9" Margin="0,0,6,4" Content="Check installed"/>
+       <ComboBox Name="Filter9" Width="176" Margin="0,0,6,4" MinHeight="36"/>
+      </WrapPanel>
       <TextBlock Name="Picked" Style="{StaticResource Hint}" Text="Bifează opțiunile, apoi deschide WinUtil pentru a le revizui."/>
       <TextBlock Name="NoMatches" Style="{StaticResource Hint}" Text="Nu există rezultate. Schimbă filtrele sau resetează căutarea." Visibility="Collapsed"/>
       <StackPanel Name="Catalog"/>
@@ -88,7 +95,7 @@
  </ScrollViewer></TabItem>
  <TabItem Header="Autori și licențe" Name="CreditsPage"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="4,12,5,4">
   <Border Style="{StaticResource Box}"><StackPanel>
-   <TextBlock Style="{StaticResource Label}" Text="COREVIA   /   PC TOOLKIT   8.0"/>
+   <TextBlock Style="{StaticResource Label}" Text="COREVIA   /   PC TOOLKIT   9.0"/>
    <TextBlock Style="{StaticResource Title}" Text="Autori și licențe"/>
    <TextBlock Style="{StaticResource Hint}" Text="WinUtil 26.12.13  ·  Chris Titus Tech &amp; contributors"/>
    <TextBlock Style="{StaticResource Hint}" Text="UI: MyDrift-user, Marterich    /    Runspaces: DeveloperDurp, Marterich"/>
