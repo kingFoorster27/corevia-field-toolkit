@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Corevia PC Toolkit")]
 [assembly: AssemblyDescription("Corevia Tech Solutions")]
 [assembly: AssemblyCopyright("Corevia Tech Solutions")]
-[assembly: AssemblyVersion("7.5.1.0")]
-[assembly: AssemblyFileVersion("7.5.1.0")]
+[assembly: AssemblyVersion("8.0.0.0")]
+[assembly: AssemblyFileVersion("8.0.0.0")]
 [assembly: AssemblyTitle("Corevia PC Toolkit LITE")]
 
 

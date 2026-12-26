@@ -349,7 +349,11 @@ Afișate primele {} din {} înregistrări. Istoricul tehnic local păstrează se
 Afișează compania și tehnicianul în titlu, rezultate, rapoarte, jurnalele operațiilor și logurile de incident.|Displays the company and technician in the title, results, reports, operations logs and incident logs.
 Afișează explicația completă, dovezile, recomandarea și acțiunea asociată.|Displays the full explanation, evidence, recommendation and associated action.
 Afișează loss și latență pentru fiecare hop pe o perioadă mai lungă.|Display loss and latency for each hop over a longer period.
-Afișează selectorul de audit la pornire|Show Auditor at startup
+Afișează selectorul de audit la pornire|Show the audit picker at startup
+Cronologie Windows|Windows timeline
+Monitor · EDID|Display · EDID
+Blocări, erori de aplicații, reporniri și actualizări din ultimele 14 zile.|Crashes, application errors, restarts and updates in the last 14 days.
+Model, producător și dimensiuni raportate de monitoarele active.|Model, manufacturer and dimensions reported by active monitors.
 Agentul SNMP a răspuns cu eroarea {}, index {}.|The SNMP agent responded with the {} error, index {}.
 Agravată|Aggravated
 Agravată,Nereobservată,Nouă|Worse, Unnoticed,New

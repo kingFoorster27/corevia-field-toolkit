@@ -23,7 +23,7 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
     $body=@'
 <DockPanel Margin="0,0,0,10">
 <Button DockPanel.Dock="Left" Name="Drawer" ToolTip="Ascunde sau arată meniul" Padding="12,10"><StackPanel Orientation="Horizontal"><Path VerticalAlignment="Center" Data="M0,0 H16 M0,6 H12 M0,12 H16" Stroke="White" StrokeThickness="2"/><TextBlock Name="MenuHint" FontSize="13" Foreground="White" Margin="10,0,0,0" Text="Meniu"/></StackPanel></Button>
-<WrapPanel DockPanel.Dock="Right"><Button Name="Sun" Content="Tactical" ToolTip="Tactical Dark / Carbon Black / Field Light"/><Button Name="Density" Content="Normal" ToolTip="Compact / Normal / Touch"/><Button Name="Motion" Content="Eco" ToolTip="Economisește bateria: suspendă animațiile și reduce ritmul interfeței."/></WrapPanel>
+<WrapPanel DockPanel.Dock="Right"><Button Name="Sun" Content="Dark" ToolTip="Dark / Vanguard / Relay / Pulse"/><Button Name="Density" Content="Normal" ToolTip="Compact / Normal / Touch"/><Button Name="Motion" Content="Eco" ToolTip="Economisește bateria: suspendă animațiile și reduce ritmul interfeței."/></WrapPanel>
 <TextBlock Name="Intro" Style="{StaticResource Section}" Text="FIELD MODE   /   03" VerticalAlignment="Center"/></DockPanel>
 <Grid Name="Shell"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <StackPanel Name="Rail" Width="268" Margin="0,0,12,0">
@@ -33,7 +33,7 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
 <DockPanel><Button Name="PgUp" DockPanel.Dock="Right" Content="↑" ToolTip="Pagina anterioară"/><Button Name="PgDown" DockPanel.Dock="Right" Content="↓" ToolTip="Pagina următoare"/><TextBlock Name="Position" VerticalAlignment="Center"/></DockPanel>
 </StackPanel>
 <StackPanel Name="Work" Grid.Column="1">
-<WrapPanel><Button Name="Pin" Content="☆" ToolTip="Adaugă sau scoate din favorite"/><Button Name="Prior" Content="←" ToolTip="Mută favorita spre început"/><Button Name="Next" Content="→" ToolTip="Mută favorita spre final"/><TextBlock Name="Breadcrumb" FontFamily="Consolas" Text="COREVIA    /    DARK 3.0" Foreground="#9EC3DD" VerticalAlignment="Center"/></WrapPanel>
+<WrapPanel><Button Name="Pin" Content="☆" ToolTip="Adaugă sau scoate din favorite"/><Button Name="Prior" Content="←" ToolTip="Mută favorita spre început"/><Button Name="Next" Content="→" ToolTip="Mută favorita spre final"/><TextBlock Name="Breadcrumb" FontFamily="Consolas" Text="COREVIA    /    8.0" Foreground="#9EC3DD" VerticalAlignment="Center"/></WrapPanel>
 <Border Style="{StaticResource Block}"><StackPanel>
 <DockPanel><Border Name="TypeBadge" CornerRadius="5" DockPanel.Dock="Right" Padding="9,3" VerticalAlignment="Center"><TextBlock Name="ActionType" Margin="0" FontFamily="Consolas" FontSize="12"/></Border><TextBlock Name="Choice" FontSize="18" FontWeight="SemiBold"/></DockPanel>
 <TextBlock Name="Guide"/>
@@ -75,7 +75,7 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
         try{
             $history=ConvertFrom-Json ([IO.File]::ReadAllText($pref))
             if($history.PSObject.Properties['Theme'] -and $history.Theme -in 0,1,2){
-                $state.theme=[int]$history.Theme
+                $state.theme=0 # Appearance is shared with the host.
                 if($history.Size -in 0,1,2){$state.size=[int]$history.Size}
                 $state.recent=@($history.Recent|Where-Object {$_ -in $Commands.Id}|Select-Object -Unique -First 8)
                 if($history.Pending -in $Commands.Id){$w.FindName('Status').Text="Sesiune întreruptă: $($history.Pending). Verifică rezultatul înainte să reiei."}
@@ -111,7 +111,7 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
         $light=$state.theme -eq 2
         $w.Background=@('#070E18','#020304','#EAF2F6')[$state.theme]
         $w.FontSize=@(12,13,16)[$state.size]
-        $w.FindName('Sun').Content=@('Tactical','Carbon','Field Light')[$state.theme]
+        $w.FindName('Sun').Content=[Corevia.Look]::Current.DisplayName
         $w.FindName('Density').Content=@('Compact','Normal','Touch')[$state.size]
         $w.FindName('Motion').Content=if($state.motion){'Eco ○'}else{'Eco ●'}
         foreach($key in 'Intro','Found','Breadcrumb','Position','Summary','ResultTitle','Foot'){
@@ -122,9 +122,15 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
             $button.Padding=@('8,6','10,10','8,14')[$state.size]
             $button.Width=242;$button.FontSize=@(12,13,15)[$state.size]
         }
-        if(!$Check -and [Corevia.Skin]::Active -and $state.theme -eq 0){
+        if([Corevia.Skin]::Active){
             [Corevia.Skin]::StyleChild($w)
-            $w.FindName('Sun').Content=[Corevia.Look]::Names[[Corevia.Look]::Current.Index]
+            $w.FindName('Sun').Content=[Corevia.Look]::Current.DisplayName
+            foreach($b in $w.FindName('Menu').Children){
+                if($state.active -and $b.Tag.Id -eq $state.active.Id){
+                    $b.Background=[Corevia.Skin]::Elevated;$b.BorderBrush=[Corevia.Skin]::Highlight
+                    $b.Content.Foreground=[Corevia.Skin]::Highlight
+                }
+            }
         }
         $w.FindName('Rows').RowHeight=@(25,32,42)[$state.size]
         & $place
@@ -149,7 +155,7 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
         if(!$item){return}
         $state.active=$item
         & $syncPins
-        $w.FindName('TypeBadge').Background=if($item.Write -or $item.Id -in 'Gpu','Sensors'){'#71391B'}elseif($item.Local){'#174770'}else{'#10504A'}
+        $w.FindName('TypeBadge').Background=if($item.Write -or $item.Id -in 'Gpu','Sensors'){'#71391B'}else{[Corevia.Skin]::Elevated}
         $w.FindName('ActionType').Text=if($item.Id -in 'RecordPC','RecordNet','Wan'){'MONITORIZARE'}elseif($item.Id -eq 'BackupUser'){'COPIERE'}elseif($item.Write){'CONFIRMARE'}elseif($item.Id -in 'Gpu','Sensors'){'SARCINĂ  •  15 s'}elseif($item.Local){'DESCHIDE'}else{'CITIRE'}
         $w.FindName('Choice').Text=$item.Name
         $w.FindName('Guide').Text=$item.Hint
@@ -158,7 +164,12 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
         $w.FindName('Entry').Visibility=if($item.Label){'Visible'}else{'Collapsed'}
         $w.FindName('Run').Content=if($item.Write -or $item.Id -in 'RecordPC','RecordNet','Wan','BackupUser'){'Verifică și confirmă'}elseif($item.Id -in 'Gpu','Sensors'){'Confirmă testul'}elseif($item.Local){'Deschide'}else{'Rulează'}
         $w.FindName('Pin').Content=if($state.pins -contains $item.Id){'★'}else{'☆'}
-        foreach($b in $w.FindName('Menu').Children){$b.Background=if($b.Tag.Id -eq $item.Id){'#076B75'}else{'#14334B'}}
+        foreach($b in $w.FindName('Menu').Children){
+            $chosen=$b.Tag.Id -eq $item.Id
+            $b.Background=if($chosen){[Corevia.Skin]::Elevated}else{[Corevia.Skin]::Tile}
+            $b.BorderBrush=if($chosen){[Corevia.Skin]::Highlight}else{[Corevia.Skin]::LineColor}
+            $b.Content.Foreground=if($chosen){[Corevia.Skin]::Highlight}else{[Corevia.Skin]::Ink}
+        }
         if($state.motion -and [Corevia.Look]::Current.Motion -and !$Check -and [Windows.SystemParameters]::ClientAreaAnimation){
             $w.FindName('Choice').BeginAnimation([Windows.UIElement]::OpacityProperty,[Windows.Media.Animation.DoubleAnimation]::new(.45,1.0,[Windows.Duration]::new([timespan]::FromMilliseconds(140))))
         }
@@ -211,7 +222,13 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
         if($item.Id -in $state.pins){$state.pins=@($state.pins|Where-Object {$_ -ne $item.Id})}else{$state.pins+=@($item.Id)}
         & $build;if($w.FindName('Menu').Children.Count -and $state.filter -ne 1){& $select $item};& $save
     })
-    $w.FindName('Sun').Add_Click({$state.theme=($state.theme+1)%3;& $apply;& $save})
+    $w.FindName('Sun').Add_Click({
+        if($Check){return}
+        if([Corevia.Skin]::Edit($w)){
+            Set-WorkspaceLook
+            & $apply
+        }
+    })
     $w.FindName('Density').Add_Click({$state.size=($state.size+1)%3;& $apply;& $save})
     $w.FindName('Drawer').Add_Click({$state.hidden=!$state.hidden;& $place;if(!$state.hidden){$w.FindName('Query').BringIntoView();[void]$w.FindName('Query').Focus()}})
     $w.FindName('Prior').Add_Click({& $movePin -1})
@@ -504,11 +521,11 @@ function Show-TracePlot($Window,$Series,$Count){
         if($null -eq $row.Valoare){$prev=$null}
         if($prev){
             $line=[Windows.Shapes.Line]::new();$line.X1=$prev.X;$line.X2=$x;$line.Y1=$prev.Y;$line.Y2=$y
-            $line.Stroke='#39CFC0';$line.StrokeThickness=2
+            $line.Stroke=[Corevia.Skin]::Highlight;$line.StrokeThickness=2
             [void]$canvas.Children.Add($line)
         }
         $dot=[Windows.Shapes.Ellipse]::new();$dot.Width=8;$dot.Height=8
-        $dot.Fill=if($null -ne $row.Valoare){'#91FDE3'}else{'#FF617E'}
+        $dot.Fill=if($null -ne $row.Valoare){[Corevia.Skin]::Highlight}else{'#FF617E'}
         $dot.ToolTip=($row|Format-List|Out-String).Trim()
         [Windows.Controls.Canvas]::SetLeft($dot,$x-4);[Windows.Controls.Canvas]::SetTop($dot,$y-4)
         [void]$canvas.Children.Add($dot)

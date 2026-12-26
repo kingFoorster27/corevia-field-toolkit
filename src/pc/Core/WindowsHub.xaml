@@ -88,11 +88,11 @@
  </ScrollViewer></TabItem>
  <TabItem Header="Autori și licențe" Name="CreditsPage"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="4,12,5,4">
   <Border Style="{StaticResource Box}"><StackPanel>
-   <TextBlock Style="{StaticResource Label}" Text="COREVIA   /   PC TOOLKIT   6.0"/>
+   <TextBlock Style="{StaticResource Label}" Text="COREVIA   /   PC TOOLKIT   8.0"/>
    <TextBlock Style="{StaticResource Title}" Text="Autori și licențe"/>
    <TextBlock Style="{StaticResource Hint}" Text="WinUtil 26.12.13  ·  Chris Titus Tech &amp; contributors"/>
    <TextBlock Style="{StaticResource Hint}" Text="UI: MyDrift-user, Marterich    /    Runspaces: DeveloperDurp, Marterich"/>
-   <TextBlock Style="{StaticResource Hint}" Text="Corevia Tech Solutions  ·  Windows integration, catalog, licensing diagnostics &amp; Corevia Dark"/>
+   <TextBlock Style="{StaticResource Hint}" Text="Corevia Tech Solutions  ·  Windows integration, catalog, licensing diagnostics &amp; interface design"/>
    <WrapPanel><Button Name="Repo" Content="GitHub  /  WinUtil" Background="#173B58" Foreground="White"/><Button Name="Docs" Content="WinUtil Docs" Background="#173B58" Foreground="White"/><Button Name="Corevia" Content="Corevia" Background="#173B58" Foreground="White"/></WrapPanel>
   </StackPanel></Border>
   <Border Style="{StaticResource Box}"><TextBlock Name="Mit" Style="{StaticResource Hint}" LineHeight="21"/></Border>

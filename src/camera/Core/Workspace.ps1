@@ -1,4 +1,4 @@
-﻿# Corevia 7.5: in-window launchpad. Only static IDs, never user-supplied commands.
+﻿# Corevia 8: in-window launchpad. Only static IDs, never user-supplied commands.
 function DeskText($en,$ro){if([Corevia.FieldLanguage]::English){$en}else{$ro}}
 function Get-DeskData {
     switch($script:LookApp){
@@ -69,15 +69,37 @@ Wan|WAN monitoring|Monitorizare WAN|3
 '@}
     }
 }
+function New-DeskTemplate {
+    return [Windows.Markup.XamlReader]::Parse(@'
+<ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Button">
+ <Grid SnapsToDevicePixels="True">
+  <Border Name="Plate" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" RecognizesAccessKey="True"/>
+  </Border>
+  <Border Name="Focus" Margin="3" BorderThickness="1" CornerRadius="6" IsHitTestVisible="False"/>
+ </Grid>
+ <ControlTemplate.Triggers>
+  <Trigger Property="IsMouseOver" Value="True">
+    <Setter TargetName="Plate" Property="BorderBrush" Value="{DynamicResource CvAccent}"/>
+    <Setter TargetName="Focus" Property="Background" Value="#0FFFFFFF"/>
+  </Trigger>
+  <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Focus" Property="BorderBrush" Value="#FFCA76"/></Trigger>
+  <Trigger Property="IsPressed" Value="True"><Setter TargetName="Focus" Property="Background" Value="#20000000"/></Trigger>
+  <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Plate" Property="Opacity" Value=".55"/></Trigger>
+ </ControlTemplate.Triggers>
+</ControlTemplate>
+'@)
+}
 function New-DeskButton($label,$route,[int]$width=0){
     $b=[Windows.Controls.Button]::new()
     $b.Content=$label;$b.Uid=$route
+    $b.Template=$script:Desk.Template
     $b.FontSize=14;$b.FontWeight='SemiBold'
     $b.FontFamily=[Corevia.Look]::Current.Face
     $b.Background=[Corevia.Skin]::Tile
     $b.Foreground='#EAF4FF'
     $b.BorderBrush=[Corevia.Skin]::LineColor
-    $b.MinHeight=34;$b.Padding='9,6';$b.Margin=3
+    $b.MinHeight=35;$b.Padding='11,6';$b.Margin=4
     $b.HorizontalContentAlignment='Left'
     if($width){$b.Width=$width}
     $b.Add_Click({param($source,$evt)Invoke-DeskRoute $source.Uid})
@@ -271,7 +293,7 @@ function Update-DeskView{
     $d.Search.ToolTip=DeskText 'Search • ↑ ↓ select • Enter open • Esc clear' 'Caută • ↑ ↓ selectare • Enter deschide • Esc șterge'
     $d.Search.BorderBrush=[Corevia.Skin]::LineColor
     $d.Title.Foreground=$color
-    $d.Title.FontSize=18
+    $d.Title.FontFamily='Consolas';$d.Title.FontSize=16;$d.Title.FontWeight='SemiBold';$d.Title.Margin='6,12,16,12'
     $d.Mode.Content=if($d.Basic){DeskText 'Simple  →  Advanced' 'Simplu  →  Avansat'}else{DeskText 'Advanced  →  Simple' 'Avansat  →  Simplu'}
     $d.Shield.Content=if($d.Private){DeskText 'Stop presentation' 'Oprește prezentarea'}else{DeskText 'Presentation' 'Prezentare'}
     $d.Back.Content=DeskText 'Open workspace  →' 'Deschide aplicația  →'
@@ -288,9 +310,13 @@ function Update-DeskView{
     $d.Menu.Width=if($side){171}else{[double]::NaN}
     $d.Tools.Orientation='Horizontal'
     $d.Tools.ItemWidth=[double]::NaN
-    $w=$width-90-$(if($side){171}else{0})
-    $cols=if($variant -eq 2){[math]::Max(1,[math]::Floor($w/227))}elseif($variant -eq 3){1}elseif($w -gt 900){3}elseif($w -gt 526){2}else{1}
-    $cardWidth=[math]::Max(165,[math]::Floor($w/$cols)-6)
+    $w=$width-50-$(if($side){171}else{0})
+    $cols=if($variant -eq 2){
+        if($w -ge 1590){6}elseif($w -ge 782){3}elseif($w -ge 510){2}else{1}
+    }elseif($variant -eq 3){
+        if($w -gt 934){3}elseif($w -gt 625){2}else{1}
+    }elseif($w -gt 900){3}elseif($w -gt 526){2}else{1}
+    $cardWidth=[math]::Max(165,[math]::Floor($w/$cols)-2)
     $q=$d.Search.Text.Trim()
     $labels=@((DeskText 'Start' 'Start'),(DeskText 'Quick checks' 'Verificări'),(DeskText 'Tools' 'Instrumente'),(DeskText 'Advanced' 'Avansat'),(DeskText '★ Pinned' '★ Favorite'),(DeskText 'Recent' 'Recente'))
     foreach($i in 0..5){
@@ -312,57 +338,131 @@ function Update-DeskView{
     }elseif($d.Group -or $d.Basic){$rows=@($rows|Where-Object Group -eq ([math]::Max(1,[int]$d.Group)))}
     if(!$q -and !$d.Group){
         $lead=switch($script:LookApp){
-            PC {DeskText 'What is wrong with this PC?' 'Ce problemă are acest PC?'}
+            PC {DeskText 'What have you noticed?' 'Ce ai observat?'}
             Camera {DeskText 'Set up or inspect a camera' 'Configurează sau verifică o cameră'}
             Net {DeskText 'Check the connection' 'Verifică legătura'}
         }
-        if($variant -eq 1){
-            $banner=[Windows.Controls.Border]::new();$banner.Margin='3,4,4,8';$banner.Padding='11,7'
+        if($variant -ne 2){
+            $banner=[Windows.Controls.Border]::new()
+            $banner.Margin='4,6,6,6';$banner.Padding='14,4';$banner.CornerRadius=$look.Corners
             $banner.Background=[Corevia.Skin]::Banner
+            $banner.BorderBrush=[Corevia.Skin]::LineColor;$banner.BorderThickness=1
             $grid=[Windows.Controls.DockPanel]::new()
-            $art=[Windows.Controls.Canvas]::new();$art.Width=110;$art.Height=86
-            [Windows.Controls.DockPanel]::SetDock($art,'Right')
-            foreach($r in 20,42,66,84){
-                $ring=[Windows.Shapes.Ellipse]::new();$ring.Width=$r;$ring.Height=$r;$ring.Stroke=$color;$ring.Opacity=.5
-                [Windows.Controls.Canvas]::SetLeft($ring,55-$r/2);[Windows.Controls.Canvas]::SetTop($ring,43-$r/2)
-                $null=$art.Children.Add($ring)
+            $art=[Windows.Controls.Canvas]::new();$art.Width=190;$art.Height=78
+            $artBox=[Windows.Controls.Viewbox]::new();$artBox.Child=$art
+            $artBox.Height=if($script:LookApp -ne 'PC'){96}elseif($variant -eq 1){58}else{48}
+            [Windows.Controls.DockPanel]::SetDock($artBox,'Right')
+            $paths=switch($script:LookApp){
+                PC {'M38,57 V9 H142 V57 Z M43,14 H137 V52 H43 Z M90,57 V68 M67,68 H113 M48,34 H69 L75,27 82,42 89,19 98,45 106,33 H131'}
+                Camera {'M23,21 L72,5 149,25 105,44 Z M23,21 L28,45 105,67 V44 M149,25 L147,49 105,67 M51,52 L45,66 23,60 26,50 35,53 39,48 M22,50 V70 M36,31 L71,40 M49,40 L68,45 M132,45 A8,10 0 1 1 116,45 A8,10 0 1 1 132,45'}
+                Net {'M14,32 L32,13 H152 L169,32 V60 H14 Z M14,32 H169 M30,62 V67 H43 V62 M136,62 V67 H150 V62 M52,21 H96 M48,25 H91 '+((0..7|ForEach-Object {"M$(25+$_*17),41 h12 v10 h-12 z"}) -join ' ')}
             }
-            $sweep=[Windows.Shapes.Path]::new();$sweep.Data=[Windows.Media.Geometry]::Parse('M55,43 L49,4 A39,39 0 0 1 92,31 Z')
-            $sweep.Fill=$color;$sweep.Opacity=.5;$null=$art.Children.Add($sweep)
-            $null=$grid.Children.Add($art)
-            $null=$grid.Children.Add((New-DeskLabel $lead 22 '#F2FBFF'))
+            if($variant -eq 1){
+                foreach($r in 20,42,63,76){
+                    $ring=[Windows.Shapes.Ellipse]::new();$ring.Width=$r;$ring.Height=$r;$ring.Stroke=$color;$ring.Opacity=.5
+                    [Windows.Controls.Canvas]::SetLeft($ring,135-$r/2);[Windows.Controls.Canvas]::SetTop($ring,39-$r/2)
+                    $null=$art.Children.Add($ring)
+                }
+                $sweep=[Windows.Shapes.Path]::new();$sweep.Data=[Windows.Media.Geometry]::Parse('M135,39 L128,3 A37,37 0 0 1 170,28 Z')
+                $sweep.Fill=$color;$sweep.Opacity=.42;$null=$art.Children.Add($sweep)
+                $paths='M135,1 V77 M97,39 H173 M135,39 L164,17 M15,24 H78 M31,32 H82 M52,40 H82 M20,54 H61'
+            }elseif($variant -eq 3){
+                $paths=(0..12|ForEach-Object {"M0,$(39+$_) C45,$(6-$_*2) 76,$(83+$_*2) 128,$(40-$_) S174,$(15+$_*3) 190,$(31+$_*3)"}) -join ' '
+            }
+            $shape=[Windows.Shapes.Path]::new()
+            $shape.Data=[Windows.Media.Geometry]::Parse($paths)
+            $shape.Stroke=$color;$shape.StrokeLineJoin='Round'
+            $shape.StrokeThickness=if($variant -eq 0){1.8}else{1.1}
+            $shape.Opacity=.83;$null=$art.Children.Add($shape)
+            if($width -ge 540){$null=$grid.Children.Add($artBox)}
+            $copy=[Windows.Controls.StackPanel]::new();$copy.VerticalAlignment='Center'
+            $title=New-DeskLabel $lead 21 ([Corevia.Skin]::Ink)
+            $title.FontWeight='SemiBold';$title.Margin='4,2'
+            $null=$copy.Children.Add($title)
+            $null=$grid.Children.Add($copy)
             $banner.Child=$grid
             $null=$d.Hero.Children.Add($banner)
-        }elseif($variant -ne 2){$null=$d.Hero.Children.Add((New-DeskLabel $lead 22 '#F2FBFF'))}
+        }
         if(!$d.Private){
             if($d.Recent.Count){
                 $last=$d.Items[$d.Recent[0]]
                 if($last){$null=$d.Hero.Children.Add((New-DeskButton ((DeskText '↻  Resume   /   ' '↻  Reia   /   ')+(DeskText $last.En $last.Ro)) $last.Id))}
             }
             $d.State=New-DeskLabel '' 13 $color
-            $null=$d.Hero.Children.Add($d.State)
+            if($script:LookApp -ne 'PC'){
+                if($variant -ne 2){$null=$copy.Children.Add($d.State)}else{$null=$d.Hero.Children.Add($d.State)}
+            }
             if($script:LookApp -eq 'PC'){
-                $bar=[Windows.Controls.WrapPanel]::new()
-                foreach($series in 'Cpu','Ram','Disk'){
-                    $metric=New-DeskButton $series ('plot:'+$series)
-                    $null=$bar.Children.Add($metric)
-                    [Corevia.Skin]::Navigation($metric,($series -eq $d.Series))
+                $box=[Windows.Controls.Border]::new()
+                $box.Background=[Corevia.Skin]::Tile;$box.BorderBrush=[Corevia.Skin]::LineColor
+                $box.CornerRadius=$look.Corners;$box.BorderThickness=1;$box.Padding='13,10';$box.Margin='4,6,6,12'
+                $board=[Windows.Controls.Grid]::new();$box.Child=$board
+                $stacked=$width -lt 790
+                foreach($span in '1*','1.4*'){
+                    $col=[Windows.Controls.ColumnDefinition]::new()
+                    $col.Width=if($stacked){if($span -eq '1*'){'1*'}else{'0'}}else{$span}
+                    $board.ColumnDefinitions.Add($col)
                 }
-                $chart=[Windows.Controls.Viewbox]::new();$chart.Stretch='Fill';$chart.Height=47;$chart.Width=[math]::Min(460.0,$w*.50)
+                $null=$board.RowDefinitions.Add([Windows.Controls.RowDefinition]::new())
+                $null=$board.RowDefinitions.Add([Windows.Controls.RowDefinition]::new())
+                $bar=[Windows.Controls.StackPanel]::new()
+                $bar.VerticalAlignment='Center'
+                $null=$board.Children.Add($bar)
+                $d.Metrics=@{}
+                $keys=[Windows.Controls.Primitives.UniformGrid]::new();$keys.Rows=1;$keys.Columns=3
+                foreach($series in 'Cpu','Ram','Disk'){
+                    $metric=New-DeskButton '' ('plot:'+$series)
+                    $metric.Padding='6,8';$metric.HorizontalContentAlignment='Center'
+                    $selected=$series -eq $d.Series
+                    $metric.Background=if($selected){[Corevia.Skin]::Elevated}else{[Corevia.Skin]::Surface}
+                    if($selected){$metric.BorderBrush=$color}
+                    $metricBlock=[Windows.Controls.StackPanel]::new()
+                    $unit=New-DeskLabel (@{Cpu='CPU';Ram='RAM';Disk='SSD / HDD'}[$series]) 11 $color
+                    $unit.FontFamily='Consolas';$unit.HorizontalAlignment='Center'
+                    $value=New-DeskLabel '—' $(if($variant -eq 2){17}else{22}) ([Corevia.Skin]::Ink)
+                    $value.FontWeight='SemiBold';$value.HorizontalAlignment='Center'
+                    $d.Metrics[$series]=$value
+                    $null=$metricBlock.Children.Add($unit);$null=$metricBlock.Children.Add($value)
+                    $metric.Content=$metricBlock
+                    [Windows.Automation.AutomationProperties]::SetName($metric,$series)
+                    $null=$keys.Children.Add($metric)
+                }
+                $null=$bar.Children.Add($keys)
+                $graph=[Windows.Controls.StackPanel]::new()
+                $graph.Margin='15,0,8,2'
+                [Windows.Controls.Grid]::SetColumn($graph,[int](!$stacked))
+                [Windows.Controls.Grid]::SetRow($graph,[int]$stacked)
+                $null=$board.Children.Add($graph)
+                $graphTitle=[Windows.Controls.DockPanel]::new()
+                $history=New-DeskLabel (DeskText 'Last 30 samples' 'Ultimele 30 de citiri') 12 ([Corevia.Skin]::Secondary)
+                [Windows.Controls.DockPanel]::SetDock($history,'Right')
+                $null=$graphTitle.Children.Add($history);$null=$graphTitle.Children.Add($d.State)
+                $null=$graph.Children.Add($graphTitle)
+                $chart=[Windows.Controls.Viewbox]::new();$chart.Stretch='Fill'
+                $chart.Height=if($variant -eq 2 -or $stacked){49}elseif($d.Cover.ActualHeight -lt 600){55}else{80}
                 $canvas=[Windows.Controls.Canvas]::new();$canvas.Width=120;$canvas.Height=26
-                $d.Plot=[Windows.Shapes.Polyline]::new();$d.Plot.StrokeThickness=.85
+                foreach($y in 2,7.5,13,18.5,24){
+                    $rule=[Windows.Shapes.Line]::new()
+                    $rule.X2=120;$rule.Y1=$y;$rule.Y2=$y
+                    $rule.Stroke=[Corevia.Skin]::LineColor;$rule.StrokeThickness=.23
+                    $null=$canvas.Children.Add($rule)
+                }
+                $d.Fill=[Windows.Shapes.Polygon]::new()
+                $d.Fill.Fill=$color;$d.Fill.Opacity=.13
+                $null=$canvas.Children.Add($d.Fill)
+                $d.Plot=[Windows.Shapes.Polyline]::new();$d.Plot.StrokeThickness=.55;$d.Plot.StrokeLineJoin='Round'
                 $null=$canvas.Children.Add($d.Plot);$chart.Child=$canvas
                 $chart.Add_MouseMove({param($source,$evt)
                     $points=$script:Desk.Plot.Points
                     if($points.Count){
                         $n=[int][math]::Round($evt.GetPosition($source).X/$source.ActualWidth*30)-(30-$points.Count)
                         if($n -ge 0 -and $n -lt $points.Count){
-                            $script:Desk.State.Text=$script:Desk.Series+'  /  '+[Math]::Round((24-$points[$n].Y)/.22)+'%'
+                            $script:Desk.State.Text=$script:Desk.Series.ToUpperInvariant()+'  /  '+[Math]::Round((24-$points[$n].Y)/.22)+'%'
                         }
                     }
                 })
                 $chart.Add_MouseLeave({Update-DeskStatus})
-                $null=$bar.Children.Add($chart);$null=$d.Hero.Children.Add($bar)
+                $null=$graph.Children.Add($chart);$null=$d.Hero.Children.Add($box)
             }
             Update-DeskStatus
         }
@@ -374,12 +474,14 @@ function Update-DeskView{
         $row.Width=$cardWidth
         $pin=New-DeskButton $(if($entry.Id -in $d.Pins){'★'}else{'☆'}) ('pin:'+$entry.Id) 36
         $pin.ToolTip=DeskText 'Pin / unpin' 'Fixează / elimină'
-        $pin.Padding=0;$pin.Foreground=$color
+        $pin.Padding=0;$pin.Foreground=$color;$pin.HorizontalContentAlignment='Center'
+        $pin.Margin='0,4,4,4';$pin.FontSize=17;$pin.IsEnabled=!$d.Private
         [Windows.Controls.DockPanel]::SetDock($pin,'Right')
         $null=$row.Children.Add($pin)
         $title=DeskText $entry.En $entry.Ro
         $b=New-DeskButton $title $entry.Id
-        $b.MinHeight=@(60,78,38,53)[$variant]+$look.Gap
+        $b.Margin='4,4,2,4'
+        $b.MinHeight=if($d.Cover.ActualHeight -lt 590){@(68,64,44,65)[$variant]+$look.Gap}else{@(82,80,54,88)[$variant]+$look.Gap}
         $b.IsEnabled=!$d.Private
         $panel=[Windows.Controls.DockPanel]::new()
         $glyphs=@{PC=@(0xE9D9,0xE7E8,0xE9CA,0xEDA2,0xE81C,0xE83F);Camera=@(0xE722,0xE713,0xE714,0xE774,0xE8B7,0xE945);Net=@(0xE968,0xE7F8,0xE9D9,0xE8CC,0xE945,0xE7BA)}
@@ -387,14 +489,14 @@ function Update-DeskView{
         if($variant -ne 2){$number.FontFamily='Segoe MDL2 Assets';$number.FontSize=18*$look.IconScale/100}else{$number.FontFamily='Consolas'}
         $null=$panel.Children.Add($number)
         $text=New-DeskLabel $title $(if($variant -eq 2){13}else{14}) '#EBF6FF'
-        $text.MaxWidth=[math]::Max(72,$cardWidth-128)
+        $text.MaxWidth=[math]::Max(72,$cardWidth-134)
         if($variant -eq 2){$text.FontFamily='Consolas'}
         $tip=Get-DeskTip $entry
         if($tip -and $variant -ne 2 -and $cardWidth -gt 285){
             $stack=[Windows.Controls.StackPanel]::new()
             $text.Margin='6,1'
             $sub=New-DeskLabel $tip 12 '#ADC6CE'
-            $sub.FontWeight='Normal';$sub.Margin='6,1';$sub.MaxWidth=$text.MaxWidth
+            $sub.Foreground=[Corevia.Skin]::Secondary;$sub.FontWeight='Normal';$sub.Margin='6,1';$sub.MaxWidth=$text.MaxWidth
             $null=$stack.Children.Add($text);$null=$stack.Children.Add($sub)
             $null=$panel.Children.Add($stack)
         }else{$null=$panel.Children.Add($text)}
@@ -413,18 +515,26 @@ function Update-DeskView{
         else{DeskText 'No matching tools. Esc clears the search.' 'Nu am găsit rezultate. Esc șterge căutarea.'}
         $null=$d.Tools.Children.Add((New-DeskLabel $msg 14 '#D3DFEA'))
     }
-    $d.Scroll.ScrollToTop()
+    if(!$q){$d.Scroll.ScrollToTop()}
 }
 function Update-DeskStatus{
     $d=$script:Desk
     if(!$d -or !$d.State -or $d.Private -or $d.Cover.Visibility -ne 'Visible'){return}
     if($script:LookApp -eq 'PC' -and $d.Plot){
         $d.Plot.Points=(C ($d.Series+'Trend')).Points
+        $area=[Windows.Media.PointCollection]::new()
+        if($d.Plot.Points.Count){
+            $area.Add([Windows.Point]::new($d.Plot.Points[0].X,24))
+            foreach($pt in $d.Plot.Points){$area.Add($pt)}
+            $area.Add([Windows.Point]::new($d.Plot.Points[$d.Plot.Points.Count-1].X,24))
+        }
+        $d.Fill.Points=$area
+        foreach($key in 'Cpu','Ram','Disk'){$d.Metrics[$key].Text=(C ($key+'Value')).Text}
         $d.Plot.Stroke=[Corevia.Skin]::Highlight
-        $d.Plot.ToolTip=$d.Series+'  /  '+(C ($d.Series+'Value')).Text
+        $d.Plot.ToolTip=$d.Series.ToUpperInvariant()+'  /  '+(C ($d.Series+'Value')).Text
     }
     $d.State.Text=switch($script:LookApp){
-        PC {"CPU  $((C 'CpuValue').Text)       RAM  $((C 'RamValue').Text)       SSD / HDD  $((C 'DiskValue').Text)"}
+        PC {$d.Series.ToUpperInvariant()+"    /    "+(C ($d.Series+"Value")).Text}
         Camera {"$($script:DevicesGrid.Items.Count)  "+(DeskText 'devices in inventory' 'dispozitive în inventar')}
         Net {
             if(!$script:RouterView){DeskText 'No router connected' 'Niciun router conectat'}
@@ -442,7 +552,7 @@ function Update-DeskStatus{
 
 function Initialize-Desk($test){
     $cover=[Windows.Controls.Border]::new()
-    $cover.Padding='8,6';$cover.Visibility='Collapsed'
+    $cover.Padding='14,10';$cover.Visibility='Collapsed'
     [Windows.Controls.Panel]::SetZIndex($cover,40)
     $hostGrid=$window.Content
     $row=1
@@ -454,6 +564,7 @@ function Initialize-Desk($test){
     $cover.Child=$dock
     $pref=Join-Path ([Corevia.Look]::SettingsDirectory) ("desk-"+$script:LookApp+".json")
     $script:Desk=$d=@{Cover=$cover;Test=$test;Items=[ordered]@{};Private=$false;Pins=@();Recent=@();Group=0;Basic=$true;Help=$false;Pref=$pref;Previous=$null;State=$null;Plot=$null;Series="Cpu"}
+    $d.Template=New-DeskTemplate
     $script:DeskRequest=''
     foreach($line in ((Get-DeskData) -split '\r?\n')){
         $id,$en,$ro,$group=$line.Split('|')
@@ -482,6 +593,8 @@ function Initialize-Desk($test){
     $d.Shield=New-DeskButton '' 'shield'
     $d.Search=[Windows.Controls.TextBox]::new()
     $d.Search.Style=[Windows.Style]::new([Windows.Controls.TextBox])
+    $inputStyle=$window.TryFindResource('CoreviaInput')
+    if($inputStyle){$d.Search.Template=$inputStyle}
     $d.Search.FontSize=14;$d.Search.BorderThickness=1
     [Windows.Automation.AutomationProperties]::SetName($d.Search,'Search / Caută')
     $d.Search.Width=232;$d.Search.Padding='8,5';$d.Search.Margin='3';$d.Search.MinHeight=31;$d.Search.VerticalContentAlignment='Center'
@@ -499,7 +612,7 @@ function Initialize-Desk($test){
     $scroll.Content=$layout
     $bar=[Windows.Controls.WrapPanel]::new();$null=$layout.Children.Add($bar)
     foreach($v in $d.Title,(New-DeskLabel '⌕   Ctrl+K' 13 '#B5D7DF'),$d.Search){$null=$bar.Children.Add($v)}
-    $d.Msg=New-DeskLabel '' 13 '#C1D5E6';$null=$layout.Children.Add($d.Msg)
+    $d.Msg=New-DeskLabel '' 13 '#C1D5E6';$d.Msg.Margin='6,1,6,5';$null=$layout.Children.Add($d.Msg)
     $d.Hero=[Windows.Controls.StackPanel]::new();$null=$layout.Children.Add($d.Hero)
     $area=[Windows.Controls.DockPanel]::new();$null=$layout.Children.Add($area)
     $d.Menu=[Windows.Controls.WrapPanel]::new();$null=$area.Children.Add($d.Menu)

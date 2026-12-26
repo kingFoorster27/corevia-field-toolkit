@@ -28,5 +28,6 @@
     if([Windows.SystemParameters]::ClientAreaAnimation -and !(Get-Variable DisableCoreviaTransitions -Scope Script -ValueOnly -ErrorAction SilentlyContinue)){
         $w.Content.BeginAnimation([Windows.UIElement]::OpacityProperty,[Windows.Media.Animation.DoubleAnimation]::new(0.55,1.0,[Windows.Duration]::new([timespan]::FromMilliseconds(155))))
     }
+    if(('Corevia.Skin' -as [type]) -and [Corevia.Skin]::Active){[Corevia.Skin]::StyleChild($w)}
     return $w
 }

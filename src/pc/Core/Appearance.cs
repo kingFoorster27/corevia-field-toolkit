@@ -6,13 +6,13 @@ using System.Drawing.Drawing2D;
 namespace Corevia {
  public sealed class Look {
     public static readonly string[] Names={"Dark","Vanguard","Relay","Pulse"};
-    public static readonly string[] Accents={"40DECB","49F3B1","BDFA59","C8A3FF"};
-    public int Index=1;
+    public static readonly string[] Accents={"56D4FF","5AF3C5","C0F56F","D0B6FF"};
+    public int Index=0;
     public string Tint="Auto",Density="Normal",Nav="Auto";
     public int Zoom=100;
     public int Radius=-1,IconScale=100,Strength=100,Opacity=100;
     public string FontChoice="Auto";
-    public int Corners {get{return Radius<0?new[]{8,2,3,14}[Index]:Radius;}}
+    public int Corners {get{return Radius<0?new[]{11,5,3,20}[Index]:Radius;}}
     public static void InitializePortable(string appFolder){
         var dir=Directory.GetParent(appFolder.TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar));
         if(dir!=null && File.Exists(Path.Combine(dir.FullName,"Corevia.portable")))
@@ -21,8 +21,13 @@ namespace Corevia {
     public bool Motion=true,Remember;
     public static Look Current=new Look();
     public static Color Hex(string v){return Color.FromArgb(255,Color.FromArgb(Convert.ToInt32(v,16)));}
-    public Color Base {get{return Hex(new[]{"081320","061917","111414","130F27"}[Index]);}}
-    public Color Panel {get{return Hex(new[]{"102438","0B2B28","202525","261D43"}[Index]);}}
+    public Color Base {get{return Hex(new[]{"091525","071614","151817","171328"}[Index]);}}
+    public Color Panel {get{return Hex(new[]{"102238","0D211F","1B201D","231D39"}[Index]);}}
+    public Color Edge {get{return Hex(new[]{"263C52","21413C","39423B","40365A"}[Index]);}}
+    public Color High {get{return Hex(new[]{"18324B","13302C","262D28","33274B"}[Index]);}}
+    public Color Dim {get{return Hex(new[]{"AABED2","A1BDB7","B3BEB5","C7BDDB"}[Index]);}}
+    public Color Text {get{return Hex(new[]{"F0F7FF","E8FAF6","F2F6EF","F9F6FF"}[Index]);}}
+    public string DisplayName {get{return Names[Index];}}
     public Color Accent {get{return Hex(Tint=="Auto"?Accents[Index]:Tint);}}
     public string Face {get{return (FontChoice=="Mono" || (FontChoice=="Auto" && Index==2))?"Consolas":"Segoe UI";}}
     public int Gap {get{return Density=="Compact"?-3:Density=="Roomy"?3:Index==2?-2:Index==3?2:0;}}
@@ -79,6 +84,7 @@ namespace Corevia {
         if(check){Current=provided??new Look();return true;}
         var saved=Load(FileName);
         if(provided!=null){Current=provided;Current.Remember=saved.Remember;return true;}
+        if(!saved.Remember){saved.Index=0;saved.Tint="Auto";}
         Current=saved;return saved.Remember || Edit(null);
     }
     public static bool Edit(IWin32Window owner){
@@ -118,8 +124,8 @@ namespace Corevia {
         sheet.Controls.Add(new Label{Bounds=new Rectangle(20,12,630,36),Text="COREVIA    /    "+T("Choose your workspace","Alege interfața"),Font=new Font("Segoe UI Semibold",21,GraphicsUnit.Pixel)});
         for(int i=0;i<4;i++){
             int k=i;
-            var b=cards[k]=Add(20+323*(k%2),55+84*(k/2),314,76,"",delegate{Value.Index=k;});
-            b.AccessibleName=k==0?"Corevia Dark":Look.Names[k];
+            var b=cards[k]=Add(20+323*(k%2),55+84*(k/2),314,76,"",delegate{if(Value.Index!=k)Value.Tint="Auto";Value.Index=k;});
+            b.AccessibleName=Look.Names[k];
             b.Paint+=delegate(object sender,PaintEventArgs e){DrawCard(e.Graphics,b,k);};
         }
         fields[0]=Add(20,232,210,39,"",delegate{
@@ -159,7 +165,7 @@ namespace Corevia {
             b.FlatAppearance.BorderColor=ControlPaint.Light(Value.Panel,.16f);
             b.FlatAppearance.MouseOverBackColor=ControlPaint.Light(Value.Panel,.08f);
         }
-        for(int i=0;i<4;i++){cards[i].FlatAppearance.BorderColor=i==Value.Index?Value.Accent:Color.SlateGray;cards[i].Invalidate();}
+        for(int i=0;i<4;i++){cards[i].FlatAppearance.BorderColor=i==Value.Index?Value.Accent:Value.Edge;cards[i].Invalidate();}
         fields[0].Text=T("Accent    #","Accent    #")+(Value.Accent.ToArgb()&0xffffff).ToString("X6");
         fields[0].BackColor=Value.Accent;fields[0].ForeColor=Contrast(Value.Accent);
         fields[2].Text="Text    /    "+Value.Zoom+"%";
@@ -188,7 +194,7 @@ namespace Corevia {
             if(k==2){for(int i=0;i<6;i++)g.DrawLine(pen,22+i*9,55,22+i*9,19+(i*17)%30);}
             if(k==3)g.DrawCurve(pen,new[]{new Point(14,39),new Point(29,39),new Point(39,18),new Point(50,56),new Point(61,39),new Point(78,39)});
             g.DrawString(b.AccessibleName,title,Brushes.White,94,15);
-            g.DrawString(new[]{T("Balanced","Echilibrat"),T("Tactical / default","Tactic / implicit"),T("Compact console","Consolă compactă"),T("Soft edges","Forme rotunjite")}[k],sub,Brushes.LightGray,95,41);
+            g.DrawString(new[]{T("Default","Implicită"),T("Tactical","Tactic"),T("Compact console","Consolă compactă"),T("Soft edges","Forme rotunjite")}[k],sub,Brushes.LightGray,95,41);
             if(k==Value.Index)g.DrawLines(pen,new[]{new Point(278,37),new Point(284,43),new Point(296,29)});
         }
     }

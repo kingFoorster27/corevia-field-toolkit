@@ -7,7 +7,7 @@
 3. Review the checked apps in WinUtil. Choose your package manager and start the install there. The catalog ships locally; downloads still need Internet access.
 4. Use **Back to PC Toolkit** to close the workspace. If a job is still running, read WinUtil’s close prompt first.
 
-[![Prepare an app selection](images/winutil-en-7.5.1.png)](images/winutil-en-7.5.1.png)
+[![Prepare an app selection](images/winutil-en-8.0.0.png)](images/winutil-en-8.0.0.png)
 
 Selections are separate for each section and last for the current Corevia session. Relaunch the workspace from a different section to transfer that section’s choices. Some switches **inside WinUtil** take effect immediately. Export a profile from WinUtil’s settings to reuse it later.
 
@@ -26,7 +26,7 @@ Corevia’s offline switch blocks the Install route. It does not isolate your PC
 
 Open **Licensing → Check licenses**. Windows and Office results come from local licensing providers. The Microsoft 365 check is best effort; confirm the active account and subscription in **Office → File → Account**. An unknown result is not proof of an invalid license. No key entry form is included in Corevia.
 
-[![Example licensing dashboard with simulated data](images/licensing-en-7.5.1.png)](images/licensing-en-7.5.1.png)
+[![Example licensing dashboard with simulated data](images/licensing-en-8.0.0.png)](images/licensing-en-8.0.0.png)
 
 - **Change edition on the installed system**: use Windows Activation settings. A supported upgrade, such as Home to Pro, may require a license before it starts.
 - **Install first and activate later**: use official Microsoft media. When Windows Setup offers the option to proceed without a key, select the edition you intend to activate. Some devices select an edition automatically. Back up your files before installation.
@@ -42,4 +42,4 @@ Corevia builds a separate PowerShell workspace from the pinned source. It adds t
 
 The bundled catalog omits four network analysis tools, the options to disable BitLocker and unsigned RDP warnings, and changes to Defender sample submission. The image workflow omits upstream overrides for hardware checks, account setup, device encryption and automatic update policy. For an unmodified installation use the original Microsoft ISO, not a customized image.
 
-[View the in-app credits](images/credits-en-7.5.1.png) · [Integration build](../build/New-WinUtil.ps1) · [Native host](../build/WinUtilFrame.ps1)
+[View the in-app credits](images/credits-en-8.0.0.png) · [Integration build](../build/New-WinUtil.ps1) · [Native host](../build/WinUtilFrame.ps1)

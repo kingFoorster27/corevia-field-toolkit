@@ -2,19 +2,23 @@
 
 # Corevia Field Toolkit LITE
 
-**Windows diagnostics, camera setup and network monitoring for field technicians**
+**Diagnose a slow PC, set up a camera or trace a failing switch port.**
 
-[What's new in 7.5.1](#pc-toolkit-751) · [Four themes](#four-ways-to-work) · [Quick start](#quick-start)
+Windows x64 · PowerShell 7 · English and Romanian
 
-[**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [Earlier interface guide (PDF)](docs/Corevia-Field-Toolkit-LITE-Guide.pdf)
+[What's new in 8.0.0](#pc-toolkit-800) · [Four themes](#four-ways-to-work) · [Quick start](#quick-start)
+
+[**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [LITE guide (PDF)](docs/Corevia-Field-Toolkit-LITE-Guide.pdf)
 
 [GPL-3.0-only](LICENSE) &nbsp; / &nbsp; [Build from source](#build-from-source) &nbsp; / &nbsp; [Contribute](CONTRIBUTING.md) &nbsp; / &nbsp; [Report an issue](https://github.com/kingFoorster27/corevia-field-toolkit/issues/new)
 
 </div>
 
-[![PC Toolkit LITE — workstation overview, live CPU, memory and disk charts, and the complete navigation menu](docs/images/pc-toolkit-en-7.5.1.png)](docs/images/pc-toolkit-en-7.5.1.png)
+[![PC Toolkit LITE — workstation overview, live CPU, memory and disk charts, and the complete navigation menu](docs/images/pc-toolkit-en-8.0.0.png)](docs/images/pc-toolkit-en-8.0.0.png)
 
-## PC Toolkit 7.5.1
+## PC Toolkit 8.0.0
+
+Version 8 opens in **Dark** unless you saved another theme. Select **CPU**, **RAM** or **Disk** on the dashboard to inspect recent activity. Hover over the chart to read a sample. The workspace now carries the same colors through menus, controls and tables, including **Priority findings** in Vanguard.
 
 **Slow startup or an unexpected restart?** Open **Startup is slow** to look for delays, or **Crashes & updates** to review the last 14 days of Windows events. Switch between CPU, memory and disk charts on the dashboard. For a broader check, open the workspace, run **Quick audit** and review **Findings**.
 
@@ -22,21 +26,47 @@
 
 | Select apps in WinUtil | Check Windows and Office licenses |
 | :---: | :---: |
-| [![WinUtil catalog with three apps selected](docs/images/winutil-en-7.5.1.png)](docs/images/winutil-en-7.5.1.png) | [![Windows and Office status using demo data](docs/images/licensing-en-7.5.1.png)](docs/images/licensing-en-7.5.1.png) |
+| [![WinUtil catalog with three apps selected](docs/images/winutil-en-8.0.0.png)](docs/images/winutil-en-8.0.0.png) | [![Windows and Office status using demo data](docs/images/licensing-en-8.0.0.png)](docs/images/licensing-en-8.0.0.png) |
 
 **Licensing** checks local activation status without displaying product keys. It links to Windows settings for edition changes and to official installation media. If Setup offers a keyless install, you can activate later. FULL also lets you select an edition from a mounted Windows ISO.
 
-Based on [WinUtil by Chris Titus Tech and contributors](https://github.com/ChrisTitusTech/winutil/tree/26.12.13). The adapted English-language workspace opens in a separate administrator window. [See the integration notes and differences](docs/windows.md) · [Credits and license](docs/images/credits-en-7.5.1.png)
+Based on [WinUtil by Chris Titus Tech and contributors](https://github.com/ChrisTitusTech/winutil/tree/26.12.13). The adapted English-language workspace opens in a separate administrator window. [See the integration notes and differences](docs/windows.md) · [Credits and license](docs/images/credits-en-8.0.0.png)
 
 ## Four ways to work
 
-Pick a theme when a tool starts. **Vanguard** is the default for new profiles. Check **Use as default** to skip the prompt on your next launch. Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> to change the theme, accent, text size, navigation, spacing or motion.
+Pick a theme when a tool starts. **Dark** is the default for new profiles. Check **Use as default** to skip the prompt on your next launch. Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> to change the theme, accent, text size, navigation, spacing or motion.
 
-| Vanguard · PC Toolkit | Corevia Dark · NET OPS |
+### PC Toolkit
+
+| Dark · Blue | Vanguard · Mint |
 | :---: | :---: |
-| [![Vanguard with quick checks and a CPU graph](docs/images/pc-vanguard-7.5.1.png)](docs/images/pc-vanguard-7.5.1.png) | [![Corevia Dark with side navigation](docs/images/net-dark-7.5.1.png)](docs/images/net-dark-7.5.1.png) |
-| **Relay · PC Toolkit** | **Pulse · Camera Configurator** |
-| [![Compact numbered tools in Relay](docs/images/pc-relay-7.5.1.png)](docs/images/pc-relay-7.5.1.png) | [![Camera tools in Pulse with large single-column controls](docs/images/camera-pulse-7.5.1.png)](docs/images/camera-pulse-7.5.1.png) |
+| [![PC in Dark](docs/images/pc-dark-8.0.0.png)](docs/images/pc-dark-8.0.0.png) | [![PC in Vanguard](docs/images/pc-vanguard-8.0.0.png)](docs/images/pc-vanguard-8.0.0.png) |
+| **Relay · Compact** | **Pulse · Violet** |
+| [![PC in Relay](docs/images/pc-relay-8.0.0.png)](docs/images/pc-relay-8.0.0.png) | [![PC in Pulse](docs/images/pc-pulse-8.0.0.png)](docs/images/pc-pulse-8.0.0.png) |
+
+<details>
+<summary><strong>Compare all four themes in Camera Configurator</strong></summary>
+
+| Dark · Blue | Vanguard · Mint |
+| :---: | :---: |
+| [![Camera in Dark](docs/images/camera-dark-8.0.0.png)](docs/images/camera-dark-8.0.0.png) | [![Camera in Vanguard](docs/images/camera-vanguard-8.0.0.png)](docs/images/camera-vanguard-8.0.0.png) |
+| **Relay · Compact** | **Pulse · Violet** |
+| [![Camera in Relay](docs/images/camera-relay-8.0.0.png)](docs/images/camera-relay-8.0.0.png) | [![Camera in Pulse](docs/images/camera-pulse-8.0.0.png)](docs/images/camera-pulse-8.0.0.png) |
+
+</details>
+
+<details>
+<summary><strong>Compare all four themes in NET OPS</strong></summary>
+
+| Dark · Blue | Vanguard · Mint |
+| :---: | :---: |
+| [![Net in Dark](docs/images/net-dark-8.0.0.png)](docs/images/net-dark-8.0.0.png) | [![Net in Vanguard](docs/images/net-vanguard-8.0.0.png)](docs/images/net-vanguard-8.0.0.png) |
+| **Relay · Compact** | **Pulse · Violet** |
+| [![Net in Relay](docs/images/net-relay-8.0.0.png)](docs/images/net-relay-8.0.0.png) | [![Net in Pulse](docs/images/net-pulse-8.0.0.png)](docs/images/net-pulse-8.0.0.png) |
+
+</details>
+
+### Shortcuts and preferences
 
 Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search the current app in English or Romanian. Try `battery`, `ONVIF` or `retea`. Use ↑ and ↓ to select, Enter to open and Esc to clear the search. With no search active, Esc returns to the workspace.
 
@@ -58,14 +88,14 @@ Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search the current app in English or Rom
 
 | Camera Configurator | NET OPS |
 | :---: | :---: |
-| [![Camera inventory and network settings using documentation addresses](docs/images/camera-configurator-en-5.6.2.png)](docs/images/camera-configurator-en-5.6.2.png) | [![NET OPS in offline demo mode showing link speed, traffic and PoE for eight simulated MikroTik ports](docs/images/net-ops-en-5.6.2.png)](docs/images/net-ops-en-5.6.2.png) |
+| [![Camera inventory and network settings using documentation addresses](docs/images/camera-configurator-en-8.0.0.png)](docs/images/camera-configurator-en-8.0.0.png) | [![NET OPS in offline demo mode showing link speed, traffic and PoE for eight simulated MikroTik ports](docs/images/net-ops-en-8.0.0.png)](docs/images/net-ops-en-8.0.0.png) |
 
 <details>
 <summary><strong>Field Mode: record an intermittent slowdown</strong></summary>
 
 In PC Toolkit, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> and choose **Black Box · PC**. Record a short session while reproducing the problem. Compare CPU, memory and disk activity around the time you noticed the slowdown.
 
-![Field Mode showing a sample CPU recording](docs/images/field-mode-en-5.6.2.png)
+![Field Mode showing a sample CPU recording](docs/images/field-mode-en-8.0.0.png)
 
 Recordings can include process names. Review them before sharing.
 
@@ -85,7 +115,7 @@ Recordings can include process names. Review them before sharing.
 
 | Folder | Application |
 | --- | --- |
-| `Corevia-PC-Toolkit-7.5.1` | `Corevia PC Toolkit LITE.exe` |
+| `Corevia-PC-Toolkit-8.0.0` | `Corevia PC Toolkit LITE.exe` |
 | `Corevia-Camera-Configurator` | `Corevia Camera Configurator LITE.exe` |
 | `Corevia-NET-OPS` | `Corevia NET OPS.exe` |
 

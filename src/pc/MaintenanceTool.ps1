@@ -23,7 +23,7 @@ Add-Type -AssemblyName PresentationCore
 if($SafeMode -or [Windows.Input.Keyboard]::Modifiers -eq 'Shift'){$SafeMode=$true;$Edition='Lite';[Windows.Media.RenderOptions]::ProcessRenderMode='SoftwareOnly'}
 $script:StartupStopwatch=[Diagnostics.Stopwatch]::StartNew()
 $script:Edition=$Edition
-$script:ToolVersion='7.5.1'
+$script:ToolVersion='8.0.0'
 
 $script:RequestedStartupModule='PC'
 $env:COREVIA_COMPANY='Corevia Tech Solutions';$env:COREVIA_OPERATOR='';$env:COREVIA_EXECUTION_IDENTITY='Corevia Tech Solutions'
@@ -2260,7 +2260,8 @@ if($LayoutSmokeTest){
                 if($button.ActualWidth -lt 20 -or $point.X -lt 0 -or ($point.X+$button.ActualWidth) -gt $script:Window.Content.ActualWidth+1){throw "$name nu încape la $size"}
             }
             if($size[0] -eq 1366 -and $size[1] -eq 720 -and $UiSnapshotPath){
-                Set-PCMTheme $true
+                if(!$script:DarkTheme){Set-PCMTheme $true}
+                Set-WorkspaceLook
                 (C 'TxtAdmin').Text="$Edition  •  EXEMPLU OFFLINE"
                 (C 'HostModel').Text='COREVIA-DEMO  /  Windows'
                 (C 'LastAudit').Text='DEMONSTRAȚIE'

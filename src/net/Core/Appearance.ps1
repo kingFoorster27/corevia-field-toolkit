@@ -58,7 +58,7 @@ function Test-WorkspaceLook {
     foreach($name in [Corevia.Look]::Names){
         $options=switch($name){
             Dark {'Auto-100-Normal-1-Auto'}
-            Vanguard {'006FE0-110-Normal-0-Expanded'}
+            Vanguard {'Auto-110-Normal-0-Expanded'}
             Relay {'Auto-90-Compact-0-Compact'}
             Pulse {'Auto-120-Roomy-1-Auto'}
         }
@@ -74,6 +74,10 @@ function Test-WorkspaceLook {
             $loc=$b.TranslatePoint([Windows.Point]::new(0,0),$window)
             if(!$b.IsVisible -or $b.ActualWidth -lt 18 -or $loc.X -lt -2 -or $loc.X+$b.ActualWidth*$window.Content.LayoutTransform.Value.M11 -gt $window.ActualWidth+3){throw "Theme button clipped: $name $size $loc / $($b.ActualWidth)"}
             if($window.Content.LayoutTransform.Value.M11 -gt [Corevia.Look]::Current.Zoom/100.0+.01){throw 'Unexpected zoom'}
+            $table=switch($script:LookApp){PC {C 'DgDashboard'} Camera {$script:DevicesGrid} Net {C 'RouterTable'}}
+            if(!$table -or $table.Background -ne [Corevia.Skin]::Surface -or $table.RowBackground -ne [Corevia.Skin]::Surface -or $table.AlternatingRowBackground -ne [Corevia.Skin]::Tile){throw "Table palette $name / $script:LookApp"}
+            $fill=$table.ColumnHeaderStyle.Setters|Where-Object Property -eq ([Windows.Controls.Control]::BackgroundProperty)
+            if($fill.Value -ne [Corevia.Skin]::Elevated){throw "Header palette $name / $script:LookApp"}
             Test-DeskView
             $count++
         }

@@ -1,4 +1,11 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="CvBase" Color="#091525"/>
+  <SolidColorBrush x:Key="CvTile" Color="#102238"/>
+  <SolidColorBrush x:Key="CvHigh" Color="#18324B"/>
+  <SolidColorBrush x:Key="CvHover" Color="#214764"/>
+  <SolidColorBrush x:Key="CvEdge" Color="#415F7C"/>
+  <SolidColorBrush x:Key="CvAccent" Color="#56D4FF"/>
+  <SolidColorBrush x:Key="CvInk" Color="#F0F7FF"/>
   <!-- Keep native input semantics; only replace the visual surfaces. -->
   <Style TargetType="CheckBox">
     <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
@@ -10,10 +17,10 @@
         <Grid Background="Transparent" SnapsToDevicePixels="True" MinHeight="24">
           <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
           <Border Name="Focus" Width="24" Height="24" CornerRadius="7" BorderThickness="2" VerticalAlignment="Center">
-            <Border Name="Box" Background="#0C2033" BorderBrush="#75A2BF" BorderThickness="1.5" CornerRadius="5" Margin="1">
+            <Border Name="Box" Background="{DynamicResource CvBase}" BorderBrush="{DynamicResource CvEdge}" BorderThickness="1.5" CornerRadius="5" Margin="1">
               <Grid>
-                <Path Name="Tick" Visibility="Collapsed" Data="M 1,5 L 4.5,8.5 11,1" Stroke="#04262C" StrokeThickness="2.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <Border Name="Dash" Visibility="Collapsed" Background="#04262C" Width="10" Height="3" CornerRadius="1"/>
+                <Path Name="Tick" Visibility="Collapsed" Data="M 1,5 L 4.5,8.5 11,1" Stroke="{DynamicResource CvBase}" StrokeThickness="2.2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Border Name="Dash" Visibility="Collapsed" Background="{DynamicResource CvBase}" Width="10" Height="3" CornerRadius="1"/>
               </Grid>
             </Border>
           </Border>
@@ -21,15 +28,15 @@
         </Grid>
         <ControlTemplate.Triggers>
           <Trigger Property="IsChecked" Value="True">
-            <Setter TargetName="Box" Property="Background" Value="#40E0C0"/>
-            <Setter TargetName="Box" Property="BorderBrush" Value="#40E0C0"/>
+            <Setter TargetName="Box" Property="Background" Value="{DynamicResource CvAccent}"/>
+            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource CvAccent}"/>
             <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
           </Trigger>
           <Trigger Property="IsChecked" Value="{x:Null}">
-            <Setter TargetName="Box" Property="Background" Value="#8DDDFC"/>
+            <Setter TargetName="Box" Property="Background" Value="{DynamicResource CvAccent}"/>
             <Setter TargetName="Dash" Property="Visibility" Value="Visible"/>
           </Trigger>
-          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#64FFE1"/><Setter TargetName="Focus" Property="BorderBrush" Value="#7054DAC5"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource CvAccent}"/><Setter TargetName="Focus" Property="BorderBrush" Value="{DynamicResource CvAccent}"/></Trigger>
           <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Focus" Property="BorderBrush" Value="#F8B849"/></Trigger>
           <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".72"/></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".58"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
@@ -38,7 +45,7 @@
     </Setter.Value></Setter>
   </Style>
   <Style TargetType="ComboBoxItem">
-    <Setter Property="Foreground" Value="#ECF7FF"/>
+    <Setter Property="Foreground" Value="{DynamicResource CvInk}"/>
     <Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Template"><Setter.Value>
       <ControlTemplate TargetType="ComboBoxItem">
@@ -49,17 +56,17 @@
           </DockPanel>
         </Border>
         <ControlTemplate.Triggers>
-          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#0A494D"/><Setter TargetName="Mark" Property="Background" Value="#4DF5CE"/></Trigger>
-          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="#23506D"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource CvHover}"/><Setter TargetName="Mark" Property="Background" Value="{DynamicResource CvAccent}"/></Trigger>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource CvHigh}"/></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate>
     </Setter.Value></Setter>
   </Style>
   <Style TargetType="ComboBox">
-    <Setter Property="Foreground" Value="#F1FAFF"/>
-    <Setter Property="Background" Value="#102B43"/>
-    <Setter Property="BorderBrush" Value="#487794"/>
+    <Setter Property="Foreground" Value="{DynamicResource CvInk}"/>
+    <Setter Property="Background" Value="{DynamicResource CvTile}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource CvEdge}"/>
     <Setter Property="MinHeight" Value="34"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -71,11 +78,11 @@
           <ToggleButton Focusable="False" ClickMode="Press" Cursor="Hand" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
             <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent"/></ControlTemplate></ToggleButton.Template>
           </ToggleButton>
-          <Path Name="Arrow" Data="M 1,1 L 5.5,5.5 10,1" Stroke="#69EBD4" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0" IsHitTestVisible="False"/>
+          <Path Name="Arrow" Data="M 1,1 L 5.5,5.5 10,1" Stroke="{DynamicResource CvAccent}" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0" IsHitTestVisible="False"/>
           <ContentPresenter Name="Value" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" Margin="11,3,29,3" VerticalAlignment="Center" IsHitTestVisible="False"/>
           <TextBox Name="PART_EditableTextBox" Visibility="Hidden" Margin="9,1,30,1" VerticalContentAlignment="Center" Background="Transparent" Foreground="{TemplateBinding Foreground}" BorderThickness="0" Padding="0" IsReadOnly="{TemplateBinding IsReadOnly}" Style="{x:Null}"/>
           <Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Focusable="False" VerticalOffset="3">
-            <Border MinWidth="{Binding ActualWidth, ElementName=Root}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="#0C2033" BorderBrush="#487794" BorderThickness="1" CornerRadius="8" Padding="3">
+            <Border MinWidth="{Binding ActualWidth, ElementName=Root}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="{DynamicResource CvBase}" BorderBrush="{DynamicResource CvEdge}" BorderThickness="1" CornerRadius="8" Padding="3">
               <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="True">
                 <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
               </ScrollViewer>
@@ -84,9 +91,9 @@
         </Grid>
         <ControlTemplate.Triggers>
           <Trigger Property="IsEditable" Value="True"><Setter TargetName="Value" Property="Visibility" Value="Hidden"/><Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/></Trigger>
-          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#57E4CB"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource CvAccent}"/></Trigger>
           <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#F9C552"/></Trigger>
-          <Trigger Property="IsDropDownOpen" Value="True"><Setter TargetName="Arrow" Property="Data" Value="M 1,5.5 L 5.5,1 10,5.5"/><Setter TargetName="Face" Property="BorderBrush" Value="#54E6C7"/></Trigger>
+          <Trigger Property="IsDropDownOpen" Value="True"><Setter TargetName="Arrow" Property="Data" Value="M 1,5.5 L 5.5,1 10,5.5"/><Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource CvAccent}"/></Trigger>
           <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".58"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate>
@@ -97,15 +104,15 @@
       <ScrollViewer Name="PART_ContentHost" Focusable="False"/>
     </Border>
     <ControlTemplate.Triggers>
-      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#3BBDAE"/></Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="{DynamicResource CvAccent}"/></Trigger>
       <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#E6AD3B"/></Trigger>
       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".6"/></Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
   <Style TargetType="PasswordBox">
     <Setter Property="MinHeight" Value="36"/>
-    <Setter Property="Foreground" Value="#F1FAFF"/><Setter Property="Background" Value="#102B43"/><Setter Property="BorderBrush" Value="#487794"/>
-    <Setter Property="Padding" Value="8,7"/><Setter Property="CaretBrush" Value="#40E0C0"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Foreground" Value="{DynamicResource CvInk}"/><Setter Property="Background" Value="{DynamicResource CvTile}"/><Setter Property="BorderBrush" Value="{DynamicResource CvEdge}"/>
+    <Setter Property="Padding" Value="8,7"/><Setter Property="CaretBrush" Value="{DynamicResource CvAccent}"/><Setter Property="VerticalContentAlignment" Value="Center"/>
     <Setter Property="Template" Value="{StaticResource CoreviaInput}"/>
   </Style>
   <Style TargetType="ListBoxItem">
@@ -113,8 +120,8 @@
       <ControlTemplate TargetType="ListBoxItem">
         <Border Name="Item" Padding="8,6" Margin="2,1" CornerRadius="5" Background="Transparent"><ContentPresenter/></Border>
         <ControlTemplate.Triggers>
-          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Item" Property="Background" Value="#3569C4E9"/></Trigger>
-          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="#0A626A"/><Setter Property="Foreground" Value="White"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Item" Property="Background" Value="{DynamicResource CvHover}"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Item" Property="Background" Value="{DynamicResource CvHover}"/><Setter Property="Foreground" Value="White"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate>
     </Setter.Value></Setter>
@@ -123,11 +130,11 @@
     <Setter Property="Template"><Setter.Value>
       <ControlTemplate TargetType="Slider">
         <Grid Height="24">
-          <Border Height="5" Background="#335977" CornerRadius="3"/>
+          <Border Height="5" Background="{DynamicResource CvHigh}" CornerRadius="3"/>
           <Track Name="PART_Track">
-            <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"><Border Height="5" Background="#41DCC2" CornerRadius="3"/></Grid></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+            <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"><Border Height="5" Background="{DynamicResource CvAccent}" CornerRadius="3"/></Grid></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
             <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
-            <Track.Thumb><Thumb Cursor="Hand"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Width="16" Height="16" Fill="#54E9CE" Stroke="#D4FFF6" StrokeThickness="2"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+            <Track.Thumb><Thumb Cursor="Hand"><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Width="16" Height="16" Fill="{DynamicResource CvAccent}" Stroke="{DynamicResource CvInk}" StrokeThickness="2"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
           </Track>
         </Grid>
       </ControlTemplate>
@@ -141,13 +148,13 @@
             <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
               <Border Name="Top" Background="Transparent" CornerRadius="5" Padding="5,4">
                 <DockPanel>
-                  <Path Name="Caret" Data="M 1,1 L 5,5 1,9" Stroke="#49E6CA" StrokeThickness="2" StrokeLineJoin="Round" Margin="2,0,10,0" Width="12" VerticalAlignment="Center"/>
+                  <Path Name="Caret" Data="M 1,1 L 5,5 1,9" Stroke="{DynamicResource CvAccent}" StrokeThickness="2" StrokeLineJoin="Round" Margin="2,0,10,0" Width="12" VerticalAlignment="Center"/>
                   <ContentPresenter VerticalAlignment="Center"/>
                 </DockPanel>
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsChecked" Value="True"><Setter TargetName="Caret" Property="Data" Value="M 1,5 L 6,1 11,5"/></Trigger>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Top" Property="Background" Value="#254565"/></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Top" Property="Background" Value="{DynamicResource CvHigh}"/></Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate></ToggleButton.Template>
           </ToggleButton>
@@ -157,5 +164,5 @@
       </ControlTemplate>
     </Setter.Value></Setter>
   </Style>
-  <Style TargetType="ScrollBar"><Setter Property="Opacity" Value="0.16"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar"><Grid Background="Transparent"><Track Name="PART_Track" IsDirectionReversed="True"><Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Margin="2" CornerRadius="3" Background="#538DAC"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb></Track></Grid><ControlTemplate.Triggers><Trigger Property="Orientation" Value="Horizontal"><Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter><Style.Triggers><Trigger Property="Orientation" Value="Vertical"><Setter Property="Width" Value="11"/></Trigger><Trigger Property="Orientation" Value="Horizontal"><Setter Property="Height" Value="12"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.84"/></Trigger></Style.Triggers></Style>
+  <Style TargetType="ScrollBar"><Setter Property="Opacity" Value="0.16"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar"><Grid Background="Transparent"><Track Name="PART_Track" IsDirectionReversed="True"><Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Margin="2" CornerRadius="3" Background="{DynamicResource CvEdge}"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb></Track></Grid><ControlTemplate.Triggers><Trigger Property="Orientation" Value="Horizontal"><Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter><Style.Triggers><Trigger Property="Orientation" Value="Vertical"><Setter Property="Width" Value="11"/></Trigger><Trigger Property="Orientation" Value="Horizontal"><Setter Property="Height" Value="12"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value="0.84"/></Trigger></Style.Triggers></Style>
 </ResourceDictionary>

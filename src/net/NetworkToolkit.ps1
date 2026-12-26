@@ -8,7 +8,7 @@ if(![Corevia.Look]::Start($Appearance,($SmokeTest -or [bool]$UiSnapshotPath))){r
 $script:ToolRoot=$PSScriptRoot
 if($SafeMode -or [Windows.Input.Keyboard]::Modifiers -eq 'Shift'){$SafeMode=$true;$Edition='Lite';[Windows.Media.RenderOptions]::ProcessRenderMode='SoftwareOnly'}
 $script:Edition=$Edition
-$script:ToolVersion='7.5.1'
+$script:ToolVersion='8.0.0'
 $script:ReportsRoot=Join-Path $ToolRoot 'Reports\NET'
 $script:LogsRoot=Join-Path $ToolRoot 'Logs\NET'
 $script:CoreRoot=Join-Path $ToolRoot 'Core'
@@ -34,7 +34,7 @@ $script:Worker=$null
 $script:LogoImageSource=Get-PCMLogoImageSource
 $markup=@"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Corevia NET OPS 7.5" Width="1330" Height="860" MinWidth="580" MinHeight="395" WindowStartupLocation="CenterScreen" Background="#070E18" Foreground="#DBEEFC" FontFamily="Segoe UI" UseLayoutRounding="True">
+ Title="Corevia NET OPS 8.0" Width="1330" Height="860" MinWidth="580" MinHeight="395" WindowStartupLocation="CenterScreen" Background="#070E18" Foreground="#DBEEFC" FontFamily="Segoe UI" UseLayoutRounding="True">
  <Window.Resources>$script:ViewResources
  <Style TargetType="TabControl"><Setter Property="Background" Value="#071321"/><Setter Property="Foreground" Value="#DBEEFC"/><Setter Property="BorderBrush" Value="#27506D"/></Style>
  </Window.Resources>
@@ -151,7 +151,7 @@ Set-PCMWindowBounds $script:Window
 Enable-CoreviaChrome $script:Window (C 'Header')
 [Windows.Shell.WindowChrome]::SetIsHitTestVisibleInChrome((C 'LocalOnly'),$true)
 (C 'Logo').Source=$script:LogoImageSource
-(C 'Title').Text="COREVIA   /   NET OPS 7.5   ·   $Edition"
+(C 'Title').Text="COREVIA   /   NET OPS 8.0   ·   $Edition"
 (C 'Operator').Text=$script:OperatorIdentity.DisplayName
 $script:OperationsUi=@{Chart=(C 'Chart')}
 $script:NetworkUi=New-PCMNetworkLabTab
