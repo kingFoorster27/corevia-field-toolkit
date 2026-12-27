@@ -1,6 +1,6 @@
 ﻿function Get-FieldSizeMatrix {
-    foreach($size in @(@(1024,600),@(1366,768),@(1280,720),@(1920,1080),@(2560,1440))){
-        foreach($scale in 1,1.25,1.5,1.75){
+    foreach($size in @(@(1024,600),@(1024,768),@(1366,768),@(1280,720),@(1920,1080),@(2560,1440),@(3840,2160))){
+        foreach($scale in 1,1.25,1.5,1.75,2){
             ,@([math]::Max(610,[int]($size[0]/$scale)),[math]::Max(395,[int]($size[1]/$scale)))
         }
     }
@@ -19,7 +19,7 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
 <DockPanel><Button Name="PgUp" DockPanel.Dock="Right" Content="↑" ToolTip="Pagina anterioară"/><Button Name="PgDown" DockPanel.Dock="Right" Content="↓" ToolTip="Pagina următoare"/><TextBlock Name="Position" VerticalAlignment="Center"/></DockPanel>
 </StackPanel>
 <StackPanel Name="Work" Grid.Column="1">
-<WrapPanel><Button Name="Pin" Content="☆" ToolTip="Adaugă sau scoate din favorite"/><Button Name="Prior" Content="←" ToolTip="Mută favorita spre început"/><Button Name="Next" Content="→" ToolTip="Mută favorita spre final"/><TextBlock Name="Breadcrumb" FontFamily="Consolas" Text="COREVIA    /    9.0" Foreground="#9EC3DD" VerticalAlignment="Center"/></WrapPanel>
+<WrapPanel><Button Name="Pin" Content="☆" ToolTip="Adaugă sau scoate din favorite"/><Button Name="Prior" Content="←" ToolTip="Mută favorita spre început"/><Button Name="Next" Content="→" ToolTip="Mută favorita spre final"/><TextBlock Name="Breadcrumb" FontFamily="Consolas" Text="COREVIA    /    9.7" Foreground="#9EC3DD" VerticalAlignment="Center"/></WrapPanel>
 <Border Style="{StaticResource Block}"><StackPanel>
 <DockPanel><Border Name="TypeBadge" CornerRadius="5" DockPanel.Dock="Right" Padding="9,3" VerticalAlignment="Center"><TextBlock Name="ActionType" Margin="0" FontFamily="Consolas" FontSize="12"/></Border><TextBlock Name="Choice" FontSize="18" FontWeight="SemiBold"/></DockPanel>
 <TextBlock Name="Guide"/>
@@ -249,6 +249,10 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
         $cmd=$state.active;$status=$w.FindName('Status')
         try{
             if($state.job -or !$cmd){return}
+            if(!$Check -and (Get-Variable Studio -Scope Script -ErrorAction Ignore) -and $script:Studio.Paused -contains $cmd.Id){
+                $status.Text=DeskText 'Paused in Recovery Center' 'Suspendat în Recuperare'
+                return
+            }
             $ps=$null
             $entry=$w.FindName('Input').Text.Trim();$selected=$w.FindName('Rows').SelectedItem
             $state.last=$cmd.Id
@@ -311,6 +315,7 @@ function Show-CoreviaStation($Owner,$Root,$Heading,$Commands,$Runner,$Context,[s
         }catch{
             if(!$Check){
                 try{
+                    if(Get-Command Register-DeskError96 -ErrorAction Ignore){Register-DeskError96 $_}
                     $log=Join-Path $Root 'Logs'
                     [void][IO.Directory]::CreateDirectory($log)
                     $file=Join-Path $log 'field-errors.log'
@@ -410,6 +415,7 @@ function Invoke-FieldEndurance($View,[string]$Label,[scriptblock]$Cycle,[int]$Se
     $watch=[Diagnostics.Stopwatch]::StartNew()
     $sizes=@(Get-FieldSizeMatrix)
     $iteration=0;$sampleAt=0;$maxDelay=0;$peak=0;$handlePeak=0
+    $cpuStart=$process.TotalProcessorTime.TotalSeconds
     try{
         while($watch.Elapsed.TotalSeconds -lt $Seconds){
             $before=$watch.ElapsedMilliseconds
@@ -441,7 +447,7 @@ function Invoke-FieldEndurance($View,[string]$Label,[scriptblock]$Cycle,[int]$Se
                 $peak=[math]::Max([double]$peak,$mb)
                 $handlePeak=[math]::Max($handlePeak,$process.HandleCount)
                 "$Label t=$([int]$watch.Elapsed.TotalSeconds) cycles=$iteration privateMB=$mb handles=$($process.HandleCount)"
-                $sampleAt+=30
+                $sampleAt+=if($Seconds -le 600){10}else{30}
             }
             Start-Sleep -Milliseconds 220
         }
@@ -458,12 +464,13 @@ function Invoke-FieldEndurance($View,[string]$Label,[scriptblock]$Cycle,[int]$Se
             Set-DeskVisible $false
             if($script:Desk.Private -or $script:Desk.Cover.IsVisible){throw 'Endurance teardown'}
         }
-        "SOAK_OK $Label seconds=$([int]$watch.Elapsed.TotalSeconds) cycles=$iteration peakMB=$peak peakHandles=$handlePeak finalMB=$([math]::Round($process.PrivateMemorySize64/1MB)) finalHandles=$($process.HandleCount) maxCycleMs=$maxDelay"
+        $avgCpu=[int](1000*($process.TotalProcessorTime.TotalSeconds-$cpuStart)/[Environment]::ProcessorCount/$watch.Elapsed.TotalSeconds)
+        "SOAK_OK $Label seconds=$([int]$watch.Elapsed.TotalSeconds) cycles=$iteration peakMB=$peak peakHandles=$handlePeak finalMB=$([math]::Round($process.PrivateMemorySize64/1MB)) finalHandles=$($process.HandleCount) maxCycleMs=$maxDelay cpuPermille=$avgCpu"
     }finally{$process.Dispose()}
 }
 
 function Invoke-TraceSeries($Progress,$Folder,[int]$Minutes,[scriptblock]$Read,[switch]$Test){
-    if($Minutes -notin 5,15,30,60,480){throw 'Durată permisă: 5, 15, 30, 60 sau 480 minute.'}
+    if($Minutes -notin 5,15,30,60,120,480,1440,2880){throw 'Durată permisă: 5, 15, 30, 60, 120, 480, 1440 sau 2880 minute.'}
     $dir=Join-Path $Folder 'BlackBox'
     [void][IO.Directory]::CreateDirectory($dir)
     $path=Join-Path $dir ("{0:yyyyMMdd-HHmmss}-{1}.jsonl" -f (Get-Date),[guid]::NewGuid().ToString('N').Substring(0,8))

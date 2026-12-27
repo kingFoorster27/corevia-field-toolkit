@@ -7,14 +7,18 @@ function Test-PCMToolIntegrity {
     $failed = New-Object 'System.Collections.Generic.List[string]'
     $checked = 0
     foreach ($line in Get-Content -LiteralPath $manifestPath -Encoding UTF8) {
-        if ($line -notmatch '^([A-Fa-f0-9]{64})\s+(.+)$') { continue }
+        if ($line -notmatch '^([A-Fa-f0-9]{64})\s+(.+)$') { $failed.Add('Invalid SHA-256 entry');continue }
         $expected = $matches[1].ToUpperInvariant(); $relative = $matches[2]
-        $path = Join-Path $ToolRoot $relative
+        $base=[IO.Path]::GetFullPath($ToolRoot).TrimEnd('\')+'\'
+        if([IO.Path]::IsPathRooted($relative) -or $relative.Contains(':')){$failed.Add('Invalid path');continue}
+        $path = [IO.Path]::GetFullPath((Join-Path $ToolRoot $relative))
+        if(!$path.StartsWith($base,[StringComparison]::OrdinalIgnoreCase)){$failed.Add('Invalid path');continue}
         $checked++
         if (-not (Test-Path -LiteralPath $path)) { $null=$failed.Add("Lipsește: $relative");continue }
         $actual=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
         if ($actual -ne $expected) { $null=$failed.Add("Modificat: $relative") }
     }
+    if(!$checked){$failed.Add('Empty manifest')}
     return [pscustomobject]@{ Status=if($failed.Count -eq 0){'Valid'}else{'Diferențe detectate'};Valid=($failed.Count -eq 0);Details=if($failed.Count){$failed -join '; '}else{"$checked fișiere verificate."};Checked=$checked;Failed=$failed.ToArray() }
 }
 

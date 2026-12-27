@@ -2,25 +2,37 @@
 
 # Corevia Field Toolkit LITE
 
-**Diagnose a slow PC, set up a camera or trace a failing switch port.**
+**Find out why a PC is slow, bring a camera online or track down a dropped switch link.**
 
 Windows x64 · PowerShell 7 · English and Romanian
 
-[What's new in 9.0.0](#pc-toolkit-900) · [Four themes](#four-ways-to-work) · [Quick start](#quick-start)
+[What's new in 9.7.0](#pc-toolkit-970) · [Four themes](#four-ways-to-work) · [Quick start](#quick-start)
 
-[**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [Earlier 8.0 guide (PDF)](docs/Corevia-Field-Toolkit-LITE-Guide.pdf)
+[**Download LITE for Windows x64**](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest/download/Corevia-Field-Toolkit-LITE.zip) &nbsp; · &nbsp; [**Get FULL from Corevia**](https://corevia.ro/en/tools/toolkit/) &nbsp; · &nbsp; [9.7 field guide (PDF)](docs/Corevia-Field-Toolkit-LITE-Guide.pdf)
 
 [GPL-3.0-only](LICENSE) &nbsp; / &nbsp; [Build from source](#build-from-source) &nbsp; / &nbsp; [Contribute](CONTRIBUTING.md) &nbsp; / &nbsp; [Report an issue](https://github.com/kingFoorster27/corevia-field-toolkit/issues/new)
 
 </div>
 
-[![PC Toolkit LITE — workstation overview, live CPU, memory and disk charts, and the complete navigation menu](docs/images/pc-toolkit-en-9.0.0.png)](docs/images/pc-toolkit-en-9.0.0.png)
+[![PC Toolkit LITE — workstation overview, live CPU, memory and disk charts, and the complete navigation menu](docs/images/pc-toolkit-en-9.7.0.png)](docs/images/pc-toolkit-en-9.7.0.png)
 
-## PC Toolkit 9.0.0
+## PC Toolkit 9.7.0
 
-**Start with Smart Diagnosis.** Check free space, CPU load, memory pressure, device errors, restart indicators, recent system events and battery capacity. The score is a weighted snapshot, not a hardware test. Missing measurements are excluded. Open a finding to inspect it in the relevant tool.
+If a workstation is slow after a restart, start with **Smart Diagnosis**. Save a reading before you change anything. After the next restart, take a second reading and compare the two. The same project can hold the camera and switch readings from that visit.
 
-[![Smart Diagnosis with simulated PC readings](docs/images/studio-pc-9.0.0.png)](docs/images/studio-pc-9.0.0.png)
+### What's new in 9.7
+
+| On site | What to look for |
+| --- | --- |
+| A dashboard won't save | **Diagnostics → Recovery** can restore the previous layout. A locked preferences file now triggers a warning instead of a false success. |
+| A camera has both Ethernet and Wi-Fi | The ONVIF setup checks which interface owns the selected IP. If there isn't a unique match, the change stops. |
+| You're adjusting a camera's focus | Pin a reference frame and restart the preview on the same channel. Switching devices or channels clears the comparison. |
+| A MikroTik switch changes ports | NET OPS prefers the board serial when available. Port readings still work if the account can't read that optional field. |
+| You're checking a large project | Database health checks and hourly totals run in the background. Results from a previous project are discarded when you switch. |
+
+**Reading the score.** Smart Diagnosis weighs available measurements such as free space, CPU load, memory pressure, device errors and battery capacity. Missing measurements are excluded. Open a finding to investigate it before deciding whether a repair is needed.
+
+[![Smart Diagnosis with simulated PC readings](docs/images/studio-pc-9.7.0.png)](docs/images/studio-pc-9.7.0.png)
 
 **Did the fix help?** Save a reading in **Project / Link**, make your change, then run the check again under similar load. Save the second reading and choose **Before / After**. You can also compare folder sizes, track available temperature sensors and test keyboard, mouse and display colors.
 
@@ -33,7 +45,7 @@ Windows x64 · PowerShell 7 · English and Romanian
 
 Each tool has a local symptom assistant and a guided checklist. Opening a step does not mark it complete. Review settings before making changes.
 
-**Privacy:** Project snapshots include device identifiers and may include process names. They are stored in a local SQLite database under `%LOCALAPPDATA%\Corevia\Field-Toolkit\9\projects.db`. Windows protects each payload for the current user. The latest 500 records per project are retained. The database is separate from portable preferences. Do not enter credentials as project names. Dashboard presentation mode does not redact other windows.
+**Privacy:** Project snapshots include device identifiers and may include process names. They are stored in a local SQLite database under `%LOCALAPPDATA%\Corevia\Field-Toolkit\9\projects.db`. Windows protects each payload for the current user. Recent history shows up to 500 records. Diagnostics lets you retain 6,000, 12,000 or 24,000 entries per project. The database is separate from portable preferences. Do not enter credentials as project names. Dashboard presentation mode does not redact other windows.
 
 **Slow startup or an unexpected restart?** Open **Startup is slow** to look for delays, or **Crashes & updates** to review the last 14 days of Windows events. Switch between CPU, memory and disk charts on the dashboard. For a broader check, open the workspace, run **Quick audit** and review **Findings**.
 
@@ -41,11 +53,11 @@ Each tool has a local symptom assistant and a guided checklist. Opening a step d
 
 | Select apps in WinUtil | Check Windows and Office licenses |
 | :---: | :---: |
-| [![WinUtil catalog with three apps selected](docs/images/winutil-en-9.0.0.png)](docs/images/winutil-en-9.0.0.png) | [![Windows and Office status using demo data](docs/images/licensing-en-9.0.0.png)](docs/images/licensing-en-9.0.0.png) |
+| [![WinUtil catalog with three apps selected](docs/images/winutil-en-9.7.0.png)](docs/images/winutil-en-9.7.0.png) | [![Windows and Office status using demo data](docs/images/licensing-en-9.7.0.png)](docs/images/licensing-en-9.7.0.png) |
 
 **Licensing** checks local activation status without displaying product keys. It links to Windows settings for edition changes and to official installation media. If Setup offers a keyless install, you can activate later. FULL also lets you select an edition from a mounted Windows ISO.
 
-Based on [WinUtil by Chris Titus Tech and contributors](https://github.com/ChrisTitusTech/winutil/tree/26.12.13). The adapted English-language workspace opens in a separate administrator window. [See the integration notes and differences](docs/windows.md) · [Credits and license](docs/images/credits-en-9.0.0.png)
+Based on [WinUtil by Chris Titus Tech and contributors](https://github.com/ChrisTitusTech/winutil/tree/26.12.13). The adapted English-language workspace opens in a separate administrator window. [See the integration notes and differences](docs/windows.md) · [Credits and license](docs/images/credits-en-9.7.0.png)
 
 ## Four ways to work
 
@@ -55,18 +67,18 @@ Pick a theme when a tool starts. **Dark** is the default for new profiles. Check
 
 | Dark · Blue | Vanguard · Mint |
 | :---: | :---: |
-| [![PC in Dark](docs/images/pc-dark-9.0.0.png)](docs/images/pc-dark-9.0.0.png) | [![PC in Vanguard](docs/images/pc-vanguard-9.0.0.png)](docs/images/pc-vanguard-9.0.0.png) |
+| [![PC in Dark](docs/images/pc-dark-9.7.0.png)](docs/images/pc-dark-9.7.0.png) | [![PC in Vanguard](docs/images/pc-vanguard-9.7.0.png)](docs/images/pc-vanguard-9.7.0.png) |
 | **Relay · Compact** | **Pulse · Violet** |
-| [![PC in Relay](docs/images/pc-relay-9.0.0.png)](docs/images/pc-relay-9.0.0.png) | [![PC in Pulse](docs/images/pc-pulse-9.0.0.png)](docs/images/pc-pulse-9.0.0.png) |
+| [![PC in Relay](docs/images/pc-relay-9.7.0.png)](docs/images/pc-relay-9.7.0.png) | [![PC in Pulse](docs/images/pc-pulse-9.7.0.png)](docs/images/pc-pulse-9.7.0.png) |
 
 <details>
 <summary><strong>Compare all four themes in Camera Configurator</strong></summary>
 
 | Dark · Blue | Vanguard · Mint |
 | :---: | :---: |
-| [![Camera in Dark](docs/images/camera-dark-9.0.0.png)](docs/images/camera-dark-9.0.0.png) | [![Camera in Vanguard](docs/images/camera-vanguard-9.0.0.png)](docs/images/camera-vanguard-9.0.0.png) |
+| [![Camera in Dark](docs/images/camera-dark-9.7.0.png)](docs/images/camera-dark-9.7.0.png) | [![Camera in Vanguard](docs/images/camera-vanguard-9.7.0.png)](docs/images/camera-vanguard-9.7.0.png) |
 | **Relay · Compact** | **Pulse · Violet** |
-| [![Camera in Relay](docs/images/camera-relay-9.0.0.png)](docs/images/camera-relay-9.0.0.png) | [![Camera in Pulse](docs/images/camera-pulse-9.0.0.png)](docs/images/camera-pulse-9.0.0.png) |
+| [![Camera in Relay](docs/images/camera-relay-9.7.0.png)](docs/images/camera-relay-9.7.0.png) | [![Camera in Pulse](docs/images/camera-pulse-9.7.0.png)](docs/images/camera-pulse-9.7.0.png) |
 
 </details>
 
@@ -75,9 +87,9 @@ Pick a theme when a tool starts. **Dark** is the default for new profiles. Check
 
 | Dark · Blue | Vanguard · Mint |
 | :---: | :---: |
-| [![Net in Dark](docs/images/net-dark-9.0.0.png)](docs/images/net-dark-9.0.0.png) | [![Net in Vanguard](docs/images/net-vanguard-9.0.0.png)](docs/images/net-vanguard-9.0.0.png) |
+| [![Net in Dark](docs/images/net-dark-9.7.0.png)](docs/images/net-dark-9.7.0.png) | [![Net in Vanguard](docs/images/net-vanguard-9.7.0.png)](docs/images/net-vanguard-9.7.0.png) |
 | **Relay · Compact** | **Pulse · Violet** |
-| [![Net in Relay](docs/images/net-relay-9.0.0.png)](docs/images/net-relay-9.0.0.png) | [![Net in Pulse](docs/images/net-pulse-9.0.0.png)](docs/images/net-pulse-9.0.0.png) |
+| [![Net in Relay](docs/images/net-relay-9.7.0.png)](docs/images/net-relay-9.7.0.png) | [![Net in Pulse](docs/images/net-pulse-9.7.0.png)](docs/images/net-pulse-9.7.0.png) |
 
 </details>
 
@@ -103,18 +115,18 @@ Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search the current app in English or Rom
 
 | Device dashboard | Virtual switch |
 | :---: | :---: |
-| [![Camera workspace](docs/images/studio-camera-9.0.0.png)](docs/images/studio-camera-9.0.0.png) | [![Virtual switch in offline demo mode](docs/images/studio-net-9.0.0.png)](docs/images/studio-net-9.0.0.png) |
+| [![Camera workspace](docs/images/studio-camera-9.7.0.png)](docs/images/studio-camera-9.7.0.png) | [![Virtual switch in offline demo mode](docs/images/studio-net-9.7.0.png)](docs/images/studio-net-9.7.0.png) |
 
 | Camera Configurator | NET OPS |
 | :---: | :---: |
-| [![Camera inventory and network settings using documentation addresses](docs/images/camera-configurator-en-9.0.0.png)](docs/images/camera-configurator-en-9.0.0.png) | [![NET OPS in offline demo mode showing link speed, traffic and PoE for eight simulated MikroTik ports](docs/images/net-ops-en-9.0.0.png)](docs/images/net-ops-en-9.0.0.png) |
+| [![Camera inventory and network settings using documentation addresses](docs/images/camera-configurator-en-9.7.0.png)](docs/images/camera-configurator-en-9.7.0.png) | [![NET OPS in offline demo mode showing link speed, traffic and PoE for eight simulated MikroTik ports](docs/images/net-ops-en-9.7.0.png)](docs/images/net-ops-en-9.7.0.png) |
 
 <details>
 <summary><strong>Field Mode: record an intermittent slowdown</strong></summary>
 
 In PC Toolkit, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd> and choose **Black Box · PC**. Record a short session while reproducing the problem. Compare CPU, memory and disk activity around the time you noticed the slowdown.
 
-![Field Mode showing a sample CPU recording](docs/images/field-mode-en-9.0.0.png)
+![Field Mode showing a sample CPU recording](docs/images/field-mode-en-9.7.0.png)
 
 Recordings can include process names. Review them before sharing.
 
@@ -124,7 +136,7 @@ Recordings can include process names. Review them before sharing.
 
 **LITE** is open source. The [GitHub download](https://github.com/kingFoorster27/corevia-field-toolkit/releases/latest) contains three standalone applications, their PowerShell runtime scripts and dependencies. You can start them without elevation. LITE can still change device settings.
 
-**Need the FULL edition?** [Download Corevia Technician Suite from the official website](https://corevia.ro/en/tools/toolkit/). This separate, free proprietary edition includes the unified launcher, Recovery and FULL tools. The website offers separate LITE and FULL launch options.
+**Need the FULL edition?** [Get Corevia Technician Suite from Corevia](https://corevia.ro/en/tools/toolkit/). The separate, free proprietary suite includes a unified launcher, Recovery and FULL tools. Check the version on the site before downloading; the two editions ship independently.
 
 ## Quick start
 
@@ -134,7 +146,7 @@ Recordings can include process names. Review them before sharing.
 
 | Folder | Application |
 | --- | --- |
-| `Corevia-PC-Toolkit-9.0.0` | `Corevia PC Toolkit LITE.exe` |
+| `Corevia-PC-Toolkit-9.7.0` | `Corevia PC Toolkit LITE.exe` |
 | `Corevia-Camera-Configurator` | `Corevia Camera Configurator LITE.exe` |
 | `Corevia-NET-OPS` | `Corevia NET OPS.exe` |
 

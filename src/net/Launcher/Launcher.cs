@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) Corevia Tech Solutions
 using System;
 using System.IO;
@@ -9,8 +9,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Corevia Tech Solutions")]
 [assembly: AssemblyProduct("Corevia NET OPS")]
 [assembly: AssemblyTitle("Corevia NET OPS")]
-[assembly: AssemblyVersion("9.0.0.0")]
-[assembly: AssemblyFileVersion("9.0.0.0")]
+[assembly: AssemblyVersion("9.7.0.0")]
+[assembly: AssemblyFileVersion("9.7.0.0")]
 internal class NetOps {
     [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode,ExactSpelling=true)]
     static extern int GetPackagesByPackageFamily(string family,ref uint count,IntPtr names,ref uint size,IntPtr buffer);

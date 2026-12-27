@@ -4,7 +4,7 @@
     [switch]$SafeMode,
     [switch]$SmokeTest,
     [switch]$LayoutSmokeTest,
-    [ValidateRange(0,28800)][int]$SoakSeconds=0,
+    [ValidateRange(0,172800)][int]$SoakSeconds=0,
     [string]$UiSnapshotPath='',
     [switch]$DiscoverySmokeTest,
     [switch]$IntegratedWebViewSmokeTest,
@@ -217,6 +217,13 @@ function Show-IntegratedWebError {
     $border=New-Object Windows.Controls.Border;$border.Background='#101C2A';$border.BorderBrush='#7B4050';$border.BorderThickness=1;$border.Padding=28;$border.Margin=24;$border.CornerRadius=6
     $stack=New-Object Windows.Controls.StackPanel;$title=New-Object Windows.Controls.TextBlock;$title.Text='WEB CONSOLE NU A PUTUT PORNI';$title.Foreground='#FF8A9D';$title.FontWeight='Bold';$title.FontSize=17
     $body=New-Object Windows.Controls.TextBlock;$body.Text=$Message;$body.Foreground='#C9D7E4';$body.TextWrapping='Wrap';$body.Margin='0,10,0,0'
+    if(!$SafeMode -and $script:WebState.Device){
+        $retry=[Windows.Controls.Button]::new()
+        $retry.Content=DeskText 'Reopen this tab in Edge' 'Redeschide fila în Edge'
+        $retry.HorizontalAlignment='Left';$retry.Margin='0,16,0,0'
+        $retry.Add_Click({Initialize-IntegratedBrowser -Engine Edge})
+        [void]$stack.Children.Add($retry)
+    }
     [void]$stack.Children.Add($title);[void]$stack.Children.Add($body);$border.Child=$stack;[void]$script:IntegratedBrowserHost.Children.Add($border)
     $script:WebProgress.Visibility='Collapsed';$script:WebStatusText.Text=$Message
 }
@@ -336,6 +343,13 @@ function Initialize-IntegratedBrowser {
             $sender.CoreWebView2.Settings.IsGeneralAutofillEnabled=$false
         }catch{}
         try{
+            $sender.CoreWebView2.add_ProcessFailed({
+                param($core,$failure)
+                if($failure.ProcessFailedKind -notin 'BrowserProcessExited','RenderProcessExited','RenderProcessUnresponsive'){return}
+                if($script:WebState.Control -and $script:WebState.Engine -eq 'Edge' -and $script:WebState.Control.CoreWebView2 -eq $core){
+                    Show-IntegratedWebError (DeskText 'The browser process stopped responding. No request has been replayed.' 'Procesul web nu răspunde. Cererea nu a fost repetată.')
+                }
+            })
             $sender.CoreWebView2.add_NewWindowRequested({
                 param($core,$request)
                 $request.Handled=$true
@@ -690,10 +704,36 @@ function Invoke-Discovery([bool]$Full) {
 }
 
 function Start-DeviceReconnectMonitor {
-    param([object]$Device,[string]$OldIP,[string]$TargetIP)
+    param([object]$Device,[string]$OldIP,[string]$TargetIP,[string]$Mask,[string]$Gateway)
     if($script:ReconnectState){try{$script:ReconnectState.Timer.Stop();$script:ReconnectState.Worker.Dispose()}catch{};$script:ReconnectState=$null}
     $discoveryPath=Join-Path $script:Root 'Core\DiscoveryEngine.ps1';$provisionPath=Join-Path $script:Root 'Core\ProvisioningEngine.ps1';$worker=[PowerShell]::Create()
-    [void]$worker.AddScript('param($discovery,$provision,$target) Import-Module $discovery -Force; Import-Module $provision -Force; Wait-DeviceReachable -Address $target -TimeoutSeconds 45').AddArgument($discoveryPath).AddArgument($provisionPath).AddArgument($TargetIP)
+    $expected=@{IP=$TargetIP;Prefix=ConvertTo-SubnetPrefixLength $Mask;Gateway=$Gateway;Mac=$Device.MAC}
+    $endpoint=[UriBuilder]::new((Get-OnvifEndpointForDevice $Device))
+    $endpoint.Host=$TargetIP
+    [void]$worker.AddScript({
+        param($discovery,$provision,$expected,$endpoint,$user,$secret)
+        $ErrorActionPreference='Stop'
+        try{
+            Import-Module $discovery -Force
+            Import-Module $provision -Force
+            $r=Wait-DeviceReachable -Address $expected.IP -TimeoutSeconds 45
+            $r|Add-Member NoteProperty Owner 'Unknown'
+            $r|Add-Member NoteProperty Verification 'Unknown'
+            if($r.Reachable){
+                try{
+                    $macs=@(Get-NetNeighbor -IPAddress $expected.IP -ErrorAction Stop|Where-Object State -in 'Reachable','Permanent'|Select-Object -ExpandProperty LinkLayerAddress -Unique)
+                    if($macs.Count -eq 1){$r.Owner=Test-NetworkOwner96 $expected.Mac $macs[0]}
+                    if($r.Owner -eq 'Match'){
+                        Import-Module (Join-Path (Split-Path $provision) 'OnvifEngine.ps1') -Force
+                        $cred=[pscredential]::new($user,$secret)
+                        $actual=Get-OnvifNetworkConfiguration -Address $expected.IP -Endpoint $endpoint -User $user -Password $cred.GetNetworkCredential().Password
+                        $r.Verification=Compare-Network96 $expected $actual
+                    }
+                }catch{$r.Verification='Unknown'}
+            }
+            $r
+        }finally{$secret.Dispose()}
+    }).AddArgument($discoveryPath).AddArgument($provisionPath).AddArgument($expected).AddArgument($endpoint.Uri.AbsoluteUri).AddArgument($script:UserBox.Text).AddArgument($script:PasswordBox.SecurePassword)
     $async=$worker.BeginInvoke();$timer=New-Object Windows.Threading.DispatcherTimer;$timer.Interval=[TimeSpan]::FromMilliseconds(300)
     $script:ReconnectState=@{Worker=$worker;Async=$async;Timer=$timer;Device=$Device;OldIP=$OldIP;TargetIP=$TargetIP;Started=Get-Date}
     $script:ScanProgress.Visibility='Visible';$script:ApplyNetworkButton.IsEnabled=$false
@@ -703,6 +743,10 @@ function Start-DeviceReconnectMonitor {
         try{
             $result=$state.Worker.EndInvoke($state.Async)
             if($state.Worker.Streams.Error.Count){throw [Exception]::new(($state.Worker.Streams.Error|ForEach-Object{$_.ToString()})-join'; ')}
+            if($result.Reachable -and $result.Owner -ne 'Match'){
+                Set-Status (DeskText 'Address responded, but identity is unconfirmed. Rediscover before connecting.' 'Adresa răspunde, dar identitatea nu este confirmată. Repetă detectarea înainte de conectare.')
+                return
+            }
             if($result.Reachable){
                 $state.Device.IP=$state.TargetIP
                 foreach($property in 'WebUrl','OnvifEndpoint'){
@@ -725,7 +769,13 @@ function Start-DeviceReconnectMonitor {
                 $script:InventoryCache=@{}
                 $script:SearchBox.Clear();Update-DeviceList;Update-SelectedDeviceState;Set-Status "Reconectat la $($state.TargetIP) pe portul $($result.Port)."
                 Write-CoreviaAuditLog -Root $script:Root -Action 'Reconectare după configurare' -Device $state.TargetIP -Details "Port=$($result.Port); Timp=$($result.ElapsedSeconds)s"|Out-Null
-                [Corevia.FieldLanguage]::Show("Dispozitivul a reapărut la $($state.TargetIP) pe portul $($result.Port).",'Reconectare reușită','OK','Information')|Out-Null
+                $message=switch($result.Verification){
+                    Verified {DeskText 'IP, subnet and gateway verified.' 'IP, mască și gateway confirmate.'}
+                    Mismatch {DeskText 'Device reconnected, but settings differ. Check the network tab.' 'Dispozitiv reconectat, dar setările diferă. Verifică rețeaua.'}
+                    default {DeskText 'Device reconnected. Settings could not be verified via ONVIF.' 'Dispozitiv reconectat. Setările nu au putut fi verificate prin ONVIF.'}
+                }
+                Set-Status $message
+                [Corevia.FieldLanguage]::Show($message,'Corevia','OK',$(if($result.Verification -eq 'Verified'){'Information'}else{'Warning'}))|Out-Null
             }else{Set-Status "Setările au fost trimise, dar $($state.TargetIP) nu a reapărut în 45 de secunde.";[Corevia.FieldLanguage]::Show('Setările au fost trimise, însă dispozitivul nu a reapărut în intervalul de verificare. Verifică alimentarea, VLAN-ul și rulează Detectare rapidă.','Reconectare neconfirmată','OK','Warning')|Out-Null}
         }catch{Set-Status "Monitorizarea reconectării a eșuat: $($_.Exception.Message)"}finally{$state.Worker.Dispose();$script:ReconnectState=$null;$script:ScanProgress.Visibility='Collapsed';$script:ApplyNetworkButton.IsEnabled=$true}
     });$timer.Start()
@@ -823,14 +873,22 @@ $script:ApplyNetworkButton.Add_Click({
     try { if(-not $dhcp){Assert-NetworkSettings -Address $newIp -Mask $mask -Gateway $gateway;[void](ConvertTo-SubnetPrefixLength $mask)} } catch { [Corevia.FieldLanguage]::Show($_.Exception.Message,'Date invalide','OK','Warning') | Out-Null; return }
     if(-not $dhcp -and $newIp -ne $d.IP -and (Test-AddressConflict $newIp)){[Corevia.FieldLanguage]::Show("IP-ul $newIp răspunde deja în rețea. Alege altă adresă.",'Conflict IP','OK','Error')|Out-Null;return}
     $mode = if ($dhcp) { 'DHCP' } else { "$newIp / $mask, gateway $gateway" }
-    $confirm = [Corevia.FieldLanguage]::Show("Modifici rețeaua dispozitivului $($d.IP) la:`n$mode`n`nSe va crea automat un snapshot de configurare și conexiunea se poate întrerupe imediat.", 'Confirmare modificare rețea', 'YesNo', 'Warning')
+    $warning=DeskText 'A snapshot will be saved. The connection may drop. A silent IP is not proof that it is free.' 'Se salvează un snapshot. Conexiunea se poate întrerupe. Un IP care nu răspunde poate fi ocupat.'
+    $confirm = [Corevia.FieldLanguage]::Show("$($d.Producator)   /   $($d.MAC)`n$($d.IP)   →   $mode`n`n$warning", (DeskText 'Configuration preview' 'Previzualizare configurare'), 'YesNo', 'Warning')
     if ($confirm -ne 'Yes') { return }
     try {
         Set-Status "Creez snapshot și aplic setările pe $($d.IP)…";$before=New-DeviceConfigurationSnapshot -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password;$backupPath=Save-DeviceConfigurationSnapshot -Snapshot $before -Root $script:Root;$script:ConfigurationSnapshots[(Get-WebSessionKey $d)]=$before;$script:CurrentProject.ConfigurationSnapshots+=@($backupPath)
         $oldIP=$d.IP;$result=Invoke-DeviceNetworkChange -Device $d -User $script:UserBox.Text -Password $script:PasswordBox.Password -NewIP $newIp -Mask $mask -Gateway $gateway -Dhcp $dhcp
         Write-CoreviaAuditLog -Root $script:Root -Action 'Configurare rețea v2' -Device $oldIP -Details "$mode; Protocol=$($result.Protocol); Backup=$backupPath"|Out-Null
-        if($dhcp){Set-Status 'Rețeaua DHCP a fost trimisă. Rulează Detectare rapidă pentru noua adresă atribuită.';[Corevia.FieldLanguage]::Show("Configurarea DHCP a fost trimisă.`nSnapshot: $backupPath`nRulează Detectare rapidă după 10–30 secunde.",'Configurare trimisă','OK','Information')|Out-Null}else{Start-DeviceReconnectMonitor -Device $d -OldIP $oldIP -TargetIP $newIp}
-    } catch { Write-CoreviaAuditLog -Root $script:Root -Action 'Configurare rețea' -Device $d.IP -Outcome 'Eșuat' -Details $_.Exception.Message|Out-Null;Set-Status "Configurare eșuată: $($_.Exception.Message)"; [Corevia.FieldLanguage]::Show($_.Exception.Message,'Configurare eșuată','OK','Error') | Out-Null }
+        if($dhcp){Set-Status 'Rețeaua DHCP a fost trimisă. Rulează Detectare rapidă pentru noua adresă atribuită.';[Corevia.FieldLanguage]::Show("Configurarea DHCP a fost trimisă.`nSnapshot: $backupPath`nRulează Detectare rapidă după 10–30 secunde.",'Configurare trimisă','OK','Information')|Out-Null}else{Start-DeviceReconnectMonitor -Device $d -OldIP $oldIP -TargetIP $newIp -Mask $mask -Gateway $gateway}
+    } catch {
+        Register-DeskError96 $_
+        $incident=Get-Incident96 $_
+        try{Write-CoreviaAuditLog -Root $script:Root -Action 'Configurare rețea' -Device $d.IP -Outcome 'Eșuat' -Details $incident.Code|Out-Null}catch{}
+        $message=DeskText 'Network settings unconfirmed. Verify the device and backup before retrying. Diagnostics → Errors.' 'Setări de rețea neconfirmate. Verifică dispozitivul și copia înainte de reîncercare. Diagnostic → Erori.'
+        Set-Status $message
+        [Corevia.FieldLanguage]::Show($message,'Corevia','OK','Error')|Out-Null
+    }
 })
 
 $script:ApplyProfileV2Button.Add_Click({

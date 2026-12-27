@@ -114,9 +114,9 @@ function Get-FabricDemo{
 
 function Show-FieldNet([switch]$Check){
     $commands=@(
-        New-FieldCommand RecordNet 'Black Box · Internet' 'Compară două adrese autorizate și rezoluția DNS opțională. Păstrează înregistrarea locală. ICMP poate fi filtrat.' 'Minute (5/15/30/60/480) • IP gateway • IP extern • domeniu opțional' '15 '
+        New-FieldCommand RecordNet 'Black Box · Internet' 'Compară două adrese autorizate și rezoluția DNS opțională. Păstrează înregistrarea locală. ICMP poate fi filtrat.' 'Minute (5/15/30/60/120/480/1440/2880) • IP gateway • IP extern • domeniu opțional' '15 '
         if($script:RouterLogin -or $script:PortCurrent.Device -eq 'DEMO'){
-            New-FieldCommand Wan 'Dual WAN · monitor' 'Înregistrează schimbările rutelor IPv4 implicite din tabela main. Nu forțează failover.' 'Minute (5/15/30/60/480)' '15'
+            New-FieldCommand Wan 'Dual WAN · monitor' 'Înregistrează schimbările rutelor IPv4 implicite din tabela main. Nu forțează failover.' 'Minute (5/15/30/60/120/480/1440/2880)' '15'
             New-FieldCommand Matrix 'Hartă VLAN' 'Compară vizual porturile pe fiecare VLAN și PVID.'
             New-FieldCommand Bandwidth 'Top trafic' 'Ordonează porturile după viteza RX+TX și corelează clienții vizibili.'
             New-FieldCommand PlanSave 'Salvează configurația' 'Salvează în clar interfețe, bridge, VLAN, IP și rute statice în Backups. Nu include secrete sau alte secțiuni.' -Write
@@ -188,12 +188,12 @@ function Add-NetTimeline($Data,$View){
     if($script:LongLog.Count -and $script:LongLog[-1].Device -ne $Data.Device){$script:LongLog.Clear()}
     if($script:LongLog.Count -and $script:LongLog[-1].At -gt $Data.Stamp){$script:LongLog.Clear()}
     $script:LongLog.Add([pscustomobject]@{Device=$Data.Device;At=$Data.Stamp;Cpu=$View.Cpu;Ram=$View.Memory;Activity=$View.Activity;Sensors=$View.Sensors})
-    $limit=$Data.Stamp.AddHours(-8)
-    while($script:LongLog.Count -gt 2881 -or $script:LongLog[0].At -lt $limit){$script:LongLog.RemoveAt(0)}
+    $limit=$Data.Stamp.AddHours(-48)
+    while($script:LongLog.Count -gt 17281 -or $script:LongLog[0].At -lt $limit){$script:LongLog.RemoveAt(0)}
 }
 function Show-NetTimeline([switch]$Check){
     $body=@'
-<WrapPanel><Button Name="M5" Content="5 min"/><Button Name="M30" Content="30 min"/><Button Name="M60" Content="1 oră"/><Button Name="M480" Content="8 ore"/></WrapPanel>
+<WrapPanel><Button Name="M5" Content="5 min"/><Button Name="M30" Content="30 min"/><Button Name="M60" Content="1 oră"/><Button Name="M480" Content="8 ore"/><Button Name="M1440" Content="24 h"/><Button Name="M2880" Content="48 h"/></WrapPanel>
 <TextBlock Name="Span" Style="{StaticResource Section}"/>
 <Viewbox MaxHeight="190" Stretch="Fill"><Canvas Background="#10263B" Width="820" Height="155"><Polyline Name="CpuLine" Stroke="#37E6C1" StrokeThickness="2"/><Polyline Name="RamLine" Stroke="#459EFF" StrokeThickness="2"/></Canvas></Viewbox>
 <DataGrid Name="Log" Height="305" Margin="0,10"/>
@@ -215,7 +215,7 @@ function Show-NetTimeline([switch]$Check){
         $w.FindName('Span').Text="$minutes minute   •   $($items.Count) citiri   /   CPU turcoaz · RAM albastru   /   0–100%"
         $w.FindName('Log').ItemsSource=@($items|Sort-Object At -Descending|Select-Object @{n='Ora';e={$_.At.ToLocalTime().ToString('HH:mm:ss')}},Cpu,Ram,Activity,Sensors)
     }
-    foreach($span in 5,30,60,480){$w.FindName("M$span").Add_Click({param($source,$evt)& $draw ([int]$source.Name.Substring(1))})}
+    foreach($span in 5,30,60,480,1440,2880){$w.FindName("M$span").Add_Click({param($source,$evt)& $draw ([int]$source.Name.Substring(1))})}
     & $draw 5
     if($Check){$w.Show();$w.UpdateLayout();$w.Close()}else{[void]$w.ShowDialog()}
 }
@@ -275,13 +275,15 @@ function Show-FieldWatch([switch]$Check){
                 $item.Ping.Dispose()
                 if(!$state.active){continue}
                 $key=$item.Address
-                if(!$state.stats.ContainsKey($key)){$state.stats[$key]=[pscustomobject]@{IP=$key;Stare='';Ms='';Trimise=0;Lipsă=0;Pierderi='';UltimulRăspuns='—'}}
+                if(!$state.stats.ContainsKey($key)){$state.stats[$key]=[pscustomobject]@{IP=$key;Stare='';Ms='';Trimise=0;Lipsă=0;Pierderi='';JitterMs='—';Since=$null;LastGapSec=0;UltimulRăspuns='—'}}
                 $r=$state.stats[$key];$r.Trimise++
                 try{
                     $reply=$item.Task.GetAwaiter().GetResult()
                     if($reply.Status -ne 'Success'){throw 'ICMP'}
+                    if($r.Ms -match '^\d+$'){$r.JitterMs=[math]::Abs($reply.RoundtripTime-[long]$r.Ms)}
+                    if($r.Since){$r.LastGapSec=[int]([datetime]::UtcNow-$r.Since).TotalSeconds;$r.Since=$null}
                     $r.Stare='Răspunde';$r.Ms=[string]$reply.RoundtripTime;$r.UltimulRăspuns=Get-Date -Format HH:mm:ss
-                }catch{$r.Lipsă++;$r.Stare='Fără răspuns';$r.Ms='—'}
+                }catch{if(!$r.Since){$r.Since=[datetime]::UtcNow};$r.JitterMs='—';$r.Lipsă++;$r.Stare='Fără răspuns';$r.Ms='—'}
                 $r.Pierderi='{0:N1}%' -f (100*$r.Lipsă/$r.Trimise)
             }
             $state.tasks=@()

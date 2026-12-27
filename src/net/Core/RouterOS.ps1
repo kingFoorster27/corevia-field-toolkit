@@ -44,6 +44,10 @@ function Read-RouterSnapshot([string]$Device,[int]$Port,[pscredential]$Credentia
             $raw=$reply.Content.ReadAsStringAsync().GetAwaiter().GetResult()
             if($raw){$raw|ConvertFrom-Json -ErrorAction Stop}
         }catch{
+            if($Menu -eq 'system/routerboard' -and $_.Exception.Message -eq 'HTTP 403'){
+                $warnings.Add($Menu)
+                return
+            }
             if($_.Exception.Message -match '^HTTP (401|403)$'){throw 'Acces refuzat. Verifică utilizatorul, parola și drepturile REST de citire.'}
             if($Menu -eq 'system/resource'){
                 if($_.Exception.Message -match '^HTTP \d+$'){throw "RouterOS 7 REST: $($_.Exception.Message). Verifică serviciul www-ssl."}
@@ -98,6 +102,8 @@ function Read-RouterSnapshot([string]$Device,[int]$Port,[pscredential]$Credentia
             }
         }
         $identity=@(Read-Ros 'system/identity' 'name')[0]
+        $board=@(Read-Ros 'system/routerboard' 'serial-number')|Select-Object -First 1
+        $serial=if($board -and $board.PSObject.Properties['serial-number']){[string]$board.'serial-number'}
         $health=@(Read-Ros 'system/health' 'name,value,type')
         $interfaces=@(Read-Ros 'interface' 'name,type,running,disabled,mac-address,rx-byte,tx-byte,rx-error,tx-error,link-downs')
         $stamp=[datetime]::UtcNow
@@ -114,7 +120,7 @@ function Read-RouterSnapshot([string]$Device,[int]$Port,[pscredential]$Credentia
         if($eth.Count -and @($link|Where-Object {$_.'poe-out-status'}).Count -eq 0){
             $poe=@(Read-Ros 'interface/ethernet/poe/monitor' '' 'all')
         }
-        [pscustomobject]@{Device=$Device;Stamp=$stamp;Resource=$resource;Identity=$identity.name;Health=$health;Interfaces=$interfaces;Links=$link;PoE=$poe;Traffic=$traffic;Missing=$warnings.ToArray()}
+        [pscustomobject]@{Device=$Device;Chassis=$serial;Stamp=$stamp;Resource=$resource;Identity=$identity.name;Health=$health;Interfaces=$interfaces;Links=$link;PoE=$poe;Traffic=$traffic;Missing=$warnings.ToArray()}
     }finally{$client.Dispose()}
 }
 
@@ -154,6 +160,9 @@ function Get-RouterView($Data){
     $disk=if([double]$r.'total-hdd-space' -gt 0 -and $null -ne $r.'free-hdd-space'){'{0:N0} / {1:N0} MiB liberi' -f ([double]$r.'free-hdd-space'/1MB),([double]$r.'total-hdd-space'/1MB)}else{'—'}
     [pscustomobject]@{
         Name="$(Format-RosValue $Data.Identity)   •   $(Format-RosValue $r.'board-name')"
+        Device=$Data.Device
+        Chassis=$(if($Data.PSObject.Properties['Chassis']){$Data.Chassis})
+        AssetMac=($Data.Interfaces|Where-Object {$_.type -eq 'ether' -and $_.'mac-address' -match '^[0-9A-F:]{17}$' -and $_.'mac-address' -ne '00:00:00:00:00:00'}|Sort-Object 'mac-address'|Select-Object -First 1 -ExpandProperty 'mac-address')
         Specs="RouterOS $($r.version)   /   $(Format-RosValue $r.'architecture-name')   /   CPU: $(Format-RosValue $r.cpu) × $(Format-RosValue $r.'cpu-count')   /   $(Format-RosValue $r.'cpu-frequency' ' MHz')   /   Stocare: $disk"
         Cpu=(Format-RosValue $r.'cpu-load' '%');Memory=$ram;Uptime=(Format-RosValue $r.uptime)
         Sensors=if($sensors.Count){$sensors -join '    •    '}else{'Fără valori de la senzori.'}

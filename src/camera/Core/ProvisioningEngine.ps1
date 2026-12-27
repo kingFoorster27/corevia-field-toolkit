@@ -62,8 +62,16 @@ function New-DeviceConfigurationSnapshot {
 function Save-DeviceConfigurationSnapshot {
     param([object]$Snapshot,[string]$Root)
     $folder=Join-Path $Root 'Backups\ConfigurationSnapshots';if(-not(Test-Path $folder)){[void](New-Item -ItemType Directory -Path $folder)}
-    $ip=([string]$Snapshot.Device.IP)-replace'[^0-9.]','_';$path=Join-Path $folder "Config-$($ip.Replace('.','-'))-$(Get-Date -Format 'yyyyMMdd-HHmmss').json"
-    $json=$Snapshot|ConvertTo-Json -Depth 14;[IO.File]::WriteAllText($path,$json,(New-Object Text.UTF8Encoding($true)));return $path
+    $ip=([string]$Snapshot.Device.IP)-replace'[^0-9.]','_'
+    $path=Join-Path $folder "Config-$($ip.Replace('.','-'))-$(Get-Date -Format 'yyyyMMdd-HHmmss')-$([guid]::NewGuid().ToString('N')).json"
+    $json=$Snapshot|ConvertTo-Json -Depth 14 -ErrorAction Stop -WarningAction Stop
+    $tmp=$path+'.tmp'
+    try{
+        [IO.File]::WriteAllText($tmp,$json,[Text.UTF8Encoding]::new($true))
+        if([IO.File]::ReadAllText($tmp) -cne $json){throw [IO.InvalidDataException]::new()}
+        [IO.File]::Move($tmp,$path)
+        return $path
+    }finally{if([IO.File]::Exists($tmp)){[IO.File]::Delete($tmp)}}
 }
 
 function ConvertTo-CoreviaFlatMap {
@@ -98,6 +106,20 @@ function Test-DeviceDeployment {
     return @($rows)
 }
 
+function Compare-Network96($expected,$actual){
+    if(!$actual -or !$actual.PSObject.Properties['Reported'] -or !$actual.Reported){return 'Unknown'}
+    if($actual.IP -ne $expected.IP -or $actual.PrefixLength -ne $expected.Prefix -or $actual.DHCP){return 'Mismatch'}
+    if(!$actual.Gateway -and $expected.Gateway){return 'Unknown'}
+    if($actual.Gateway -ne $expected.Gateway){return 'Mismatch'}
+    return 'Verified'
+}
+function Test-NetworkOwner96($expected,$observed){
+    $a=([string]$expected).Replace('-',':')
+    $b=([string]$observed).Replace('-',':')
+    if($a -notmatch '^(?:[a-f0-9]{2}:){5}[a-f0-9]{2}$' -or $a -in '00:00:00:00:00:00','FF:FF:FF:FF:FF:FF' -or !$b){return 'Unknown'}
+    if($a -ne $b){return 'Mismatch'}
+    return 'Match'
+}
 function Wait-DeviceReachable {
     param([string]$Address,[int]$TimeoutSeconds=45,[int[]]$Ports=@(80,443,8000,37777))
     $deadline=(Get-Date).AddSeconds($TimeoutSeconds)

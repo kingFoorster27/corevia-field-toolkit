@@ -23,7 +23,7 @@ function ConvertTo-SnmpDashboard($Item,$Previous){
         $old=if($elapsed -gt 0){$Previous.Counters[$label]}
         $err=foreach($v in $row.EroriIntrare,$row.EroriIeșire){if("$v" -match '^\d+$'){$v}else{'—'}}
         [pscustomobject][ordered]@{
-            Port=$label;Tip='SNMP';Stare=switch($row.Stare){'Up'{'Activ'}'Down'{'Inactiv'}default{'—'}}
+            Port=$label;Tip='SNMP';Stare=if($row.PSObject.Properties['AdminState'] -and $row.AdminState -eq 2){'Dezactivat'}else{switch($row.Stare){'Up'{'Activ'}'Down'{'Inactiv'}default{'—'}}}
             Viteză=if($row.VitezăMbps -gt 0){"$($row.VitezăMbps) Mbps"}else{'—'}
             'RX Mbps'=Get-RateMbps $row.RxBytes $old.Rx $elapsed
             'TX Mbps'=Get-RateMbps $row.TxBytes $old.Tx $elapsed
@@ -34,7 +34,7 @@ function ConvertTo-SnmpDashboard($Item,$Previous){
     $hw=$Item.SnmpPhysicalInventory|Where-Object Model|Select-Object -First 1
     $desc=($Item.SnmpSystem|Where-Object Câmp -eq SysDescr|Select-Object -First 1).Valoare
     $view=[pscustomobject]@{
-        Name=$name;Specs="$($hw.Producător) $($hw.Model)   $desc";Cpu='—';Memory='—';Missing=''
+        Device=$identity;Name=$name;Specs="$($hw.Producător) $($hw.Model)   $desc";Cpu='—';Memory='—';Missing=''
         Uptime=if("$uptime" -match '^\d+(\.\d+)?$'){[timespan]::FromSeconds($uptime).ToString('d\.hh\:mm\:ss')}else{'—'}
         Activity="$(@($ports|Where-Object Stare -eq 'Activ').Count) / $($ports.Count)"
         Sensors=if($temps.Count){$temps -join '    •    '}else{'Temperaturi indisponibile'}

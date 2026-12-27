@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) Corevia Tech Solutions
 using System;
 using System.Diagnostics;
@@ -11,8 +11,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Corevia PC Toolkit")]
 [assembly: AssemblyDescription("Corevia Tech Solutions")]
 [assembly: AssemblyCopyright("Corevia Tech Solutions")]
-[assembly: AssemblyVersion("9.0.0.0")]
-[assembly: AssemblyFileVersion("9.0.0.0")]
+[assembly: AssemblyVersion("9.7.0.0")]
+[assembly: AssemblyFileVersion("9.7.0.0")]
 [assembly: AssemblyTitle("Corevia PC Toolkit LITE")]
 
 

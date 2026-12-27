@@ -183,7 +183,7 @@ function Show-FieldPC([switch]$Check){
     $commands=@(
         New-FieldCommand Timeline 'Cronologie Windows' 'Blocări, erori de aplicații, reporniri și actualizări din ultimele 14 zile.'
         New-FieldCommand DisplayInfo 'Monitor · EDID' 'Model, producător și dimensiuni raportate de monitoarele active.'
-        New-FieldCommand RecordPC 'Black Box · PC' 'Înregistrează local CPU, RAM, disc și numele proceselor la circa 10 s. FULL: și senzorii disponibili. Oprește pentru a păstra seria parțială.' 'Minute: 15 / 60 / 480' '15'
+        New-FieldCommand RecordPC 'Black Box · PC' 'Înregistrează local CPU, RAM, disc și numele proceselor la circa 10 s. FULL: și senzorii disponibili. Oprește pentru a păstra seria parțială.' 'Minute: 5 / 15 / 30 / 60 / 120 / 480 / 1440 / 2880' '15'
         New-FieldCommand Boot 'Analiză pornire' 'Pornirile recente și întârzierile asociate aplicațiilor, serviciilor sau driverelor.'
         New-FieldCommand StoragePro 'SSD Health Pro' 'Stare, temperaturi, uzură, erori și scrieri NVMe unde există smartctl în FULL.'
         New-FieldCommand Laptop 'Laptop · autonomie' 'Uzură, cicluri, minute rămase și limitări raportate de firmware.'

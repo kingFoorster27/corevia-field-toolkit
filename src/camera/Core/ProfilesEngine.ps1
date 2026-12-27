@@ -40,6 +40,9 @@ function New-BatchNetworkPlan {
 
 function Test-AddressConflict {
     param([string]$Address, [int]$TimeoutMs = 350)
+    foreach($nic in [Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces()){
+        foreach($local in $nic.GetIPProperties().UnicastAddresses){if($local.Address.IPAddressToString -eq $Address){return $true}}
+    }
     $ping = New-Object Net.NetworkInformation.Ping
     try {
         $reply = $ping.Send($Address, $TimeoutMs)

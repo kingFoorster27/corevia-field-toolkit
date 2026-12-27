@@ -8,7 +8,7 @@ param([string]$Appearance='',[string]$DeskTool='',
     [switch]$SuiteIdentity,
     [switch]$SmokeTest,
     [switch]$LayoutSmokeTest,
-    [ValidateRange(0,28800)][int]$SoakSeconds=0,
+    [ValidateRange(0,172800)][int]$SoakSeconds=0,
     [switch]$AuditSmokeTest,
     [ValidateSet('Pair','Rapid','Apps','Hardware','Security','Complet')][string]$AuditTestProfile='Pair',
     [ValidateSet('Default','PC')][string]$StartupModule='Default',
@@ -23,7 +23,7 @@ Add-Type -AssemblyName PresentationCore
 if($SafeMode -or [Windows.Input.Keyboard]::Modifiers -eq 'Shift'){$SafeMode=$true;$Edition='Lite';[Windows.Media.RenderOptions]::ProcessRenderMode='SoftwareOnly'}
 $script:StartupStopwatch=[Diagnostics.Stopwatch]::StartNew()
 $script:Edition=$Edition
-$script:ToolVersion='9.0.0'
+$script:ToolVersion='9.7.0'
 
 $script:RequestedStartupModule='PC'
 $env:COREVIA_COMPANY='Corevia Tech Solutions';$env:COREVIA_OPERATOR='';$env:COREVIA_EXECUTION_IDENTITY='Corevia Tech Solutions'
@@ -179,7 +179,7 @@ function New-PCMOperationsCenterTab {
     $cancel=New-Object Windows.Controls.Button;$cancel.Content='Oprește';$cancel.IsEnabled=$false;$cancel.VerticalAlignment='Center';$cancel.Margin='18,0,0,0';$cancel.Background=Brush '#FEE2E2';$cancel.Foreground=Brush '#991B1B'
     [Windows.Controls.Grid]::SetColumn($cancel,1);$headerGrid.Children.Add($headerStack)|Out-Null;$headerGrid.Children.Add($cancel)|Out-Null;$header.Child=$headerGrid;$root.Children.Add($header)|Out-Null
 
-    $body=New-Object Windows.Controls.Grid;$body.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{Width='330'}));$body.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{Width='12'}));$body.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{Width='*'}));[Windows.Controls.Grid]::SetRow($body,1)
+    $body=New-Object Windows.Controls.Grid;$body.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{Width='254'}));$body.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{Width='12'}));$body.ColumnDefinitions.Add((New-Object Windows.Controls.ColumnDefinition -Property @{Width='*'}));[Windows.Controls.Grid]::SetRow($body,1)
     $historyCard=New-Object Windows.Controls.Border;$historyCard.Background=Brush '#FFFFFF';$historyCard.BorderBrush=Brush '#DCE4F0';$historyCard.BorderThickness=1;$historyCard.CornerRadius=10;$historyCard.Padding=14
     $historyStack=New-Object Windows.Controls.DockPanel;$historyTitle=New-Object Windows.Controls.TextBlock;$historyTitle.Text='Istoric sesiune';$historyTitle.FontSize=16;$historyTitle.FontWeight='Bold';$historyTitle.Margin='0,0,0,10'
     $history=New-Object Windows.Controls.ListBox;$history.BorderThickness=0
@@ -204,7 +204,7 @@ function New-PCMOperationsCenterTab {
     $null=$tabs.Items.Add($historyTab)
     $body.Add_SizeChanged({
         param($sender,$eventArgs)
-        $compact=$sender.ActualWidth -lt 890
+        $compact=$sender.ActualWidth -lt 826
         if($compact -eq ($historyTab.Visibility -eq 'Visible')){return}
         if($compact){
             $historyStack.Children.Remove($history)
@@ -219,7 +219,7 @@ function New-PCMOperationsCenterTab {
             $historyTab.Visibility='Collapsed'
             $null=$historyStack.Children.Add($history)
             $historyCard.Visibility='Visible'
-            $body.ColumnDefinitions[0].Width=285
+            $body.ColumnDefinitions[0].Width=254
             $body.ColumnDefinitions[1].Width=12
         }
     }.GetNewClosure())
@@ -1774,6 +1774,7 @@ $script:Timer.Add_Tick({
         }
         if ($context.Mode -eq 'Audit') { Complete-PCMAudit $output } else { Complete-PCMResult $output $context }
     } catch {
+        Register-DeskError96 $_
         $path = Write-PCMCrashLog -LogsRoot $script:LogsRoot -ErrorRecord $_ -Stage 'Worker' -OperatorIdentity $script:OperatorIdentity -Version $script:ToolVersion
         Add-PCMSessionEventLog 'Eroare' $(if($context){[string]$context.Label}else{'Worker'}) $_.Exception.Message 'Critic'
         Set-PCMState $false "Operația a eșuat: $($_.Exception.Message)"
@@ -2362,7 +2363,13 @@ if($LayoutSmokeTest){
         $script:Window.Width=1350
         $script:Window.UpdateLayout()
         $null=$script:Window.Dispatcher.Invoke([action]{},[Windows.Threading.DispatcherPriority]::ApplicationIdle)
-        if($script:OperationsUi.History.Parent -isnot [Windows.Controls.DockPanel]){throw 'Istoricul nu a revenit în panou.'}
+        $limit=[datetime]::UtcNow.AddSeconds(2)
+        while($script:OperationsUi.History.Parent -isnot [Windows.Controls.DockPanel] -and [datetime]::UtcNow -lt $limit){
+            $script:Window.UpdateLayout()
+            [void]$script:Window.Dispatcher.Invoke([action]{},[Windows.Threading.DispatcherPriority]::ApplicationIdle)
+            Start-Sleep -Milliseconds 20
+        }
+        if($script:OperationsUi.History.Parent -isnot [Windows.Controls.DockPanel]){throw "Istoricul nu a revenit în panou. Viewport: $((C 'PageViewport').ActualWidth) / Window: $($script:Window.ActualWidth)"}
         $testContext=[pscustomobject]@{Mode='Diagnostic';Label='Test oprire';Command='Test';Risk='Verde';Message='Simulare locală'}
         Start-PCMWorker 'Diagnostic' $testContext {Write-Progress -Activity QA -PercentComplete 37;Start-Sleep -Seconds 10} @()
         $testContext|Add-Member ExpectedSeconds 40

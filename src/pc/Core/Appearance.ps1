@@ -64,7 +64,7 @@ function Test-WorkspaceLook {
         }
         [Corevia.Look]::Current=[Corevia.Look]::Parse("$name-$options")
         Set-WorkspaceLook
-        foreach($size in @(@(1920,1080),@(1366,768),@(1024,600),@(800,480),@(640,420))){
+        foreach($size in @(@(3840,2160),@(2560,1440),@(1920,1080),@(1536,864),@(1280,720),@(1097,617),@(960,540),@(1366,768),@(1024,768),@(1024,600),@(800,480),@(640,420))){
             $window.Width=$size[0];$window.Height=$size[1]
             $window.UpdateLayout()
             [void]$window.Dispatcher.Invoke([action]{},[Windows.Threading.DispatcherPriority]::ApplicationIdle)

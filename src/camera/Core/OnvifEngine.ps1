@@ -96,19 +96,34 @@ function Get-OnvifCapabilities {
 function Get-OnvifNetworkConfiguration {
     param([string]$Address,[string]$User='',[string]$Password='',[string]$Endpoint='')
     $interfaces=Invoke-OnvifSoap -Address $Address -Endpoint $Endpoint -Action 'http://www.onvif.org/ver10/device/wsdl/GetNetworkInterfaces' -Body '<tds:GetNetworkInterfaces/>' -User $User -Password $Password
-    $interface=@($interfaces.Xml.SelectNodes("//*[local-name()='NetworkInterfaces']"))[0]
-    if(-not$interface){throw 'Dispozitivul ONVIF nu a returnat interfețe de rețea.'}
-    $manual=$interface.SelectSingleNode(".//*[local-name()='IPv4']/*[local-name()='Config']/*[local-name()='Manual']")
-    $fromDhcp=$interface.SelectSingleNode(".//*[local-name()='IPv4']/*[local-name()='Config']/*[local-name()='FromDHCP']")
-    $dhcpNode=$interface.SelectSingleNode(".//*[local-name()='IPv4']/*[local-name()='Config']/*[local-name()='DHCP']")
-    $ipNode=$null;$prefixNode=$null
-    if($manual){$ipNode=$manual.SelectSingleNode("./*[local-name()='Address']");$prefixNode=$manual.SelectSingleNode("./*[local-name()='PrefixLength']")}
-    elseif($fromDhcp){$ipNode=$fromDhcp.SelectSingleNode("./*[local-name()='Address']");$prefixNode=$fromDhcp.SelectSingleNode("./*[local-name()='PrefixLength']")}
+    # Never infer the write target from response order or a stale manual lease.
+    $nodes=@($interfaces.Xml.SelectNodes("//*[local-name()='NetworkInterfaces']"))
+    $candidates=@(foreach($nic in $nodes){
+        $token=$nic.GetAttribute('token')
+        if([string]::IsNullOrWhiteSpace($token)){continue}
+        $cfg=$nic.SelectSingleNode("./*[local-name()='IPv4']/*[local-name()='Config']")
+        if(!$cfg){continue}
+        $flag=$cfg.SelectSingleNode("./*[local-name()='DHCP']")
+        if(!$flag -or $flag.InnerText.Trim() -cnotin 'true','false','1','0'){continue}
+        $dhcp=[Xml.XmlConvert]::ToBoolean($flag.InnerText.Trim())
+        $source=if($dhcp){'FromDHCP'}else{'Manual'}
+        foreach($row in $cfg.SelectNodes("./*[local-name()='$source']")){
+            $ip=$row.SelectSingleNode("./*[local-name()='Address']")
+            $bits=$row.SelectSingleNode("./*[local-name()='PrefixLength']")
+            if(!$ip -or $ip.InnerText.Trim() -ne $Address -or !$bits -or $bits.InnerText.Trim() -notmatch '^(\d|[12]\d|3[0-2])$'){continue}
+            [pscustomobject]@{Token=$token;DHCP=$dhcp;Prefix=[int]$bits.InnerText;Nic=$nic}
+        }
+    })
+    if($candidates.Count -ne 1 -or @($nodes|Where-Object {$_.GetAttribute('token') -ceq $candidates[0].Token}).Count -ne 1){
+        throw 'ONVIF: no unique interface for this IP / Interfața IP nu poate fi identificată univoc.'
+    }
+    $selected=$candidates[0]
+    $enabled=$selected.Nic.SelectSingleNode("./*[local-name()='Enabled']")
     $gateway='';$dns=@();$ntp=@()
     try{$g=Invoke-OnvifSoap -Address $Address -Endpoint $Endpoint -Action 'http://www.onvif.org/ver10/device/wsdl/GetNetworkDefaultGateway' -Body '<tds:GetNetworkDefaultGateway/>' -User $User -Password $Password;$gateway=Get-OnvifNodeText $g.Xml 'IPv4Address' ''}catch{}
     try{$d=Invoke-OnvifSoap -Address $Address -Endpoint $Endpoint -Action 'http://www.onvif.org/ver10/device/wsdl/GetDNS' -Body '<tds:GetDNS/>' -User $User -Password $Password;$dns=@($d.Xml.SelectNodes("//*[local-name()='DNSManual']//*[local-name()='IPv4Address']")|ForEach-Object{$_.InnerText.Trim()})}catch{}
     try{$n=Invoke-OnvifSoap -Address $Address -Endpoint $Endpoint -Action 'http://www.onvif.org/ver10/device/wsdl/GetNTP' -Body '<tds:GetNTP/>' -User $User -Password $Password;$ntp=@($n.Xml.SelectNodes("//*[local-name()='NTPManual']//*[local-name()='IPv4Address' or local-name()='DNSname']")|ForEach-Object{$_.InnerText.Trim()})}catch{}
-    return [pscustomobject]@{Token=$interface.GetAttribute('token');Enabled=((Get-OnvifNodeText ([xml]$interface.OuterXml) 'Enabled' 'true')-eq'true');DHCP=($dhcpNode-and$dhcpNode.InnerText-eq'true');IP=if($ipNode){$ipNode.InnerText}else{$Address};PrefixLength=if($prefixNode){[int]$prefixNode.InnerText}else{24};Gateway=$gateway;DNS=$dns;NTP=$ntp;Endpoint=$interfaces.Endpoint}
+    return [pscustomobject]@{Reported=$true;Token=$selected.Token;Enabled=(!$enabled -or [Xml.XmlConvert]::ToBoolean($enabled.InnerText.Trim()));DHCP=$selected.DHCP;IP=$Address;PrefixLength=$selected.Prefix;Gateway=$gateway;DNS=$dns;NTP=$ntp;Endpoint=$interfaces.Endpoint}
 }
 
 function Set-OnvifNetworkConfiguration {

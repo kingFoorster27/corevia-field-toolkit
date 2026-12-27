@@ -24,10 +24,14 @@ foreach($app in 'pc','camera','net'){
         }
         $bad=Restore-DeskLayout @{Pins=@('missing','demo','demo');Basic=$true;Group=99}
         if($bad.Group -ne 0 -or $bad.Pins.Count -ne 1 -or $bad.Pins[0] -ne 'demo'){throw 'Invalid preference filtering'}
-        if(@(Get-ChildItem -LiteralPath $temp.FullName -File).Count -ne 1){throw 'Leftover temporary files'}
+        $files=@(Get-ChildItem -LiteralPath $temp.FullName -File -Force|Sort-Object Name)
+        if(($files.Name -join ',') -ne 'desk.json,desk.json.bak'){throw 'Missing backup or leftover temporary files'}
+        $backup=[IO.File]::ReadAllText($pref+'.bak')|ConvertFrom-Json
+        if(!$backup.Privacy -or $backup.Privacy -eq $config.Privacy){throw 'Backup does not contain the previous layout'}
         "PASS $app / 100 updates, restore, input validation, search"
     }finally{
         if([IO.File]::Exists($pref)){[IO.File]::Delete($pref)}
+        if([IO.File]::Exists($pref+'.bak')){[IO.File]::Delete($pref+'.bak')}
         if(!$temp.GetFileSystemInfos().Length){$temp.Delete()}
     }
 }

@@ -174,7 +174,12 @@ function Show-PCMHealthDesk([switch]$Check){
                     [pscustomobject]@{Senzor=$key;'Acum °C'=$row.Celsius;'Maxim °C'=$state.Peak[$key]}
                 })
                 $w.FindName('Sensors').ItemsSource=$rows
-                if(!$rows.Count){$state.Stream=$false;$w.FindName('Thermals').Text='Nu există senzori accesibili. Verifică drepturile și integrarea locală.'}
+                if(!$rows.Count){
+                    $state.Stream=$false;$state.Samples=@()
+                    $w.FindName('Spark').Children.Clear()
+                    $w.FindName('Sensors').Visibility='Collapsed'
+                    $w.FindName('Thermals').Text='Nu există senzori accesibili. Verifică drepturile și integrarea locală.'
+                }
                 else{
                     $w.FindName('Sensors').Visibility='Visible'
                     $max=($result.Temps|Measure-Object Celsius -Maximum).Maximum

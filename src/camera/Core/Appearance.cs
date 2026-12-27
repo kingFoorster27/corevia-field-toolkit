@@ -6,7 +6,7 @@ using System.Drawing.Drawing2D;
 namespace Corevia {
  public sealed class Look {
     public static readonly string[] Names={"Dark","Vanguard","Relay","Pulse"};
-    public static readonly string[] Accents={"56D4FF","5AF3C5","C0F56F","D0B6FF"};
+    public static readonly string[] Accents={"62D8FF","53F0B0","C6F779","D7B5FF"};
     public int Index=0;
     public string Tint="Auto",Density="Normal",Nav="Auto";
     public int Zoom=100;
@@ -23,7 +23,7 @@ namespace Corevia {
     public static Color Hex(string v){return Color.FromArgb(255,Color.FromArgb(Convert.ToInt32(v,16)));}
     public Color Base {get{return Hex(new[]{"091525","071614","151817","171328"}[Index]);}}
     public Color Panel {get{return Hex(new[]{"102238","0D211F","1B201D","231D39"}[Index]);}}
-    public Color Edge {get{return Hex(new[]{"263C52","21413C","39423B","40365A"}[Index]);}}
+    public Color Edge {get{return Hex(new[]{"35536F","305D56","525D42","604D81"}[Index]);}}
     public Color High {get{return Hex(new[]{"18324B","13302C","262D28","33274B"}[Index]);}}
     public Color Dim {get{return Hex(new[]{"AABED2","A1BDB7","B3BEB5","C7BDDB"}[Index]);}}
     public Color Text {get{return Hex(new[]{"F0F7FF","E8FAF6","F2F6EF","F9F6FF"}[Index]);}}
@@ -37,7 +37,7 @@ namespace Corevia {
         if(s.Length!=6 && s.Length!=11)return null;
         int i=Array.IndexOf(Names,s[0]);
         if(i<0 || (s[1]!="Auto" && !System.Text.RegularExpressions.Regex.IsMatch(s[1],@"\A[0-9a-fA-F]{6}\z")) ||
-            Array.IndexOf(new[]{"90","100","110","120"},s[2])<0 ||
+            Array.IndexOf(new[]{"85","90","100","110","120","130","140","150"},s[2])<0 ||
             Array.IndexOf(new[]{"Normal","Compact","Roomy"},s[3])<0 ||
             (s[4]!="1" && s[4]!="0") || Array.IndexOf(new[]{"Auto","Compact","Expanded"},s[5])<0)return null;
         var result=new Look{Index=i,Tint=s[1],Zoom=Int32.Parse(s[2]),Density=s[3],Motion=s[4]=="1",Nav=s[5]};
@@ -59,23 +59,26 @@ namespace Corevia {
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Corevia","Field-Toolkit");}}
     public static string FileName {get{return Path.Combine(Folder,"appearance-v7.txt");}}
     public static bool Romanian {get{try{return File.ReadAllText(Path.Combine(Folder,"language.txt")).Trim()=="ro";}catch{return false;}}}
-    public static Look Load(string file){
+    public static Look ReadValid(string file){
         try{
-            if(new FileInfo(file).Length>128)return new Look();
+            if(new FileInfo(file).Length>128)return null;
             var fields=File.ReadAllText(file).Trim().Split('|');
-            if(fields.Length==2){
+            if(fields.Length==2 && (fields[0]=="1" || fields[0]=="0")){
                 var p=Parse(fields[1]);
                 if(p!=null){p.Remember=fields[0]=="1";return p;}
             }
         }catch(IOException){}catch(UnauthorizedAccessException){}
-        return new Look();
+        return null;
+    }
+    public static Look Load(string file){
+        return ReadValid(file)??ReadValid(file+".bak")??new Look();
     }
     public void Save(string file){
         Directory.CreateDirectory(Path.GetDirectoryName(file));
         string tmp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
         try{
             File.WriteAllText(tmp,(Remember?"1|":"0|")+Token);
-            if(File.Exists(file))File.Replace(tmp,file,null);
+            if(File.Exists(file))File.Replace(tmp,file,ReadValid(file)!=null?file+".bak":null);
             else File.Move(tmp,file);
         }finally{if(File.Exists(tmp))File.Delete(tmp);}
     }
@@ -134,7 +137,7 @@ namespace Corevia {
             }
         });
         fields[1]=Add(237,232,205,39,T("Use theme accent","Culoarea temei"),delegate{Value.Tint="Auto";});
-        fields[2]=Add(449,232,208,39,"",delegate{Value.Zoom=Value.Zoom==120?90:Value.Zoom+10;});
+        fields[2]=Add(449,232,208,39,"",delegate{Value.Zoom=Value.Zoom==150?85:Value.Zoom==85?90:Value.Zoom+10;});
         fields[3]=Add(20,279,210,39,"",delegate{Value.Density=Next(Value.Density,"Normal","Compact","Roomy");});
         fields[4]=Add(237,279,205,39,"",delegate{Value.Nav=Next(Value.Nav,"Auto","Compact","Expanded");});
         fields[5]=Add(449,279,208,39,"",delegate{Value.Motion=!Value.Motion;});

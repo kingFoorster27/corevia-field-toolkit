@@ -19,6 +19,23 @@ function New-PCMActionResult {
     }
 }
 
+function Resolve-PCMRepair96($Mode,$Native){
+    # Unknown or localized output must not turn a completed process into a verified repair.
+    $code=$Native.ExitCode
+    $output=([string]$Native.Output).Replace([string][char]0,'')
+    $bad=$output -match 'unable to fix|could not perform|cannot repair|cannot be repaired|repair failed|nu a putut|nu se poate repara|neputând'
+    $sfcClean=$output -match 'did not find any integrity violations|nu a găsit (nicio )?(încălcare|violări)'
+    $repaired=$output -match 'successfully repaired|reparat cu succes'
+    $positive=switch($Mode){
+        SFC {$sfcClean -or $repaired}
+        ScanHealth {$output -match 'No component store corruption detected'}
+        RestoreHealth {$output -match 'restore operation completed successfully'}
+    }
+    $ok=($code -in 0,3010 -and $positive -and !$bad)
+    $label=if($ok){'Confirmed / Confirmat'}elseif($bad -or $code -notin 0,3010){'Failed / Eșuat'}else{'Not verified — check log / Neconfirmat — verifică jurnalul'}
+    New-PCMActionResult -Success $ok -Summary "$Mode · $label ($code)" -Details $output -ExitCode $code -RebootRecommended ($code -eq 3010 -or $repaired -or $output -match 'restart required|reboot required|repornire necesară')
+}
+
 function Invoke-PCMNativeCommand {
     param([string]$FilePath, [string[]]$Arguments)
 
@@ -181,15 +198,15 @@ function Invoke-PCMAction {
             }
             'SfcScan' {
                 $native = Invoke-PCMNativeCommand -FilePath (Join-Path $env:windir 'System32\sfc.exe') -Arguments @('/scannow')
-                return New-PCMActionResult -Success ($native.ExitCode -eq 0) -Summary "SFC s-a încheiat cu codul $($native.ExitCode)." -Details $native.Output -ExitCode $native.ExitCode -RebootRecommended ($native.Output -match 'repair|repar')
+                return Resolve-PCMRepair96 SFC $native
             }
             'DismScanHealth' {
-                $native = Invoke-PCMNativeCommand -FilePath (Join-Path $env:windir 'System32\Dism.exe') -Arguments @('/Online', '/Cleanup-Image', '/ScanHealth')
-                return New-PCMActionResult -Success ($native.ExitCode -eq 0) -Summary "DISM ScanHealth s-a încheiat cu codul $($native.ExitCode)." -Details $native.Output -ExitCode $native.ExitCode
+                $native = Invoke-PCMNativeCommand -FilePath (Join-Path $env:windir 'System32\Dism.exe') -Arguments @('/Online', '/Cleanup-Image', '/English', '/ScanHealth')
+                return Resolve-PCMRepair96 ScanHealth $native
             }
             'DismRestoreHealth' {
-                $native = Invoke-PCMNativeCommand -FilePath (Join-Path $env:windir 'System32\Dism.exe') -Arguments @('/Online', '/Cleanup-Image', '/RestoreHealth')
-                return New-PCMActionResult -Success ($native.ExitCode -eq 0) -Summary "DISM RestoreHealth s-a încheiat cu codul $($native.ExitCode)." -Details $native.Output -ExitCode $native.ExitCode -RebootRecommended ($native.ExitCode -eq 0)
+                $native = Invoke-PCMNativeCommand -FilePath (Join-Path $env:windir 'System32\Dism.exe') -Arguments @('/Online', '/Cleanup-Image', '/English', '/RestoreHealth')
+                return Resolve-PCMRepair96 RestoreHealth $native
             }
             'ComponentCleanup' {
                 $native = Invoke-PCMNativeCommand -FilePath (Join-Path $env:windir 'System32\Dism.exe') -Arguments @('/Online', '/Cleanup-Image', '/StartComponentCleanup')
